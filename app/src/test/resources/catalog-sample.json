@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T00:00:00Z",
+  "artworks": [
+    {
+      "id": "obra-a",
+      "title": "Vale ao Entardecer",
+      "artist": "Escola de Barbizon",
+      "year": 1870,
+      "museum": "Acervo de exemplo",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público",
+      "aspectRatio": 1.62,
+      "images": { "720": "https://cdn.example/a-720.webp", "1080": "https://cdn.example/a-1080.webp", "2160": "https://cdn.example/a-2160.webp" },
+      "source": "fixture"
+    },
+    {
+      "id": "obra-b",
+      "title": "The Hay Wain",
+      "artist": "John Constable",
+      "year": 1821,
+      "museum": "National Gallery",
+      "period": "ROMANTISMO",
+      "license": "CC0",
+      "attribution": "Domínio público / CC0",
+      "aspectRatio": 1.8,
+      "images": { "720": "https://cdn.example/b-720.webp", "1080": "https://cdn.example/b-1080.webp" },
+      "source": "fixture"
+    },
+    {
+      "id": "invalida-proporcao-1",
+      "title": "Proporção 1.2",
+      "artist": "X", "year": 1800, "museum": "M",
+      "period": "ROMANTISMO", "license": "PD",
+      "aspectRatio": 1.2,
+      "images": {}, "source": "fixture"
+    },
+    {
+      "id": "invalida-proporcao-2",
+      "title": "Proporção 2.5",
+      "artist": "X", "year": 1800, "museum": "M",
+      "period": "ROMANTISMO", "license": "PD",
+      "aspectRatio": 2.5,
+      "images": {}, "source": "fixture"
+    },
+    {
+      "id": "invalida-vertical",
+      "title": "Vertical",
+      "artist": "X", "year": 1800, "museum": "M",
+      "period": "ROMANTISMO", "license": "PD",
+      "aspectRatio": 0.9,
+      "images": {}, "source": "fixture"
+    },
+    {
+      "id": "invalida-periodo",
+      "title": "Período desconhecido",
+      "artist": "X", "year": 1800, "museum": "M",
+      "period": "IMPRESSISMO", "license": "PD",
+      "aspectRatio": 1.6,
+      "images": {}, "source": "fixture"
+    },
+    {
+      "id": "invalida-licenca",
+      "title": "Licença CC-BY",
+      "artist": "X", "year": 1800, "museum": "M",
+      "period": "ROMANTISMO", "license": "CC-BY",
+      "aspectRatio": 1.6,
+      "images": {}, "source": "fixture"
+    }
+  ]
+}

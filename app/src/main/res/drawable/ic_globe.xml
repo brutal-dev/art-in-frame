@@ -1,0 +1,19 @@
+<!-- Iconoir (ISC) — glyph "globe" (tema/row Sistema e Idioma), portado do protótipo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="27.4167dp"
+    android:height="27.4167dp"
+    android:viewportWidth="27.4167"
+    android:viewportHeight="27.4167">
+    <path
+        android:pathData="M13.7083,27.0417C21.0723,27.0417 27.0417,21.0723 27.0417,13.7083C27.0417,6.34433 21.0723,0.375 13.7083,0.375C6.34433,0.375 0.375,6.34433 0.375,13.7083C0.375,21.0723 6.34433,27.0417 13.7083,27.0417Z"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M1.04167,14.375L8.375,17.0417L7.04167,21.7083L8.375,25.7083M20.375,25.0417L19.7083,21.7083L16.375,20.375V15.7083L20.375,14.375L26.375,15.0417M23.0417,5.04167L22.375,7.04167L17.7083,7.70833V11.7083L21.0417,10.375H23.7083L26.375,11.7083M1.04167,11.7083L4.375,9.04167L7.70833,8.375L10.375,4.375L9.04167,1.70833"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

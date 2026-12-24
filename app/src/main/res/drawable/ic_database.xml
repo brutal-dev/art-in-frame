@@ -1,0 +1,19 @@
+<!-- Iconoir (ISC) — glyph "database-monitor" (row Resolução), portado do protótipo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24.5273dp"
+    android:height="26.0833dp"
+    android:viewportWidth="24.5273"
+    android:viewportHeight="26.0833">
+    <path
+        android:pathData="M0.375,4.375V12.375C0.375,12.375 0.375,16.375 9.70833,16.375C19.0417,16.375 19.0417,12.375 19.0417,12.375V4.375"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.70833,24.375C0.375,24.375 0.375,20.375 0.375,20.375V12.375M19.0417,25.7083H23.0417M9.70833,0.375C19.0417,0.375 19.0417,4.375 19.0417,4.375C19.0417,4.375 19.0417,8.375 9.70833,8.375C0.375,8.375 0.375,4.375 0.375,4.375C0.375,4.375 0.375,0.375 9.70833,0.375ZM21.0417,22.2803H24.1523V17.7083H17.931V22.2803H21.0417Z"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

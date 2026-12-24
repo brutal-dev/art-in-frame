@@ -1,0 +1,13 @@
+<!-- Iconoir (ISC) — glyph "border-bl" (row Passepartout), portado do protótipo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:pathData="M5.33333,5.33333V26.6667H26.6667M26.68,21.3333L26.6653,21.3467M26.68,16L26.6653,16.0133M26.68,10.6667L26.6653,10.68M26.68,5.33333L26.6653,5.34667M10.68,5.33333L10.6653,5.34667M16.0133,5.33333L15.9987,5.34667M21.3467,5.33333L21.332,5.34667"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

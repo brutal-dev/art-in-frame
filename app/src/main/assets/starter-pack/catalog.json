@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-23T00:00:00Z",
+  "artworks": [
+    {
+      "id": "starter-temeraire",
+      "title": "The Fighting Temeraire",
+      "artist": "J. M. W. Turner",
+      "year": 1839,
+      "museum": "National Gallery, Londres",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.35,
+      "images": {
+        "720": "res:starter_temeraire",
+        "1080": "res:starter_temeraire"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-haywain",
+      "title": "The Hay Wain",
+      "artist": "John Constable",
+      "year": 1821,
+      "museum": "National Gallery, Londres",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.45,
+      "images": {
+        "720": "res:starter_haywain",
+        "1080": "res:starter_haywain"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-flatford",
+      "title": "Flatford Mill (Scene on a Navigable River)",
+      "artist": "John Constable",
+      "year": 1816,
+      "museum": "Victoria and Albert Museum, Londres",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.5,
+      "images": {
+        "720": "res:starter_flatford",
+        "1080": "res:starter_flatford"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-garden",
+      "title": "The Garden of Earthly Delights",
+      "artist": "Hieronymus Bosch",
+      "year": 1500,
+      "museum": "Museo del Prado, Madrid",
+      "period": "RENASCIMENTO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.76,
+      "images": {
+        "720": "res:starter_garden",
+        "1080": "res:starter_garden"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-greatwave",
+      "title": "The Great Wave off Kanagawa",
+      "artist": "Katsushika Hokusai",
+      "year": 1831,
+      "museum": "The Metropolitan Museum of Art, Nova York",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.49,
+      "images": {
+        "720": "res:starter_greatwave",
+        "1080": "res:starter_greatwave"
+      },
+      "source": "starter-pack"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T00:00:00Z",
+  "artworks": [
+    {
+      "id": "starter-1",
+      "title": "The Fighting Téméraire",
+      "artist": "J. M. W. Turner",
+      "year": 1839,
+      "museum": "National Gallery",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — National Gallery, Londres",
+      "aspectRatio": 1.62,
+      "images": { "720": "asset://starter/temeraire.webp", "1080": "asset://starter/temeraire.webp" },
+      "source": "starter-pack"
+    }
+  ]
+}

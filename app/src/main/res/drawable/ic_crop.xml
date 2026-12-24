@@ -1,0 +1,19 @@
+<!-- Iconoir (ISC) — glyph "crop" (row Preenchimento), portado do protótipo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24.75dp"
+    android:height="24.75dp"
+    android:viewportWidth="24.75"
+    android:viewportHeight="24.75">
+    <path
+        android:pathData="M24.375,20.375H4.375V0.375"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M0.375,4.375H20.375V24.375"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

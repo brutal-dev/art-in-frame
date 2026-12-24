@@ -1,0 +1,21 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+# Segredos (RNF-06): nunca commitar
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*

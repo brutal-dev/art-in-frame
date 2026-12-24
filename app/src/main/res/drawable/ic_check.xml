@@ -1,0 +1,13 @@
+<!-- Check do badge de seleção (rodada 5: cue não-corial), stroke 3 sobre acento dourado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30.0003dp"
+    android:height="30.0001dp"
+    android:viewportWidth="30.0003"
+    android:viewportHeight="30.0001">
+    <path
+        android:pathData="M1.50015,15.7107L10.1787,28.5001L28.5001,1.50015"
+        android:strokeColor="#121212"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

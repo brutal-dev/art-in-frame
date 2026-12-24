@@ -1,0 +1,109 @@
+package dev.brutal.artinframe.ui
+
+import android.app.Activity
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Bundle
+import android.os.LocaleList
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.collect
+import dev.brutal.artinframe.data.CatalogRepository
+import dev.brutal.artinframe.data.ImageLoaderFactory
+import dev.brutal.artinframe.data.SettingsRepository
+import dev.brutal.artinframe.domain.AppSettings
+import dev.brutal.artinframe.domain.Artwork
+import dev.brutal.artinframe.domain.SelectionPolicy
+import dev.brutal.artinframe.domain.UiLanguage
+import dev.brutal.artinframe.ui.screens.AifScreen
+import dev.brutal.artinframe.ui.screens.AifSurface
+import dev.brutal.artinframe.ui.screens.HubScreen
+import dev.brutal.artinframe.ui.screens.HomeScreen
+import dev.brutal.artinframe.ui.screens.PreviewScreen
+import dev.brutal.artinframe.ui.screens.SubmenuScreen
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/**
+ * RF-16/RF-14/RF-15: fluxo do app — home → hub → 4 submenus, preview in-app do screensaver
+ * e persistência via [SettingsRepository] (DataStore). O locale da interface segue
+ * [UiLanguage] (seleção manual; fallback do sistema quando o valor persistido falta).
+ * "Pré-visualizar screensaver" dispara a composição real in-app (a API pública não permite
+ * iniciar o DreamService diretamente; a dica da home orienta a habilitação no sistema).
+ */
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val settingsRepo = SettingsRepository.fromContext(this)
+        val imageLoader = ImageLoaderFactory.create(this)
+        // Catálogo embutido (Starter Pack); o CDN remoto entra na Etapa 8 (RF-10).
+        val embedded = runCatching {
+            assets.open("starter-pack/catalog.json").bufferedReader().use { it.readText() }
+        }.getOrNull()
+        val catalog: List<Artwork> = when (val result = CatalogRepository().resolve(null, embedded)) {
+            is CatalogRepository.LoadResult.Remote -> result.artworks
+            is CatalogRepository.LoadResult.Embedded -> result.artworks
+            CatalogRepository.LoadResult.Unavailable -> emptyList()
+        }
+        setContent {
+            var screen by remember { mutableStateOf(AifScreen.HOME) }
+            var settings by remember { mutableStateOf(AppSettings()) }
+            LaunchedEffect(Unit) {
+                settingsRepo.settings.collect { settings = it }
+            }
+            val scope = rememberCoroutineScope()
+            val update: (AppSettings) -> Unit = { next -> scope.launch { settingsRepo.update { next } } }
+            val artworks = remember(settings.workType) {
+                SelectionPolicy.filter(catalog, settings.workType)
+            }
+            val localized = remember(settings.language) { this.localizedContext(settings.language) }
+            CompositionLocalProvider(LocalContext provides localized) {
+                AifSurface {
+                    when (screen) {
+                        AifScreen.HOME -> HomeScreen(
+                            settings = settings,
+                            artworks = catalog,
+                            imageLoader = imageLoader,
+                            onOpenSettings = { screen = AifScreen.HUB },
+                            onPreview = { screen = AifScreen.PREVIEW },
+                        )
+                        AifScreen.HUB -> HubScreen(onOpen = { screen = it }, onBack = { screen = AifScreen.HOME })
+                        AifScreen.PREVIEW -> PreviewScreen(settings = settings, artworks = artworks, imageLoader = imageLoader)
+                        else -> SubmenuScreen(screen = screen, settings = settings, onUpdate = update, onBack = { screen = AifScreen.HUB })
+                    }
+                    // TV-DB: BACK em preview/hub volta à home; em submenu volta ao hub.
+                    BackHandler(enabled = screen != AifScreen.HOME) {
+                        screen = if (screen == AifScreen.HUB || screen == AifScreen.PREVIEW) {
+                            AifScreen.HOME
+                        } else {
+                            AifScreen.HUB
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Locale da interface (RF-15): pt-BR / en / es sobre a configuração do sistema. */
+private fun Activity.localizedContext(language: UiLanguage): Context {
+    val locale = when (language) {
+        UiLanguage.PT_BR -> Locale.forLanguageTag("pt-BR")
+        UiLanguage.EN -> Locale.ENGLISH
+        UiLanguage.ES -> Locale.forLanguageTag("es")
+    }
+    val config = Configuration(resources.configuration)
+    config.setLocales(LocaleList(locale))
+    return createConfigurationContext(config)
+}

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RNF-11: strings localizadas (pt-BR padrão; en/es em values-en/values-es). -->
+<resources>
+    <!-- Nome do produto (marca): não traduzido. -->
+    <string name="app_name" translatable="false">Art in Frame</string>
+
+    <!-- Tela inicial (RF-16) -->
+    <string name="home_tagline">Sua galeria de arte na TV — obras de domínio público emolduradas digitalmente</string>
+    <string name="home_summary">Moldura: %1$s · Preset: %2$s · Resolução: %3$s</string>
+    <string name="home_hint_enable">Habilite o app em Configurações do sistema &gt; Tela de descanso (screensaver)</string>
+    <string name="home_cta_settings">Configurações</string>
+    <string name="home_cta_preview">Pré-visualizar screensaver</string>
+
+    <!-- Hub de configurações (RF-14) -->
+    <string name="hub_title">Configurações</string>
+    <string name="card_moldura">Moldura</string>
+    <string name="card_moldura_sub">Estilo e passepartout</string>
+    <string name="card_tela">Tela</string>
+    <string name="card_tela_sub">Preset, resolução, escurecimento</string>
+    <string name="card_obra">Obra</string>
+    <string name="card_obra_sub">Tipo, preenchimento e cartão</string>
+    <string name="card_sistema">Sistema</string>
+    <string name="card_sistema_sub">Idioma do app</string>
+    <string name="hub_hint">Use o direcional para navegar · Voltar para sair</string>
+    <string name="submenu_hint">Use o direcional para navegar · Voltar volta ao hub</string>
+    <string name="back">Voltar</string>
+
+    <!-- Submenu Moldura (RF-05/06) -->
+    <string name="sub_moldura_title">Moldura</string>
+    <string name="row_moldura_sub">Estilo da moldura sobre a obra</string>
+    <string name="thumb_sem_moldura">Sem moldura</string>
+    <string name="thumb_preta">Preta</string>
+    <string name="thumb_carvalho">Carvalho</string>
+    <string name="thumb_nogueira">Nogueira</string>
+    <string name="thumb_dourada">Dourada barroca</string>
+    <string name="row_pp_label">Passepartout</string>
+    <string name="row_pp_sub">Margem interna texturizada</string>
+    <string name="pp_fina">Fina</string>
+    <string name="pp_media">Média</string>
+    <string name="pp_grossa">Grossa</string>
+    <string name="switch_on">Ligado</string>
+    <string name="switch_off">Desligado</string>
+
+    <!-- Submenu Tela (RF-08/09/13) -->
+    <string name="sub_tela_title">Tela</string>
+    <string name="row_preset_label">Preset de cor</string>
+    <string name="row_preset_sub">Efeito canvas aplicado à imagem</string>
+    <string name="preset_original">Original</string>
+    <string name="preset_tela_matte">Tela Matte</string>
+    <string name="preset_luz_quente">Luz Quente</string>
+    <string name="preset_alto_contraste">Alto Contraste</string>
+    <string name="row_res_label">Resolução</string>
+    <string name="row_res_sub">Automático = nativa da TV (teto 4K)</string>
+    <string name="res_automatico">Automático</string>
+    <string name="res_720">720p</string>
+    <string name="res_1080">1080p</string>
+    <string name="res_2160">2160p</string>
+    <string name="row_dim_label">Escurecimento gradual</string>
+    <string name="row_dim_sub">Após 60 min sem interação</string>
+
+    <!-- Submenu Obra (RF-04/07/14) -->
+    <string name="sub_obra_title">Obra</string>
+    <string name="row_tipo_label">Tipo de obra</string>
+    <string name="row_tipo_sub">Período do acervo</string>
+    <string name="tipo_todas">Todas (aleatório)</string>
+    <string name="tipo_renascimento">Renascimento</string>
+    <string name="tipo_barroco">Barroco</string>
+    <string name="tipo_romantismo">Romantismo</string>
+    <string name="tipo_modernismo">Modernismo</string>
+    <string name="row_fill_label">Preenchimento</string>
+    <string name="row_fill_sub">Como a obra se encaixa na tela</string>
+    <string name="fill_crop">Preencher tela (crop)</string>
+    <string name="fill_ajustar">Ajustar com passepartout</string>
+    <string name="row_cartao_label">Cartão informativo</string>
+    <string name="row_cartao_sub">Some após 10 s por obra</string>
+    <string name="cartao_ocultar">Ocultar permanentemente</string>
+
+    <!-- Submenu Sistema (RF-15) -->
+    <string name="sub_sistema_title">Sistema</string>
+    <string name="row_idioma_label">Idioma</string>
+    <string name="row_idioma_sub">Interface do app</string>
+    <string name="lang_pt">Português (BR)</string>
+    <string name="lang_en">English</string>
+    <string name="lang_es">Español</string>
+    <string name="row_sobre_label">Sobre</string>
+    <string name="row_sobre_sub">Créditos de desenvolvimento</string>
+    <string name="sobre_credit">Desenvolvido por @brutal-dev</string>
+</resources>

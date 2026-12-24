@@ -1,0 +1,8 @@
+# ADR-0002 — Q4: catálogo estático JSON em CDN (vs integração direta às APIs dos museus)
+
+**Data:** 2026-12-22 · **Status:** Aceito (Etapa 3, aguardando aprovação do usuário) — resolve a dúvida Q4 de `docs/01-requisitos.md` §9
+**Contexto:** premissa P1 dos requisitos recomenda script de pré-curadoria offline gerando catálogo JSON estático em CDN; a alternativa é o app integrar direto às 3 APIs (Art Institute of Chicago, The Met, Rijksmuseum) em runtime.
+**Decisão:** **catálogo estático JSON em CDN** + cópia embutida no APK como fallback; script de curadoria offline (`curation/`) com adaptadores de fonte; o app nunca chama API de museu em runtime.
+**Justificativa:** (1) The Met API está **descontinuada (HTTP 410)** e a API do AIC veio **vazia** na verificação da Etapa 2 (rodada 18) — integração direta já nasce quebrada; (2) latência e consumo de banda na TV (RNF-01/09) são menores com documento curado; (3) curadoria offline garante RN-02/RN-04 (PD/CC0 + proporção 1,3–2,1) antes da publicação; (4) offline-first: fallback em 3 camadas (RF-10) fica trivial com documento único + cópia embutida; (5) sem chave de API no app (RNF-06).
+**Alternativa rejeitada:** integração direta às APIs em runtime — depende de APIs mortas/vazias, expõe chaves no cliente e viola o princípio de simplicidade (cache próprio + fila de retries sem requisito).
+**Consequências:** atualização do catálogo = novo deploy do `catalog.json` no CDN (processo de curadoria na Etapa 8); schema versionado (`schemaVersion`) para evolução sem quebra.

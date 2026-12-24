@@ -1,0 +1,497 @@
+package dev.brutal.artinframe.ui.screens
+
+import android.os.SystemClock
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import coil3.ImageLoader
+import dev.brutal.artinframe.R
+import dev.brutal.artinframe.domain.AppSettings
+import dev.brutal.artinframe.domain.Artwork
+import dev.brutal.artinframe.domain.FillMode
+import dev.brutal.artinframe.domain.FrameStyle
+import dev.brutal.artinframe.domain.MatteWidthLevel
+import dev.brutal.artinframe.domain.Preset
+import dev.brutal.artinframe.domain.ResolutionMode
+import dev.brutal.artinframe.domain.SlideshowController
+import dev.brutal.artinframe.domain.SlideshowState
+import dev.brutal.artinframe.domain.UiLanguage
+import dev.brutal.artinframe.domain.WorkTypeFilter
+import dev.brutal.artinframe.ui.components.AifChip
+import dev.brutal.artinframe.ui.components.AifSwitch
+import dev.brutal.artinframe.ui.components.FrameThumb
+import dev.brutal.artinframe.ui.components.HubCard
+import dev.brutal.artinframe.ui.components.SettingRow
+import dev.brutal.artinframe.ui.components.ThumbTextures
+import dev.brutal.artinframe.ui.components.VoltarButton
+import dev.brutal.artinframe.ui.dream.DreamScene
+import dev.brutal.artinframe.ui.dream.DreamTokens
+import dev.brutal.artinframe.ui.theme.AifColors
+import dev.brutal.artinframe.ui.theme.AifRadii
+import dev.brutal.artinframe.ui.theme.AifScale
+import dev.brutal.artinframe.ui.theme.AifScaleHolder
+import dev.brutal.artinframe.ui.theme.AifTypography
+import dev.brutal.artinframe.ui.theme.LocalAifType
+import dev.brutal.artinframe.ui.theme.aif
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+
+/** Telas do fluxo (RF-14/15/16): home → hub → 4 submenus; preview in-app do screensaver. */
+enum class AifScreen { HOME, HUB, MOLDURA, TELA, OBRA, SISTEMA, PREVIEW }
+
+/** Raiz de design units: converte px de canvas 1080p do protótipo para dp/sp da tela. */
+@Composable
+fun AifSurface(content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // TV = tela fixa: define a escala antes de compor os filhos (`.aif` a lê sem @Composable).
+        // `maxHeight` é Dp (espaço dp da tela); `constraints.maxHeight` seria px — usar o valor em dp.
+        AifScaleHolder.scale = maxHeight.value / 1080f
+        val scale = AifScale(AifScaleHolder.scale)
+        CompositionLocalProvider(LocalAifType provides AifTypography(scale)) {
+            content()
+        }
+    }
+}
+
+private fun cycle(current: Int, size: Int, dir: Int): Int = (current + dir).mod(size)
+
+private fun frameStyleLabel(style: FrameStyle): Int = when (style) {
+    FrameStyle.SEM_MOLDURA -> R.string.thumb_sem_moldura
+    FrameStyle.PRETA -> R.string.thumb_preta
+    FrameStyle.CARVALHO -> R.string.thumb_carvalho
+    FrameStyle.NOGUEIRA -> R.string.thumb_nogueira
+    FrameStyle.DOURADA_BARROCA -> R.string.thumb_dourada
+}
+
+private fun presetLabel(preset: Preset): Int = when (preset) {
+    Preset.ORIGINAL -> R.string.preset_original
+    Preset.TELA_MATTE -> R.string.preset_tela_matte
+    Preset.LUZ_QUENTE -> R.string.preset_luz_quente
+    Preset.ALTO_CONTRASTE -> R.string.preset_alto_contraste
+}
+
+private fun resolutionLabel(mode: ResolutionMode): Int = when (mode) {
+    ResolutionMode.AUTOMATICO -> R.string.res_automatico
+    ResolutionMode.P720 -> R.string.res_720
+    ResolutionMode.P1080 -> R.string.res_1080
+    ResolutionMode.P2160 -> R.string.res_2160
+}
+
+private fun workTypeLabel(filter: WorkTypeFilter): Int = when (filter) {
+    WorkTypeFilter.TODAS_ALEATORIO -> R.string.tipo_todas
+    WorkTypeFilter.RENASCIMENTO -> R.string.tipo_renascimento
+    WorkTypeFilter.BARROCO -> R.string.tipo_barroco
+    WorkTypeFilter.ROMANTISMO -> R.string.tipo_romantismo
+    WorkTypeFilter.MODERNISMO -> R.string.tipo_modernismo
+}
+
+/** RF-16: tela inicial — identidade + resumo dinâmico + dica + CTAs + stack de prévias. */
+@Composable
+fun HomeScreen(
+    settings: AppSettings,
+    artworks: List<Artwork>,
+    imageLoader: ImageLoader,
+    onOpenSettings: () -> Unit,
+    onPreview: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize().background(AifColors.page)) {
+        Column(
+            Modifier
+                .align(Alignment.TopStart)
+                .offset(96.aif, 410.aif),
+            verticalArrangement = Arrangement.spacedBy(40.aif),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.aif)) {
+                Text(stringResource(R.string.app_name), style = LocalAifType.current.brand)
+                Text(stringResource(R.string.home_tagline), style = LocalAifType.current.tagline)
+                Text(
+                    stringResource(
+                        R.string.home_summary,
+                        stringResource(frameStyleLabel(settings.frameStyle)),
+                        stringResource(presetLabel(settings.preset)),
+                        stringResource(resolutionLabel(settings.resolutionMode)),
+                    ),
+                    style = LocalAifType.current.sublabel,
+                )
+                Text(stringResource(R.string.home_hint_enable), style = LocalAifType.current.sublabel)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(24.aif)) {
+                HomeCta(stringResource(R.string.home_cta_settings), primary = true, initialFocus = true) { onOpenSettings() }
+                HomeCta(stringResource(R.string.home_cta_preview), primary = false) { onPreview() }
+            }
+        }
+        // Stack de prévias empilhadas (rodadas 40–41): mini DreamScene 460×259 por estilo.
+        PreviewMini(FrameStyle.NOGUEIRA, artworks.getOrNull(3), 1120, 240, imageLoader)
+        PreviewMini(FrameStyle.DOURADA_BARROCA, artworks.getOrNull(0), 1230, 370, imageLoader)
+        PreviewMini(FrameStyle.CARVALHO, artworks.getOrNull(1), 1340, 500, imageLoader)
+    }
+}
+
+@Composable
+private fun HomeCta(text: String, primary: Boolean, initialFocus: Boolean = false, onClick: () -> Unit) {
+    val focusRequester = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (initialFocus) focusRequester.requestFocus() }
+    // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE 2 px; foco = anel (gold: on-primary
+    // visível sobre o fill; dark: acento) + espessura como cue adicional de foco.
+    Box(
+        Modifier
+            .focusRequester(focusRequester)
+            .focusTarget()
+            .onFocusChanged { focused = it.isFocused }
+            .height(70.aif)
+            .clip(RoundedCornerShape(AifRadii.card.aif))
+            .background(if (primary) AifColors.accent else AifColors.card)
+            .border(
+                width = if (focused) 3.dp else 2.dp,
+                color = when {
+                    primary -> AifColors.onPrimary
+                    focused -> AifColors.accent
+                    else -> AifColors.borderControl
+                },
+                shape = RoundedCornerShape(AifRadii.card.aif),
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 40.aif),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = LocalAifType.current.control.copy(
+                color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
+                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun BoxScope.PreviewMini(style: FrameStyle, artwork: Artwork?, x: Int, y: Int, imageLoader: ImageLoader) {
+    if (artwork == null) return
+    Box(
+        Modifier
+            .align(Alignment.TopStart)
+            .offset(x.aif, y.aif)
+            .size(460.aif, 259.aif)
+            .shadow(elevation = 14.dp, shape = RoundedCornerShape(2.dp))
+            .clip(RoundedCornerShape(2.dp)),
+    ) {
+        DreamScene(
+            settings = AppSettings(frameStyle = style),
+            slide = SlideshowState(),
+            artworks = listOf(artwork),
+            imageLoader = imageLoader,
+        )
+    }
+}
+
+/** Hub de configurações (rodada 28/42): 4 cards de tema; focus por card (anel dourado). */
+@Composable
+fun HubScreen(onOpen: (AifScreen) -> Unit, onBack: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(AifColors.page)) {
+        Column(
+            Modifier.padding(start = 96.aif, end = 96.aif, top = 72.aif),
+            verticalArrangement = Arrangement.spacedBy(12.aif),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.aif)) {
+                Text(stringResource(R.string.app_name), style = LocalAifType.current.eyebrow)
+                Text(stringResource(R.string.hub_title), style = LocalAifType.current.screenTitle)
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(24.aif)) {
+                    HubCard(R.drawable.ic_frame, stringResource(R.string.card_moldura), stringResource(R.string.card_moldura_sub)) { onOpen(AifScreen.MOLDURA) }
+                    HubCard(R.drawable.ic_monitor, stringResource(R.string.card_tela), stringResource(R.string.card_tela_sub)) { onOpen(AifScreen.TELA) }
+                    HubCard(R.drawable.ic_image, stringResource(R.string.card_obra), stringResource(R.string.card_obra_sub)) { onOpen(AifScreen.OBRA) }
+                    HubCard(R.drawable.ic_globe, stringResource(R.string.card_sistema), stringResource(R.string.card_sistema_sub)) { onOpen(AifScreen.SISTEMA) }
+                }
+            }
+            Text(stringResource(R.string.hub_hint), style = LocalAifType.current.sublabel)
+        }
+        VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 48.aif, bottom = 42.aif))
+    }
+}
+
+/** Submenus (RF-14): rows com focus por linha; esquerda/direita dentro da row troca o valor. */
+@Composable
+fun SubmenuScreen(
+    screen: AifScreen,
+    settings: AppSettings,
+    onUpdate: (AppSettings) -> Unit,
+    onBack: () -> Unit,
+) {
+    val titleRes = when (screen) {
+        AifScreen.MOLDURA -> R.string.sub_moldura_title
+        AifScreen.TELA -> R.string.sub_tela_title
+        AifScreen.OBRA -> R.string.sub_obra_title
+        else -> R.string.sub_sistema_title
+    }
+    Box(Modifier.fillMaxSize().background(AifColors.page)) {
+        Column(Modifier.padding(start = 96.aif, end = 96.aif, top = 72.aif)) {
+            Text(stringResource(titleRes), style = LocalAifType.current.screenTitle)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.aif),
+                verticalArrangement = Arrangement.spacedBy(12.aif),
+            ) {
+                SubmenuRows(screen, settings, onUpdate)
+            }
+            Text(stringResource(R.string.submenu_hint), style = LocalAifType.current.sublabel, modifier = Modifier.padding(top = 12.aif))
+        }
+        VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 48.aif, bottom = 42.aif))
+    }
+}
+
+@Composable
+private fun SubmenuRows(screen: AifScreen, settings: AppSettings, onUpdate: (AppSettings) -> Unit) {
+    when (screen) {
+        AifScreen.MOLDURA -> {
+            val styles = FrameStyle.entries
+            SettingRow(
+                iconRes = R.drawable.ic_frame,
+                title = stringResource(R.string.card_moldura),
+                sublabel = stringResource(R.string.row_moldura_sub),
+                heightDesignPx = 112,
+                onCycle = { dir -> onUpdate(settings.copy(frameStyle = styles[cycle(styles.indexOf(settings.frameStyle), styles.size, dir)])) },
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.aif)) {
+                    styles.forEach { style ->
+                        FrameThumb(
+                            style = style,
+                            selected = style == settings.frameStyle,
+                            label = stringResource(frameStyleLabel(style)),
+                            textures = rememberThumbTextures(style),
+                        )
+                    }
+                }
+            }
+            val widths = MatteWidthLevel.entries
+            SettingRow(
+                iconRes = R.drawable.ic_border_bl,
+                title = stringResource(R.string.row_pp_label),
+                sublabel = stringResource(R.string.row_pp_sub),
+                heightDesignPx = 112,
+                // RF-14 v1.5: com preenchimento = crop o passepartout fica desabilitado.
+                enabled = settings.fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT,
+                onCycle = { dir -> onUpdate(settings.copy(matteWidth = widths[cycle(widths.indexOf(settings.matteWidth), widths.size, dir)])) },
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.aif),
+                ) {
+                    widths.forEach { level ->
+                        AifChip(stringResource(matteLabel(level)), settings.matteWidth == level, Modifier.clickable { onUpdate(settings.copy(matteWidth = level)) })
+                    }
+                    FocusableSwitch(checked = settings.matteEnabled) { onUpdate(settings.copy(matteEnabled = !settings.matteEnabled)) }
+                    Text(
+                        stringResource(if (settings.matteEnabled) R.string.switch_on else R.string.switch_off),
+                        style = LocalAifType.current.nav,
+                    )
+                }
+            }
+        }
+        AifScreen.TELA -> {
+            val presets = Preset.entries
+            SettingRow(
+                iconRes = R.drawable.ic_palette,
+                title = stringResource(R.string.row_preset_label),
+                sublabel = stringResource(R.string.row_preset_sub),
+                onCycle = { dir -> onUpdate(settings.copy(preset = presets[cycle(presets.indexOf(settings.preset), presets.size, dir)])) },
+            ) {
+                ChipStrip(presets.map { stringResource(presetLabel(it)) }, presets.indexOf(settings.preset)) { i ->
+                    onUpdate(settings.copy(preset = presets[i]))
+                }
+            }
+            val modes = ResolutionMode.entries
+            SettingRow(
+                iconRes = R.drawable.ic_database,
+                title = stringResource(R.string.row_res_label),
+                sublabel = stringResource(R.string.row_res_sub),
+                onCycle = { dir -> onUpdate(settings.copy(resolutionMode = modes[cycle(modes.indexOf(settings.resolutionMode), modes.size, dir)])) },
+            ) {
+                ChipStrip(modes.map { stringResource(resolutionLabel(it)) }, modes.indexOf(settings.resolutionMode)) { i ->
+                    onUpdate(settings.copy(resolutionMode = modes[i]))
+                }
+            }
+            SettingRow(
+                iconRes = R.drawable.ic_moon,
+                title = stringResource(R.string.row_dim_label),
+                sublabel = stringResource(R.string.row_dim_sub),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
+                    FocusableSwitch(checked = settings.dimEnabled) { onUpdate(settings.copy(dimEnabled = !settings.dimEnabled)) }
+                    Text(stringResource(if (settings.dimEnabled) R.string.switch_on else R.string.switch_off), style = LocalAifType.current.nav)
+                }
+            }
+        }
+        AifScreen.OBRA -> {
+            val types = WorkTypeFilter.entries
+            SettingRow(
+                iconRes = R.drawable.ic_image,
+                title = stringResource(R.string.row_tipo_label),
+                sublabel = stringResource(R.string.row_tipo_sub),
+                onCycle = { dir -> onUpdate(settings.copy(workType = types[cycle(types.indexOf(settings.workType), types.size, dir)])) },
+            ) {
+                ChipStrip(types.map { stringResource(workTypeLabel(it)) }, types.indexOf(settings.workType)) { i ->
+                    onUpdate(settings.copy(workType = types[i]))
+                }
+            }
+            val fills = FillMode.entries
+            SettingRow(
+                iconRes = R.drawable.ic_crop,
+                title = stringResource(R.string.row_fill_label),
+                sublabel = stringResource(R.string.row_fill_sub),
+                onCycle = { dir -> onUpdate(settings.copy(fillMode = fills[cycle(fills.indexOf(settings.fillMode), fills.size, dir)])) },
+            ) {
+                ChipStrip(fills.map { stringResource(fillLabel(it)) }, fills.indexOf(settings.fillMode)) { i ->
+                    onUpdate(settings.copy(fillMode = fills[i]))
+                }
+            }
+            SettingRow(
+                iconRes = R.drawable.ic_info,
+                title = stringResource(R.string.row_cartao_label),
+                sublabel = stringResource(R.string.row_cartao_sub),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
+                    AifChip(
+                        text = stringResource(R.string.cartao_ocultar),
+                        selected = !settings.captionVisible,
+                        modifier = Modifier.clickable { onUpdate(settings.copy(captionVisible = false)) },
+                    )
+                    FocusableSwitch(checked = settings.captionVisible) { onUpdate(settings.copy(captionVisible = !settings.captionVisible)) }
+                    Text(stringResource(if (settings.captionVisible) R.string.switch_on else R.string.switch_off), style = LocalAifType.current.nav)
+                }
+            }
+        }
+        else -> {
+            val langs = UiLanguage.entries
+            SettingRow(
+                iconRes = R.drawable.ic_globe,
+                title = stringResource(R.string.row_idioma_label),
+                sublabel = stringResource(R.string.row_idioma_sub),
+                onCycle = { dir -> onUpdate(settings.copy(language = langs[cycle(langs.indexOf(settings.language), langs.size, dir)])) },
+            ) {
+                ChipStrip(langs.map { stringResource(langLabel(it)) }, langs.indexOf(settings.language)) { i ->
+                    onUpdate(settings.copy(language = langs[i]))
+                }
+            }
+            SettingRow(
+                iconRes = R.drawable.ic_info,
+                title = stringResource(R.string.row_sobre_label),
+                sublabel = stringResource(R.string.row_sobre_sub),
+            ) {
+                Text(stringResource(R.string.sobre_credit), style = LocalAifType.current.control.copy(color = AifColors.textPrimary))
+            }
+        }
+    }
+}
+
+private fun matteLabel(level: MatteWidthLevel): Int = when (level) {
+    MatteWidthLevel.FINA -> R.string.pp_fina
+    MatteWidthLevel.MEDIA -> R.string.pp_media
+    MatteWidthLevel.GROSSA -> R.string.pp_grossa
+}
+
+private fun fillLabel(mode: FillMode): Int = when (mode) {
+    FillMode.PREENCHER_TELA_CROP -> R.string.fill_crop
+    FillMode.AJUSTAR_COM_PASSEPARTOUT -> R.string.fill_ajustar
+}
+
+private fun langLabel(lang: UiLanguage): Int = when (lang) {
+    UiLanguage.PT_BR -> R.string.lang_pt
+    UiLanguage.EN -> R.string.lang_en
+    UiLanguage.ES -> R.string.lang_es
+}
+
+@Composable
+private fun ChipStrip(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.aif)) {
+        labels.forEachIndexed { i, label ->
+            AifChip(label, i == selected, Modifier.clickable { onSelect(i) })
+        }
+    }
+}
+
+/** Switch com focus próprio (up/down sai da row; Enter/click alterna) + anel de foco. */
+@Composable
+private fun FocusableSwitch(checked: Boolean, onToggle: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .focusTarget()
+            .onFocusChanged { focused = it.isFocused }
+            .clip(RoundedCornerShape(AifRadii.control.aif))
+            .border(2.dp, if (focused) AifColors.accent else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(AifRadii.control.aif))
+            .padding(4.aif)
+            .clickable { onToggle() },
+    ) {
+        AifSwitch(checked = checked)
+    }
+}
+
+@Composable
+private fun rememberThumbTextures(style: FrameStyle): ThumbTextures {
+    val context = LocalContext.current
+    return remember(style) {
+        val pair = DreamTokens.frameTextures(style)
+        ThumbTextures(
+            horizontal = pair?.let { DreamTokens.bitmap(context, it.first) },
+            vertical = pair?.let { DreamTokens.bitmap(context, it.second) },
+            baroque = if (style == FrameStyle.DOURADA_BARROCA) DreamTokens.bitmap(context, DreamTokens.BAROQUE_BASE) else null,
+        )
+    }
+}
+
+/** Preview in-app do screensaver (RF-16 "Pré-visualizar"): composição real com a configuração atual. */
+@Composable
+fun PreviewScreen(settings: AppSettings, artworks: List<Artwork>, imageLoader: ImageLoader) {
+    var slide by remember { mutableStateOf(SlideshowState()) }
+    LaunchedEffect(artworks, settings) {
+        val controller = SlideshowController({ settings }, { artworks.size })
+        val start = SystemClock.uptimeMillis()
+        while (currentCoroutineContext().isActive) {
+            controller.update(SystemClock.uptimeMillis() - start)
+            slide = controller.state
+            delay(100L)
+        }
+    }
+    DreamScene(settings = settings, slide = slide, artworks = artworks, imageLoader = imageLoader)
+}

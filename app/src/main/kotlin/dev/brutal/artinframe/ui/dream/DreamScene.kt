@@ -1,0 +1,358 @@
+package dev.brutal.artinframe.ui.dream
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import coil3.ImageLoader
+import coil3.compose.AsyncImage
+import dev.brutal.artinframe.domain.AppSettings
+import dev.brutal.artinframe.domain.Artwork
+import dev.brutal.artinframe.domain.FillMode
+import dev.brutal.artinframe.domain.FrameStyle
+import dev.brutal.artinframe.domain.PresetEffects
+import dev.brutal.artinframe.domain.RenderBox
+import dev.brutal.artinframe.domain.RenderGeometry
+import dev.brutal.artinframe.domain.RenderSpec
+import dev.brutal.artinframe.domain.ResolutionMode
+import dev.brutal.artinframe.domain.ResolutionPolicy
+import dev.brutal.artinframe.domain.SlidePhase
+import dev.brutal.artinframe.domain.SlideshowState
+import dev.brutal.artinframe.domain.imageUrlFor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Composição do screensaver (RF-01…08, fatia F4): obra + bandas de moldura + passepartout
+ * + preset de cor + crossfade + pixel shift + escurecimento gradual. A legenda (RF-04) e o
+ * downsample adaptativo (RF-09) entram na fatia F6.
+ *
+ * Camadas (de baixo para cima): página → base barroca (anel) → passepartout → obra
+ * (clipada na abertura, crossfade + pixel shift) → sombras de abertura/linho → bandas de
+ * moldura → sombra da moldura sobre o matte → scrim de escurecimento (RF-13).
+ */
+@Composable
+fun DreamScene(
+    settings: AppSettings,
+    slide: SlideshowState,
+    artworks: List<Artwork>,
+    imageLoader: ImageLoader,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val spec = remember(settings) { RenderSpec.from(settings) }
+    BoxWithConstraints(modifier) {
+        val screenW = constraints.maxWidth
+        val screenH = constraints.maxHeight
+        val layout = remember(screenW, screenH, spec) {
+            RenderGeometry.compute(screenW, screenH, spec)
+        }
+        val preset = remember(spec.preset) { PresetEffects.forPreset(spec.preset) }
+        val colorFilter = preset.colorMatrix?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }
+
+        val baroqueBase = remember(context, spec.frameStyle) {
+            if (spec.frameStyle == FrameStyle.DOURADA_BARROCA) {
+                decodeBitmap(context, DreamTokens.BAROQUE_BASE)
+            } else {
+                null
+            }
+        }
+        val matteTexture = remember(context, layout.matteActive) {
+            if (layout.matteActive) decodeBitmap(context, DreamTokens.MATTE_TEXTURE) else null
+        }
+        val linenTexture = remember(context, preset.linenOverlay) {
+            if (preset.linenOverlay) decodeBitmap(context, DreamTokens.LINEN_TEXTURE) else null
+        }
+        val bandTextures = remember(context, spec.frameStyle) {
+            DreamTokens.frameTextures(spec.frameStyle)?.let { (h, v) ->
+                decodeBitmap(context, h) to decodeBitmap(context, v)
+            }
+        }
+
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color(DreamTokens.PAGE))
+            baroqueBase?.let { drawBaroqueRing(layout, it) }
+            matteTexture?.let {
+                drawRect(
+                    color = Color(DreamTokens.MATTE),
+                    topLeft = Offset(layout.display.x, layout.display.y),
+                    size = Size(layout.display.width, layout.display.height),
+                )
+                drawTiled(it, layout.display)
+            }
+        }
+
+        ArtworkLayer(
+            layout = layout,
+            slide = slide,
+            artworks = artworks,
+            resolutionMode = settings.resolutionMode,
+            screenWidthPx = screenW,
+            imageLoader = imageLoader,
+            colorFilter = colorFilter,
+            fillMode = spec.fillMode,
+        )
+
+        Canvas(Modifier.fillMaxSize()) {
+            drawOpeningShadow(layout)
+            linenTexture?.let { drawTiled(it, layout.opening) }
+            bandTextures?.let { (h, v) -> drawFrameBands(layout, h, v) }
+            if (layout.matteActive) drawMatteShadow(layout)
+            drawRect(
+                color = Color.Black.copy(alpha = (1f - slide.dimFactor).coerceIn(0f, 1f)),
+            )
+        }
+    }
+}
+
+private fun decodeBitmap(context: Context, resId: Int): ImageBitmap =
+    BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
+
+/** Tile 1:1 do bitmap na região (último tile recorta a fonte — sem stretch na costura). */
+private fun DrawScope.drawTiled(bitmap: ImageBitmap, rect: RenderBox) {
+    var y = rect.y
+    while (y < rect.bottom) {
+        var x = rect.x
+        while (x < rect.right) {
+            val dw = min(bitmap.width.toFloat(), rect.right - x).roundToInt()
+            val dh = min(bitmap.height.toFloat(), rect.bottom - y).roundToInt()
+            drawImage(
+                bitmap,
+                srcSize = IntSize(dw, dh),
+                dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+                dstSize = IntSize(dw, dh),
+            )
+            x += bitmap.width
+        }
+        y += bitmap.height
+    }
+}
+
+/**
+ * Dourada barroca: camada-base única (foto PD do acanto) mapeada em 4 fatias do anel da
+ * moldura com cover-fit — o talho continua ao redor do canto, sem costura de tile
+ * (docs/02-ux-ui.md §5, v1.14).
+ */
+private fun DrawScope.drawBaroqueRing(layout: RenderGeometry.Layout, base: ImageBitmap) {
+    val band = layout.bandPx
+    if (band <= 0f) return
+    val scale = max(size.width / base.width, size.height / base.height)
+    val scaledW = base.width * scale
+    val scaledH = base.height * scale
+    val bx = (size.width - scaledW) / 2f
+    val by = (size.height - scaledH) / 2f
+    fun slice(dstX: Float, dstY: Float, dstW: Float, dstH: Float) {
+        val srcX = ((dstX - bx) / scale).coerceIn(0f, base.width - 1f)
+        val srcY = ((dstY - by) / scale).coerceIn(0f, base.height - 1f)
+        val srcW = min(dstW / scale, base.width - srcX)
+        val srcH = min(dstH / scale, base.height - srcY)
+        drawImage(
+            base,
+            srcOffset = IntOffset(srcX.roundToInt(), srcY.roundToInt()),
+            srcSize = IntSize(max(1, srcW.roundToInt()), max(1, srcH.roundToInt())),
+            dstOffset = IntOffset(dstX.roundToInt(), dstY.roundToInt()),
+            dstSize = IntSize(max(1, dstW.roundToInt()), max(1, dstH.roundToInt())),
+        )
+    }
+    val w = layout.screen.width
+    val h = layout.screen.height
+    slice(0f, 0f, w, band)
+    slice(0f, h - band, w, band)
+    slice(0f, band, band, h - 2f * band)
+    slice(w - band, band, band, h - 2f * band)
+}
+
+/** Bandas de moldura: top/bottom com a textura horizontal, laterais com a vertical. */
+private fun DrawScope.drawFrameBands(
+    layout: RenderGeometry.Layout,
+    horizontal: ImageBitmap,
+    vertical: ImageBitmap,
+) {
+    val band = layout.bandPx
+    if (band <= 0f) return
+    val w = layout.screen.width
+    val h = layout.screen.height
+    drawTiled(horizontal, RenderBox(0f, 0f, w, band))
+    drawTiled(horizontal, RenderBox(0f, h - band, w, band))
+    drawTiled(vertical, RenderBox(0f, band, band, h - 2f * band))
+    drawTiled(vertical, RenderBox(w - band, band, band, h - 2f * band))
+}
+
+/** Sombra do passepartout sobre a obra na borda da abertura (docs/02-ux-ui.md §2). */
+private fun DrawScope.drawOpeningShadow(layout: RenderGeometry.Layout) {
+    val o = layout.opening
+    if (o.width <= 0f || o.height <= 0f) return
+    val t = 3f * layout.bandPx / RenderGeometry.BAND_PX
+    val strong = Color.Black.copy(alpha = 0.22f)
+    val fade = Color.Black.copy(alpha = 0f)
+    drawRect(
+        brush = Brush.verticalGradient(listOf(strong, fade), startY = o.y, endY = o.y + t),
+        topLeft = Offset(o.x, o.y),
+        size = Size(o.width, t),
+    )
+    drawRect(
+        brush = Brush.verticalGradient(listOf(fade, strong), startY = o.bottom - t, endY = o.bottom),
+        topLeft = Offset(o.x, o.bottom - t),
+        size = Size(o.width, t),
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(strong, fade), startX = o.x, endX = o.x + t),
+        topLeft = Offset(o.x, o.y),
+        size = Size(t, o.height),
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(fade, strong), startX = o.right - t, endX = o.right),
+        topLeft = Offset(o.right - t, o.y),
+        size = Size(t, o.height),
+    )
+}
+
+/** Sombra da moldura sobre o passepartout (bordas internas da banda). */
+private fun DrawScope.drawMatteShadow(layout: RenderGeometry.Layout) {
+    val d = layout.display
+    val t = 3f * layout.bandPx / RenderGeometry.BAND_PX
+    val strong = Color.Black.copy(alpha = 0.25f)
+    val fade = Color.Black.copy(alpha = 0f)
+    drawRect(
+        brush = Brush.verticalGradient(listOf(strong, fade), startY = d.y, endY = d.y + t),
+        topLeft = Offset(d.x, d.y),
+        size = Size(d.width, t),
+    )
+    drawRect(
+        brush = Brush.verticalGradient(listOf(fade, strong), startY = d.bottom - t, endY = d.bottom),
+        topLeft = Offset(d.x, d.bottom - t),
+        size = Size(d.width, t),
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(strong, fade), startX = d.x, endX = d.x + t),
+        topLeft = Offset(d.x, d.y),
+        size = Size(t, d.height),
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(fade, strong), startX = d.right - t, endX = d.right),
+        topLeft = Offset(d.right - t, d.y),
+        size = Size(t, d.height),
+    )
+}
+
+/**
+ * Camada da obra: clip na abertura, crossfade sem flash branco (obra nova por baixo, antiga
+ * com alpha decrescente — RNF-10), pixel shift (RF-12) e overscan no modo crop para o
+ * deslocamento não revelar borda.
+ */
+@Composable
+private fun ArtworkLayer(
+    layout: RenderGeometry.Layout,
+    slide: SlideshowState,
+    artworks: List<Artwork>,
+    resolutionMode: ResolutionMode,
+    screenWidthPx: Int,
+    imageLoader: ImageLoader,
+    colorFilter: ColorFilter?,
+    fillMode: FillMode,
+) {
+    if (artworks.isEmpty()) return
+    val current = artworks.getOrNull(slide.index) ?: return
+    val crossfading = slide.phase == SlidePhase.CROSSFADING
+    val next = if (crossfading) artworks.getOrNull(slide.targetIndex) else null
+    val density = LocalDensity.current
+    val context = LocalContext.current
+    fun px(v: Float): Dp = Dp(v / density.density)
+    val cap = ResolutionPolicy.capPx(resolutionMode, screenWidthPx)
+    val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
+    val o = layout.opening
+    val margin = if (fillMode == FillMode.PREENCHER_TELA_CROP) 8f * scale else 0f
+    val contentScale = if (fillMode == FillMode.PREENCHER_TELA_CROP) ContentScale.Crop else ContentScale.Fit
+    Box(
+        modifier = Modifier
+            .offset(px(o.x), px(o.y))
+            .size(px(o.width), px(o.height))
+            .clip(RectangleShape)
+            .background(if (layout.matteActive) Color(DreamTokens.MATTE) else Color(DreamTokens.PAGE)),
+    ) {
+        Box(
+            modifier = Modifier.offset(
+                px(slide.pixelShiftDx * scale),
+                px(slide.pixelShiftDy * scale),
+            ),
+        ) {
+            if (margin > 0f) {
+                Box(
+                    modifier = Modifier
+                        .offset(px(-margin), px(-margin))
+                        .size(px(o.width + 2f * margin), px(o.height + 2f * margin)),
+                ) {
+                    ArtworkImages(next, current, cap, imageLoader, colorFilter, contentScale, slide, crossfading, context)
+                }
+            } else {
+                ArtworkImages(next, current, cap, imageLoader, colorFilter, contentScale, slide, crossfading, context)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArtworkImages(
+    next: Artwork?,
+    current: Artwork,
+    cap: Int,
+    imageLoader: ImageLoader,
+    colorFilter: ColorFilter?,
+    contentScale: ContentScale,
+    slide: SlideshowState,
+    crossfading: Boolean,
+    context: Context,
+) {
+    val nextUri = remember(next?.id, cap, context) {
+        next?.let { DreamTokens.modelUri(context, it.imageUrlFor(cap)) }
+    }
+    val currentUri = remember(current.id, cap, context) {
+        DreamTokens.modelUri(context, current.imageUrlFor(cap))
+    }
+    if (next != null && nextUri != null) {
+        AsyncImage(
+            model = nextUri,
+            contentDescription = null,
+            imageLoader = imageLoader,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = contentScale,
+            alpha = slide.crossfadeProgress,
+            colorFilter = colorFilter,
+        )
+    }
+    AsyncImage(
+        model = currentUri,
+        contentDescription = null,
+        imageLoader = imageLoader,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = contentScale,
+        alpha = if (crossfading) 1f - slide.crossfadeProgress else 1f,
+        colorFilter = colorFilter,
+    )
+}

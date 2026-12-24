@@ -1,0 +1,37 @@
+<!-- Iconoir (ISC) — glyph "frame", portado do protótipo (docs/02-ux-ui.md §5); stroke 0.75/0.61 conforme original. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="27.414dp"
+    android:height="27.4167dp"
+    android:viewportWidth="27.414"
+    android:viewportHeight="27.4167">
+    <path
+        android:pathData="M25.039,4.375V11.7123M2.375,4.375V11.7123M25.039,15.711V23.047M2.375,15.711V23.047M4.37367,25.0443H11.707M4.37233,0.376333H0.375V4.37367H4.37233V0.376333ZM4.37233,11.711H0.375V15.7083H4.37233V11.711Z"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4.37367,2.379H11.707"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.61"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M15.7057,25.0403H23.039"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M15.7057,2.37633H23.039"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.61"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4.37233,23.043H0.375V27.0403H4.37233V23.043ZM27.0377,0.377667H23.0417V4.375H27.039L27.0377,0.377667ZM15.7043,0.375H11.7083V4.37233H15.7057L15.7043,0.375ZM27.0377,11.7123H23.0417V15.7083H27.039L27.0377,11.7123ZM27.0377,23.0443H23.0417V27.0417H27.039L27.0377,23.0443ZM15.7043,23.0417H11.7083V27.039H15.7057L15.7043,23.0417Z"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
