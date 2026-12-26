@@ -1,6 +1,6 @@
 # 02 — UX/UI: Art in Frame (Android TV)
 
-**Versão:** 1.53 · **Data:** 2026-12-22 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–55: v1.1–v1.53 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
+**Versão:** 1.54 · **Data:** 2026-12-25 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–56: v1.1–v1.54 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
 **Entrada:** `docs/01-requisitos.md` **v1.2** (aprovado; revisão v1.2 pedida na Etapa 2) · **Skills:** `sdlc-ux-ui`, `sdlc-ux-ui-states`, `sdlc-ux-a11y-check`, `sdlc-ux-heuristics`
 
 ---
@@ -362,6 +362,8 @@ Self-review em loop: (1) gloss da preta lia como moldura branca na row → tonin
 
 **Rodada 55 (feedback do usuário com imagem da prévia):** "a moldura da prévia é essa, diferente da que está no screensaver." A prévia (mini de canto) mostra o conjunto **trilho de madeira + rebate interno escuro** da foto (madeira ≈62% / rebate ≈38%), seguido do passepartout; os strips da rodada 54 capturavam **apenas a madeira** (rebate ausente no herói). Correção: strips v2 com a seção transversal completa — crop do trilho esquerdo **x 0–130** (madeira x 0–80 + rebate x 80–130), y 220–560; top/bottom 480×36 com veio rotacionado (`90721667…`) e laterais 36×540 (`4420780f…`), reupload às mesmas 8 bandas (`upload_assets` + POST, `TILE`). Verificação: readback (hashes v2 corretos) + zoom 2× da banda top (madeira + rebate escuro na borda interna, como a prévia) + hero 0,25× (conjunto madeira + rebate + passepartout + obra igual à prévia).
 
+**Rodada 56 (bug reportado pelo usuário na F5):** "clicar na prévia do screensaver deixa a tela (quadro) branca, só exibindo a moldura." Causa raiz na implementação: o período persistido em "Tipo de obra" era **Barroco** e o Starter Pack só cobre Renascimento + Romantismo → `SelectionPolicy.filter` devolve lista vazia → `ArtworkLayer` retorna cedo → a abertura mostra só o matte (creme); a home usava o catálogo não filtrado (assimetria). Direção aprovada pelo usuário (2026-12-25): **fallback + desabilitar chips vazios** — (a) `SelectionPolicy.effectiveFilter`: período sem obras cai em "Todas (aleatório)" (rede de segurança RN-07; aplicada em `MainActivity`/preview e `ArtDreamService`); (b) chips de período sem obras no acervo atual ficam **desabilitados** (texto `text/secondary` @40% + borda `border/subtle`, mesmo padrão desabilitado de `SettingRow`; não clicáveis e fora do ciclo D-pad); (c) a seleção exibida é a efetiva (período persistido inválido aparece como "Todas"). Revisão: **Etapa 1 v1.8** (RF-14). Teste de componente novo: `obraSubmenuDesabilitaPeriodosSemObras` (click em chip vazio não altera seleção; chip com obras seleciona); verificação visual no emulador TV (preview exibe obra via fallback; chips Barroco/Modernismo desabilitados). `docs/02-ux-ui.md` v1.54.
+
 Gates reexecutados após cada rodada: todos passando (§6).
 
 ---
@@ -394,4 +396,4 @@ Escopo: todos os 8 frames de usuário (home, screensaver normal/escurecido, hub,
 
 ---
 
-*Etapa 2 da esteira SDLC, v1.53. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*
+*Etapa 2 da esteira SDLC, v1.54. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*
