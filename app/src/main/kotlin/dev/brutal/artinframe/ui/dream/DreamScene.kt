@@ -2,13 +2,20 @@ package dev.brutal.artinframe.ui.dream
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,6 +30,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -31,6 +40,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import dev.brutal.artinframe.domain.AppSettings
 import dev.brutal.artinframe.domain.Artwork
 import dev.brutal.artinframe.domain.FillMode
@@ -44,6 +54,7 @@ import dev.brutal.artinframe.domain.ResolutionPolicy
 import dev.brutal.artinframe.domain.SlidePhase
 import dev.brutal.artinframe.domain.SlideshowState
 import dev.brutal.artinframe.domain.imageUrlFor
+import dev.brutal.artinframe.ui.theme.LocalAifType
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -133,6 +144,84 @@ fun DreamScene(
             if (layout.matteActive) drawMatteShadow(layout)
             drawRect(
                 color = Color.Black.copy(alpha = (1f - slide.dimFactor).coerceIn(0f, 1f)),
+            )
+        }
+
+        // RF-04: legenda discreta (timer 10 s por obra via SlideshowController; ocultável nas
+        // configurações). Por cima do scrim de escurecimento (RF-13) para manter contraste
+        // >= 4,5:1 com o fundo efetivo (rodadas 45–51: placa radial / scrim translúcido).
+        if (slide.captionVisible) {
+            artworks.getOrNull(slide.index)?.let { art ->
+                CaptionLayer(layout = layout, art = art, hasFrame = layout.hasFrame)
+            }
+        }
+    }
+}
+
+/**
+ * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–51): com moldura, placa radial
+ * discreta (`caption-plaque` #000 @50%, falloff 360º: paradas 0→0,5 · 65%→0,5 · 1→0) centrada
+ * no texto, sobre a banda inferior; sem moldura, faixa translúcido ≤0.6 sobre a obra. Texto
+ * Lora Regular 20 design px, uma linha com ellipsis (achado sev-2), centrado na banda.
+ */
+@Composable
+private fun CaptionLayer(
+    layout: RenderGeometry.Layout,
+    art: Artwork,
+    hasFrame: Boolean,
+) {
+    val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
+    val density = LocalDensity.current
+    val centerY = if (hasFrame) {
+        layout.screen.height - layout.bandPx / 2f
+    } else {
+        layout.screen.height - 22f * scale
+    }
+    val halfW = 620f * scale // placa 1240 px de design (rodada 51)
+    val halfH = 22f * scale // placa 44 px de design
+    val sidePad = with(density) { (120f * scale).toDp() }
+    val text = remember(art.id) { "${art.title} · ${art.artist} · ${art.year} · ${art.museum}" }
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            if (hasFrame) {
+                translate(layout.screen.centerX, centerY) {
+                    scale(1f, halfH / halfW) {
+                        drawCircle(
+                            radius = halfW,
+                            brush = Brush.radialGradient(
+                                colorStops = arrayOf(
+                                    0f to Color.Black.copy(alpha = 0.5f),
+                                    0.65f to Color.Black.copy(alpha = 0.5f),
+                                    1f to Color.Black.copy(alpha = 0f),
+                                ),
+                                center = Offset.Zero,
+                                radius = halfW,
+                            ),
+                        )
+                    }
+                }
+            } else {
+                drawRect(
+                    color = Color.Black.copy(alpha = 0.5f),
+                    topLeft = Offset(0f, centerY - halfH),
+                    size = Size(layout.screen.width, 2f * halfH),
+                )
+            }
+        }
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = with(density) { (centerY - halfH).toDp() })
+                .fillMaxWidth()
+                .padding(horizontal = sidePad)
+                .height(with(density) { (2f * halfH).toDp() }),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                style = LocalAifType.current.caption,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -295,6 +384,9 @@ private fun ArtworkLayer(
     val cap = ResolutionPolicy.capPx(resolutionMode, screenWidthPx)
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
     val o = layout.opening
+    // RF-09/RNF-01: teto de decode = min(tier da resolução, tamanho efetivo da abertura).
+    val targetW = o.width.roundToInt()
+    val targetH = o.height.roundToInt()
     val margin = if (fillMode == FillMode.PREENCHER_TELA_CROP) 8f * scale else 0f
     // coverArtwork (prévias empilhadas da home, full-bleed) força cover na abertura
     // independentemente do fillMode; o screensaver real segue apenas o fillMode do usuário.
@@ -318,10 +410,10 @@ private fun ArtworkLayer(
                         .offset(px(-margin), px(-margin))
                         .size(px(o.width + 2f * margin), px(o.height + 2f * margin)),
                 ) {
-                    ArtworkImages(next, current, cap, imageLoader, colorFilter, contentScale, slide, crossfading, context)
+                    ArtworkImages(next, current, cap, targetW, targetH, imageLoader, colorFilter, contentScale, slide, crossfading, context)
                 }
             } else {
-                ArtworkImages(next, current, cap, imageLoader, colorFilter, contentScale, slide, crossfading, context)
+                ArtworkImages(next, current, cap, targetW, targetH, imageLoader, colorFilter, contentScale, slide, crossfading, context)
             }
         }
     }
@@ -332,6 +424,8 @@ private fun ArtworkImages(
     next: Artwork?,
     current: Artwork,
     cap: Int,
+    targetW: Int,
+    targetH: Int,
     imageLoader: ImageLoader,
     colorFilter: ColorFilter?,
     contentScale: ContentScale,
@@ -339,15 +433,15 @@ private fun ArtworkImages(
     crossfading: Boolean,
     context: Context,
 ) {
-    val nextUri = remember(next?.id, cap, context) {
-        next?.let { DreamTokens.modelUri(context, it.imageUrlFor(cap)) }
+    val nextReq = remember(next?.id, cap, targetW, targetH, context) {
+        next?.let { artworkRequest(context, DreamTokens.modelUri(context, it.imageUrlFor(cap)), cap, targetW, targetH) }
     }
-    val currentUri = remember(current.id, cap, context) {
-        DreamTokens.modelUri(context, current.imageUrlFor(cap))
+    val currentReq = remember(current.id, cap, targetW, targetH, context) {
+        artworkRequest(context, DreamTokens.modelUri(context, current.imageUrlFor(cap)), cap, targetW, targetH)
     }
-    if (next != null && nextUri != null) {
+    if (next != null && nextReq != null) {
         AsyncImage(
-            model = nextUri,
+            model = nextReq,
             contentDescription = null,
             imageLoader = imageLoader,
             modifier = Modifier.fillMaxSize(),
@@ -356,8 +450,9 @@ private fun ArtworkImages(
             colorFilter = colorFilter,
         )
     }
+    // currentReq nulo (URL inválida): AsyncImage sem model não desenha — RN-07 silencioso.
     AsyncImage(
-        model = currentUri,
+        model = currentReq,
         contentDescription = null,
         imageLoader = imageLoader,
         modifier = Modifier.fillMaxSize(),
@@ -365,4 +460,22 @@ private fun ArtworkImages(
         alpha = if (crossfading) 1f - slide.crossfadeProgress else 1f,
         colorFilter = colorFilter,
     )
+}
+
+/**
+ * RF-09/RNF-01: request Coil com downsample ao teto de decode — min(tier da resolução
+ * selecionada, tamanho efetivo da abertura em px): o decode nunca excede a resolução
+ * solicitada ao usuário nem o espaço efetivamente exibido.
+ */
+private fun artworkRequest(context: Context, uri: Uri?, cap: Int, targetW: Int, targetH: Int): ImageRequest? {
+    if (uri == null) return null
+    val tier = ResolutionPolicy.selectTier(cap)
+    val tierW = ResolutionPolicy.tierWidthPx(tier)
+    val tierH = ResolutionPolicy.tierHeightPx(tier)
+    val w = if (targetW > 0) min(tierW, targetW) else tierW
+    val h = if (targetH > 0) min(tierH, targetH) else tierH
+    return ImageRequest.Builder(context)
+        .data(uri)
+        .size(w, h)
+        .build()
 }

@@ -28,4 +28,15 @@ object ResolutionPolicy {
 
     fun selectTierFor(mode: ResolutionMode, nativeWidthPx: Int): Int =
         selectTier(capPx(mode, nativeWidthPx))
+
+    /** RNF-01/RF-09: largura de decode do tier (16:9) — downsample síncrono ao teto da
+     *  resolução solicitada, sem jamais exceder o teto (economia de memória/banda). */
+    fun tierWidthPx(tier: Int): Int = when (tier) {
+        TIER_2160 -> 3840
+        TIER_1080 -> 1920
+        else -> TIER_720
+    }
+
+    /** Altura de decode do tier (16:9). */
+    fun tierHeightPx(tier: Int): Int = tierWidthPx(tier) * 9 / 16
 }

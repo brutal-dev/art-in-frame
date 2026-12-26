@@ -45,4 +45,17 @@ class ResolutionPolicyTest {
         val so720 = obra.copy(images = ImageUrls(p720 = "u720"))
         assertEquals("u720", so720.imageUrlFor(3840))
     }
+
+    @Test
+    fun dims_de_decode_16x9_por_tier() {
+        // RNF-01: downsample ao teto do tier (16:9).
+        assertEquals(1280, ResolutionPolicy.tierWidthPx(ResolutionPolicy.TIER_720))
+        assertEquals(720, ResolutionPolicy.tierHeightPx(ResolutionPolicy.TIER_720))
+        assertEquals(1920, ResolutionPolicy.tierWidthPx(ResolutionPolicy.selectTier(1920)))
+        assertEquals(1080, ResolutionPolicy.tierHeightPx(ResolutionPolicy.selectTier(1920)))
+        assertEquals(3840, ResolutionPolicy.tierWidthPx(ResolutionPolicy.selectTier(3840)))
+        assertEquals(2160, ResolutionPolicy.tierHeightPx(ResolutionPolicy.selectTier(3840)))
+        // tier desconhecido cai no menor (720p), sem erro visível (RN-07).
+        assertEquals(1280, ResolutionPolicy.tierWidthPx(0))
+    }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -142,6 +143,16 @@ class AifTypography(private val scale: AifScale) {
             fontWeight = FontWeight.Medium,
             fontSize = sp(20f),
             color = AifColors.textSecondary,
+        )
+
+    /** RF-04: legenda única da obra (estilo etiqueta de museu) — Lora Regular 20 design px,
+     *  centralizada (docs/02-ux-ui.md §2 e rodadas 45–51). */
+    val caption: TextStyle
+        get() = TextStyle(
+            fontFamily = AifFonts.loraRegular,
+            fontSize = sp(20f),
+            color = AifColors.textPrimary,
+            textAlign = TextAlign.Center,
         )
 }
 
