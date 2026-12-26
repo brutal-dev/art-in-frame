@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PresetEffectsTest {
-
     @Test
     fun `original sem filtro nem textura (RF-08 fidelidade máxima)`() {
         val fx = PresetEffects.forPreset(Preset.ORIGINAL)
@@ -31,10 +30,12 @@ class PresetEffectsTest {
     @Test
     fun `tela matte reduz pico e aquece o tom`() {
         val matrix = PresetEffects.forPreset(Preset.TELA_MATTE).colorMatrix!!
+
         // branco (1,1,1,1) -> soma de cada linha RGB: R 0.97, G 0.93, B 0.84
         // (pico de brilho reduzido e azul abaixo do vermelho = tom aquecido ~5000K)
-        fun rowSum(row: Int) = matrix[row * 5] + matrix[row * 5 + 1] + matrix[row * 5 + 2] +
-            matrix[row * 5 + 3] + matrix[row * 5 + 4]
+        fun rowSum(row: Int) =
+            matrix[row * 5] + matrix[row * 5 + 1] + matrix[row * 5 + 2] +
+                matrix[row * 5 + 3] + matrix[row * 5 + 4]
         val r = rowSum(0)
         val g = rowSum(1)
         val b = rowSum(2)

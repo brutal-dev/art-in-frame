@@ -1,0 +1,202 @@
+# Etapa 8 (DevOps) — pipeline na ordem da matriz de docs/03-arquitetura.md §6 /
+# docs/06-testes.md §3: lint → unidade → integração → ponta a ponta → cobertura →
+# auditoria de dependências → build → publicação. Falha em qualquer etapa bloqueia
+# as seguintes (cadeia `needs`).
+#
+# Custo (GitHub Free, repo privado): 2.000 min/mês + 500 MB de artefatos. O job
+# `connected` (emulador) gasta ~10-15 min por execução e roda apenas em tag/dispatch
+# (e agendamento semanal) para controlar o orçamento; ver docs/08-deploy.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1" # semanal: revalida connected mesmo sem tag
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1. Lint de estilo (ktlint)
+  ktlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: ktlintCheck
+        run: ./gradlew ktlintCheck --stacktrace
+
+  # 2. Testes unitários
+  unit:
+    needs: ktlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: testDebugUnitTest
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+  # 3. Lint Android (erros bloqueiam; avisos da baseline são registrados em docs/06-testes.md)
+  android-lint:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: lintDebug
+        run: ./gradlew lintDebug --stacktrace
+
+  # 4. Ponta a ponta instrumentada (emulador Android TV). Em push/PR este job é
+  #    pulado (orçamento de minutos do plano gratuito); roda em tag, dispatch e
+  #    agendamento semanal. KVM existe nos runners Linux maiores (changelog
+  #    github.blog 2023-02-23); em runner sem KVM o emulator não sobe x86 — por
+  #    isso o job fica fora do caminho de push.
+  connected:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    needs: android-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: connectedDebugAndroidTest (TV 1080p, API 30)
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86_64
+          profile: tv_1080p
+          emulator-boot-timeout: 900
+          script: ./gradlew connectedDebugAndroidTest --stacktrace
+
+  # 5. Cobertura: gate JaCoCo LINE >= 70% em domain+data (matriz docs/06-testes.md)
+  coverage:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: jacocoTestReport
+        run: ./gradlew jacocoTestReport --stacktrace
+      - name: Gate de cobertura (LINE domain+data >= 70%)
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("app/build/reports/jacoco/jacocoTestReport/report.xml").getroot()
+          line = next(c for c in root.findall("counter") if c.get("type") == "LINE")
+          missed, covered = int(line.get("missed")), int(line.get("covered"))
+          pct = covered / (covered + missed) * 100
+          print(f"JaCoCo LINE domain+data: {pct:.1f}% (meta >= 70%)")
+          sys.exit(0 if pct >= 70.0 else 1)
+          PY
+
+  # 6. Auditoria de dependências (OSV — substitui dependency-check sem chave NVD,
+  #    decisão registrada em docs/07-seguranca.md F-03). Falha bloqueia o build.
+  dependency-audit:
+    needs: coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: OSV audit (dependências diretas)
+        run: python3 scripts/osv-audit.py
+
+  # 7. Build: APK debug + AAB release. Assinatura só se os segredos de chave
+  #    estiverem configurados (F-04); sem segredos, bundle não assinado.
+  build:
+    needs: dependency-audit
+    runs-on: ubuntu-latest
+    env:
+      AIF_KEYSTORE_BASE64: ${{ secrets.AIF_KEYSTORE_BASE64 }}
+      AIF_KEYSTORE_PASSWORD: ${{ secrets.AIF_KEYSTORE_PASSWORD }}
+      AIF_KEY_ALIAS: ${{ secrets.AIF_KEY_ALIAS }}
+      AIF_KEY_PASSWORD: ${{ secrets.AIF_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: assembleDebug + bundleRelease (assinado se segredos presentes)
+        run: |
+          if [ -n "$AIF_KEYSTORE_BASE64" ]; then
+            echo "$AIF_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            ./gradlew assembleDebug bundleRelease --stacktrace \
+              -PAIF_KEYSTORE="$RUNNER_TEMP/release.jks" \
+              -PAIF_KEYSTORE_PASSWORD="$AIF_KEYSTORE_PASSWORD" \
+              -PAIF_KEY_ALIAS="$AIF_KEY_ALIAS" \
+              -PAIF_KEY_PASSWORD="$AIF_KEY_PASSWORD"
+          else
+            echo "::notice::Sem segredos de chave — bundleRelease NÃO assinado (docs/08-deploy.md)"
+            ./gradlew assembleDebug bundleRelease --stacktrace
+          fi
+      - name: Upload artefatos
+        uses: actions/upload-artifact@v7
+        with:
+          name: art-in-frame-build
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+  # 8. Publicação: GitHub Release com APK+AAB na tag v*. Rollback: re-disparar
+  #    este job para a tag anterior (docs/08-deploy.md). Deploy em produção exige
+  #    confirmação do usuário (regra da skill sdlc-devops).
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, connected]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: art-in-frame-build
+          path: dist
+      - name: Criar GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/app-debug.apk dist/app-release.aab \
+            --title "Art in Frame ${GITHUB_REF_NAME}" \
+            --notes "Release gerada pelo pipeline CI (Etapa 8). APK para sideload em Android TV; AAB para Play quando a distribuição for decidida." \
+            --latest

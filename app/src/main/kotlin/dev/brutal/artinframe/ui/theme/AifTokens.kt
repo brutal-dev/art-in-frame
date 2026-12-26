@@ -1,17 +1,16 @@
 package dev.brutal.artinframe.ui.theme
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import dev.brutal.artinframe.R
-import androidx.compose.ui.graphics.Color
 
 /**
  * Tokens de docs/02-ux-ui.md §5 (fonte única dos hex; modo TV Dark) + tipografia clássica
@@ -56,8 +55,11 @@ object AifRadii {
  * CompositionLocal só é legível em @Composable). [AifTypography] aplica a mesma escala à
  * tipografia via [LocalAifType].
  */
-data class AifScale(val scale: Float) {
+data class AifScale(
+    val scale: Float,
+) {
     fun dp(designPx: Float): Dp = Dp(designPx * scale)
+
     fun sp(designPx: Float): TextUnit = (designPx * scale).sp
 }
 
@@ -75,85 +77,98 @@ val Float.aif: Dp get() = Dp(this * AifScaleHolder.scale)
  * de canvas 1080; [AifTypography] multiplica pela escala da tela para produzir `sp` fiéis.
  * Fornecida por [AifSurface] via [LocalAifType]; os componentes leem `LocalAifType.current.<estilo>`.
  */
-class AifTypography(private val scale: AifScale) {
+class AifTypography(
+    private val scale: AifScale,
+) {
     private fun sp(designPx: Float) = scale.sp(designPx)
 
     val brand: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.cinzel,
-            fontWeight = FontWeight.Bold,
-            fontSize = sp(40f),
-            color = AifColors.textPrimary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.cinzel,
+                fontWeight = FontWeight.Bold,
+                fontSize = sp(40f),
+                color = AifColors.textPrimary,
+            )
     val screenTitle: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.playfair,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = sp(40f),
-            color = AifColors.textPrimary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.playfair,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = sp(40f),
+                color = AifColors.textPrimary,
+            )
     val cardTitle: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.playfair,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = sp(24f),
-            color = AifColors.textPrimary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.playfair,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = sp(24f),
+                color = AifColors.textPrimary,
+            )
     val rowTitle: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraSemibold,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = sp(26f),
-            color = AifColors.textPrimary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraSemibold,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = sp(26f),
+                color = AifColors.textPrimary,
+            )
     val tagline: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraRegular,
-            fontSize = sp(20f),
-            color = AifColors.textSecondary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraRegular,
+                fontSize = sp(20f),
+                color = AifColors.textSecondary,
+            )
     val control: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraMedium,
-            fontWeight = FontWeight.Medium,
-            fontSize = sp(20f),
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraMedium,
+                fontWeight = FontWeight.Medium,
+                fontSize = sp(20f),
+            )
     val nav: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraMedium,
-            fontWeight = FontWeight.Medium,
-            fontSize = sp(18f),
-            color = AifColors.textPrimary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraMedium,
+                fontWeight = FontWeight.Medium,
+                fontSize = sp(18f),
+                color = AifColors.textPrimary,
+            )
     val sublabel: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraRegular,
-            fontSize = sp(18f),
-            color = AifColors.textSecondary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraRegular,
+                fontSize = sp(18f),
+                color = AifColors.textSecondary,
+            )
     val cardSub: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraRegular,
-            fontSize = sp(14f),
-            color = AifColors.textSecondary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraRegular,
+                fontSize = sp(14f),
+                color = AifColors.textSecondary,
+            )
     val eyebrow: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraMedium,
-            fontWeight = FontWeight.Medium,
-            fontSize = sp(20f),
-            color = AifColors.textSecondary,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraMedium,
+                fontWeight = FontWeight.Medium,
+                fontSize = sp(20f),
+                color = AifColors.textSecondary,
+            )
 
     /** RF-04: legenda única da obra (estilo etiqueta de museu) — Lora Regular 20 design px,
      *  centralizada (docs/02-ux-ui.md §2 e rodadas 45–51). */
     val caption: TextStyle
-        get() = TextStyle(
-            fontFamily = AifFonts.loraRegular,
-            fontSize = sp(20f),
-            color = AifColors.textPrimary,
-            textAlign = TextAlign.Center,
-        )
+        get() =
+            TextStyle(
+                fontFamily = AifFonts.loraRegular,
+                fontSize = sp(20f),
+                color = AifColors.textPrimary,
+                textAlign = TextAlign.Center,
+            )
 }
 
 val LocalAifType = staticCompositionLocalOf { AifTypography(AifScale(1f)) }

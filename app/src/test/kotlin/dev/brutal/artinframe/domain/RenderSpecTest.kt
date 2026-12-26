@@ -6,16 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RenderSpecTest {
-
     @Test
     fun `from copia os campos de renderização das preferências`() {
-        val settings = AppSettings(
-            frameStyle = FrameStyle.PRETA,
-            preset = Preset.LUZ_QUENTE,
-            fillMode = FillMode.PREENCHER_TELA_CROP,
-            matteEnabled = true,
-            matteWidth = MatteWidthLevel.GROSSA,
-        )
+        val settings =
+            AppSettings(
+                frameStyle = FrameStyle.PRETA,
+                preset = Preset.LUZ_QUENTE,
+                fillMode = FillMode.PREENCHER_TELA_CROP,
+                matteEnabled = true,
+                matteWidth = MatteWidthLevel.GROSSA,
+            )
         val spec = RenderSpec.from(settings)
         assertEquals(FrameStyle.PRETA, spec.frameStyle)
         assertEquals(Preset.LUZ_QUENTE, spec.preset)

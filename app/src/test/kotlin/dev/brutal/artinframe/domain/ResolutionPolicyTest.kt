@@ -5,7 +5,6 @@ import org.junit.Test
 
 /** RF-09: teto de resolução + seleção do maior tier disponível abaixo do teto. */
 class ResolutionPolicyTest {
-
     @Test
     fun automatico_usa_nativa_com_teto_2160p() {
         // teto em largura px: 3840 = 2160p (RF-09 "teto de 4K")
@@ -32,13 +31,20 @@ class ResolutionPolicyTest {
 
     @Test
     fun url_seleciona_maior_tier_disponivel_abaixo_do_teto() {
-        val obra = Artwork(
-            id = "x", title = "X", artist = "A", year = 1800, museum = "M",
-            period = Period.ROMANTISMO, license = License.PD, attribution = "PD",
-            aspectRatio = 1.6,
-            images = ImageUrls(p720 = "u720", p1080 = "u1080"),
-            source = "test",
-        )
+        val obra =
+            Artwork(
+                id = "x",
+                title = "X",
+                artist = "A",
+                year = 1800,
+                museum = "M",
+                period = Period.ROMANTISMO,
+                license = License.PD,
+                attribution = "PD",
+                aspectRatio = 1.6,
+                images = ImageUrls(p720 = "u720", p1080 = "u1080"),
+                source = "test",
+            )
         assertEquals("u1080", obra.imageUrlFor(3840)) // sem 2160 no acervo → 1080 (RF-09)
         assertEquals("u1080", obra.imageUrlFor(1920))
         assertEquals("u720", obra.imageUrlFor(1280))

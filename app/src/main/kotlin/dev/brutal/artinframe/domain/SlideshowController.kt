@@ -33,13 +33,13 @@ class SlideshowController(
     private val countProvider: () -> Int,
     private val random: (Int) -> Int = { n -> (Math.random() * n).toInt() },
 ) {
-
     companion object {
         const val ROTATION_MS = 120_000L // RF-02
         const val CROSSFADE_MS = 1_500L // RNF-10 / Q3
         const val SHIFT_MS = 1_800_000L // RF-12
         const val DIM_AFTER_MS = 3_600_000L // RF-13
         const val DIM_RAMP_MS = 150_000L // 2–3 min (RF-13)
+
         /** RF-12: deslocamentos 2–4 px ciclando (não acumula). */
         val SHIFT_OFFSETS = listOf(3 to 0, -3 to 0, 0 to 3, 0 to -3)
     }
@@ -88,26 +88,29 @@ class SlideshowController(
         }
         val (dx, dy) = SHIFT_OFFSETS[shiftCycle]
 
-        val dim = if (settings.dimEnabled && elapsedMs >= DIM_AFTER_MS) {
-            val p = ((elapsedMs - DIM_AFTER_MS).toFloat() / DIM_RAMP_MS).coerceIn(0f, 1f)
-            1f - 0.5f * p // RNF-04: >= 40% de redução de luminância ao fim da rampa
-        } else {
-            1f
-        }
+        val dim =
+            if (settings.dimEnabled && elapsedMs >= DIM_AFTER_MS) {
+                val p = ((elapsedMs - DIM_AFTER_MS).toFloat() / DIM_RAMP_MS).coerceIn(0f, 1f)
+                1f - 0.5f * p // RNF-04: >= 40% de redução de luminância ao fim da rampa
+            } else {
+                1f
+            }
 
-        val captionVisible = settings.captionVisible &&
-            (elapsedMs - captionStart) < settings.captionTimerSeconds * 1000L
+        val captionVisible =
+            settings.captionVisible &&
+                (elapsedMs - captionStart) < settings.captionTimerSeconds * 1000L
 
-        state = SlideshowState(
-            index = currentIndex,
-            phase = phase,
-            crossfadeProgress = progress,
-            dimFactor = dim,
-            pixelShiftDx = dx,
-            pixelShiftDy = dy,
-            shiftCycle = shiftCycle,
-            captionVisible = captionVisible,
-            targetIndex = targetIndex,
-        )
+        state =
+            SlideshowState(
+                index = currentIndex,
+                phase = phase,
+                crossfadeProgress = progress,
+                dimFactor = dim,
+                pixelShiftDx = dx,
+                pixelShiftDy = dy,
+                shiftCycle = shiftCycle,
+                captionVisible = captionVisible,
+                targetIndex = targetIndex,
+            )
     }
 }

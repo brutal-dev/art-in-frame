@@ -6,7 +6,6 @@ import org.junit.Test
 
 /** RF-02/RF-04/RF-12/RF-13 — SlideshowController com tempo injetado (sem relógio real). */
 class SlideshowControllerTest {
-
     private fun controller(
         settings: AppSettings = AppSettings(),
         count: Int = 3,

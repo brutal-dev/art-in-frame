@@ -21,8 +21,8 @@ import dev.brutal.artinframe.domain.SlideshowState
 import dev.brutal.artinframe.ui.dream.DreamScene
 import dev.brutal.artinframe.ui.screens.AifScreen
 import dev.brutal.artinframe.ui.screens.AifSurface
-import dev.brutal.artinframe.ui.screens.HubScreen
 import dev.brutal.artinframe.ui.screens.HomeScreen
+import dev.brutal.artinframe.ui.screens.HubScreen
 import dev.brutal.artinframe.ui.screens.SubmenuScreen
 import org.junit.Rule
 import org.junit.Test
@@ -37,26 +37,26 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationE2eTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
 
-    private fun obra() = Artwork(
-        id = "t-e2e",
-        title = "Obra E2E",
-        artist = "Artista",
-        year = 1800,
-        museum = "Museu",
-        period = Period.ROMANTISMO,
-        license = License.PD,
-        attribution = "PD",
-        aspectRatio = 1.6,
-        images = ImageUrls(p720 = "res:starter_temeraire"),
-        source = "test",
-    )
+    private fun obra() =
+        Artwork(
+            id = "t-e2e",
+            title = "Obra E2E",
+            artist = "Artista",
+            year = 1800,
+            museum = "Museu",
+            period = Period.ROMANTISMO,
+            license = License.PD,
+            attribution = "PD",
+            aspectRatio = 1.6,
+            images = ImageUrls(p720 = "res:starter_temeraire"),
+            source = "test",
+        )
 
     // O estado de navegação vive fora do composition para o teste observar/acionar.
     private var currentScreen by mutableStateOf(AifScreen.HOME)
@@ -70,28 +70,31 @@ class NavigationE2eTest {
         composeTestRule.setContent {
             AifSurface {
                 when (currentScreen) {
-                    AifScreen.HOME -> HomeScreen(
-                        settings = currentSettings,
-                        artworks = listOf(obra()),
-                        imageLoader = ImageLoaderFactory.create(context),
-                        onOpenSettings = { onNavigate(AifScreen.HUB) },
-                        onPreview = { onNavigate(AifScreen.PREVIEW) },
-                    )
+                    AifScreen.HOME ->
+                        HomeScreen(
+                            settings = currentSettings,
+                            artworks = listOf(obra()),
+                            imageLoader = ImageLoaderFactory.create(context),
+                            onOpenSettings = { onNavigate(AifScreen.HUB) },
+                            onPreview = { onNavigate(AifScreen.PREVIEW) },
+                        )
                     AifScreen.HUB -> HubScreen(onOpen = { onNavigate(it) }, onBack = { onNavigate(AifScreen.HOME) })
-                    AifScreen.PREVIEW -> DreamScene(
-                        settings = currentSettings,
-                        slide = SlideshowState(),
-                        artworks = listOf(obra()),
-                        imageLoader = ImageLoaderFactory.create(context),
-                    )
-                    else -> SubmenuScreen(
-                        screen = currentScreen,
-                        settings = currentSettings,
-                        catalog = listOf(obra()),
-                        effectiveWorkType = currentSettings.workType,
-                        onUpdate = { currentSettings = it },
-                        onBack = { onNavigate(AifScreen.HUB) },
-                    )
+                    AifScreen.PREVIEW ->
+                        DreamScene(
+                            settings = currentSettings,
+                            slide = SlideshowState(),
+                            artworks = listOf(obra()),
+                            imageLoader = ImageLoaderFactory.create(context),
+                        )
+                    else ->
+                        SubmenuScreen(
+                            screen = currentScreen,
+                            settings = currentSettings,
+                            catalog = listOf(obra()),
+                            effectiveWorkType = currentSettings.workType,
+                            onUpdate = { currentSettings = it },
+                            onBack = { onNavigate(AifScreen.HUB) },
+                        )
                 }
             }
         }

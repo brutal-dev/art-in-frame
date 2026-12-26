@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +31,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -64,9 +67,6 @@ import dev.brutal.artinframe.ui.theme.AifScaleHolder
 import dev.brutal.artinframe.ui.theme.AifTypography
 import dev.brutal.artinframe.ui.theme.LocalAifType
 import dev.brutal.artinframe.ui.theme.aif
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.focus.focusTarget
-import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -88,37 +88,45 @@ fun AifSurface(content: @Composable () -> Unit) {
     }
 }
 
-private fun cycle(current: Int, size: Int, dir: Int): Int = (current + dir).mod(size)
+private fun cycle(
+    current: Int,
+    size: Int,
+    dir: Int,
+): Int = (current + dir).mod(size)
 
-private fun frameStyleLabel(style: FrameStyle): Int = when (style) {
-    FrameStyle.SEM_MOLDURA -> R.string.thumb_sem_moldura
-    FrameStyle.PRETA -> R.string.thumb_preta
-    FrameStyle.CARVALHO -> R.string.thumb_carvalho
-    FrameStyle.NOGUEIRA -> R.string.thumb_nogueira
-    FrameStyle.DOURADA_BARROCA -> R.string.thumb_dourada
-}
+private fun frameStyleLabel(style: FrameStyle): Int =
+    when (style) {
+        FrameStyle.SEM_MOLDURA -> R.string.thumb_sem_moldura
+        FrameStyle.PRETA -> R.string.thumb_preta
+        FrameStyle.CARVALHO -> R.string.thumb_carvalho
+        FrameStyle.NOGUEIRA -> R.string.thumb_nogueira
+        FrameStyle.DOURADA_BARROCA -> R.string.thumb_dourada
+    }
 
-private fun presetLabel(preset: Preset): Int = when (preset) {
-    Preset.ORIGINAL -> R.string.preset_original
-    Preset.TELA_MATTE -> R.string.preset_tela_matte
-    Preset.LUZ_QUENTE -> R.string.preset_luz_quente
-    Preset.ALTO_CONTRASTE -> R.string.preset_alto_contraste
-}
+private fun presetLabel(preset: Preset): Int =
+    when (preset) {
+        Preset.ORIGINAL -> R.string.preset_original
+        Preset.TELA_MATTE -> R.string.preset_tela_matte
+        Preset.LUZ_QUENTE -> R.string.preset_luz_quente
+        Preset.ALTO_CONTRASTE -> R.string.preset_alto_contraste
+    }
 
-private fun resolutionLabel(mode: ResolutionMode): Int = when (mode) {
-    ResolutionMode.AUTOMATICO -> R.string.res_automatico
-    ResolutionMode.P720 -> R.string.res_720
-    ResolutionMode.P1080 -> R.string.res_1080
-    ResolutionMode.P2160 -> R.string.res_2160
-}
+private fun resolutionLabel(mode: ResolutionMode): Int =
+    when (mode) {
+        ResolutionMode.AUTOMATICO -> R.string.res_automatico
+        ResolutionMode.P720 -> R.string.res_720
+        ResolutionMode.P1080 -> R.string.res_1080
+        ResolutionMode.P2160 -> R.string.res_2160
+    }
 
-private fun workTypeLabel(filter: WorkTypeFilter): Int = when (filter) {
-    WorkTypeFilter.TODAS_ALEATORIO -> R.string.tipo_todas
-    WorkTypeFilter.RENASCIMENTO -> R.string.tipo_renascimento
-    WorkTypeFilter.BARROCO -> R.string.tipo_barroco
-    WorkTypeFilter.ROMANTISMO -> R.string.tipo_romantismo
-    WorkTypeFilter.MODERNISMO -> R.string.tipo_modernismo
-}
+private fun workTypeLabel(filter: WorkTypeFilter): Int =
+    when (filter) {
+        WorkTypeFilter.TODAS_ALEATORIO -> R.string.tipo_todas
+        WorkTypeFilter.RENASCIMENTO -> R.string.tipo_renascimento
+        WorkTypeFilter.BARROCO -> R.string.tipo_barroco
+        WorkTypeFilter.ROMANTISMO -> R.string.tipo_romantismo
+        WorkTypeFilter.MODERNISMO -> R.string.tipo_modernismo
+    }
 
 /** RF-16: tela inicial — identidade + resumo dinâmico + dica + CTAs + stack de prévias. */
 @Composable
@@ -163,7 +171,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeCta(text: String, primary: Boolean, initialFocus: Boolean = false, onClick: () -> Unit) {
+private fun HomeCta(
+    text: String,
+    primary: Boolean,
+    initialFocus: Boolean = false,
+    onClick: () -> Unit,
+) {
     val focusRequester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (initialFocus) focusRequester.requestFocus() }
@@ -179,29 +192,36 @@ private fun HomeCta(text: String, primary: Boolean, initialFocus: Boolean = fals
             .background(if (primary) AifColors.accent else AifColors.card)
             .border(
                 width = if (focused) 3.dp else 2.dp,
-                color = when {
-                    primary -> AifColors.onPrimary
-                    focused -> AifColors.accent
-                    else -> AifColors.borderControl
-                },
+                color =
+                    when {
+                        primary -> AifColors.onPrimary
+                        focused -> AifColors.accent
+                        else -> AifColors.borderControl
+                    },
                 shape = RoundedCornerShape(AifRadii.card.aif),
-            )
-            .clickable { onClick() }
+            ).clickable { onClick() }
             .padding(horizontal = 40.aif),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            style = LocalAifType.current.control.copy(
-                color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
-                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
-            ),
+            style =
+                LocalAifType.current.control.copy(
+                    color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
+                    fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                ),
         )
     }
 }
 
 @Composable
-private fun BoxScope.PreviewMini(style: FrameStyle, artwork: Artwork?, x: Int, y: Int, imageLoader: ImageLoader) {
+private fun BoxScope.PreviewMini(
+    style: FrameStyle,
+    artwork: Artwork?,
+    x: Int,
+    y: Int,
+    imageLoader: ImageLoader,
+) {
     if (artwork == null) return
     Box(
         Modifier
@@ -225,7 +245,10 @@ private fun BoxScope.PreviewMini(style: FrameStyle, artwork: Artwork?, x: Int, y
 
 /** Hub de configurações (rodada 28/42): 4 cards de tema; focus por card (anel dourado). */
 @Composable
-fun HubScreen(onOpen: (AifScreen) -> Unit, onBack: () -> Unit) {
+fun HubScreen(
+    onOpen: (AifScreen) -> Unit,
+    onBack: () -> Unit,
+) {
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
         Column(
             Modifier.padding(start = 96.aif, end = 96.aif, top = 72.aif),
@@ -241,10 +264,26 @@ fun HubScreen(onOpen: (AifScreen) -> Unit, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(24.aif)) {
-                    HubCard(R.drawable.ic_frame, stringResource(R.string.card_moldura), stringResource(R.string.card_moldura_sub)) { onOpen(AifScreen.MOLDURA) }
-                    HubCard(R.drawable.ic_monitor, stringResource(R.string.card_tela), stringResource(R.string.card_tela_sub)) { onOpen(AifScreen.TELA) }
-                    HubCard(R.drawable.ic_image, stringResource(R.string.card_obra), stringResource(R.string.card_obra_sub)) { onOpen(AifScreen.OBRA) }
-                    HubCard(R.drawable.ic_globe, stringResource(R.string.card_sistema), stringResource(R.string.card_sistema_sub)) { onOpen(AifScreen.SISTEMA) }
+                    HubCard(
+                        R.drawable.ic_frame,
+                        stringResource(R.string.card_moldura),
+                        stringResource(R.string.card_moldura_sub),
+                    ) { onOpen(AifScreen.MOLDURA) }
+                    HubCard(
+                        R.drawable.ic_monitor,
+                        stringResource(R.string.card_tela),
+                        stringResource(R.string.card_tela_sub),
+                    ) { onOpen(AifScreen.TELA) }
+                    HubCard(
+                        R.drawable.ic_image,
+                        stringResource(R.string.card_obra),
+                        stringResource(R.string.card_obra_sub),
+                    ) { onOpen(AifScreen.OBRA) }
+                    HubCard(
+                        R.drawable.ic_globe,
+                        stringResource(R.string.card_sistema),
+                        stringResource(R.string.card_sistema_sub),
+                    ) { onOpen(AifScreen.SISTEMA) }
                 }
             }
             Text(stringResource(R.string.hub_hint), style = LocalAifType.current.sublabel)
@@ -263,12 +302,13 @@ fun SubmenuScreen(
     onUpdate: (AppSettings) -> Unit,
     onBack: () -> Unit,
 ) {
-    val titleRes = when (screen) {
-        AifScreen.MOLDURA -> R.string.sub_moldura_title
-        AifScreen.TELA -> R.string.sub_tela_title
-        AifScreen.OBRA -> R.string.sub_obra_title
-        else -> R.string.sub_sistema_title
-    }
+    val titleRes =
+        when (screen) {
+            AifScreen.MOLDURA -> R.string.sub_moldura_title
+            AifScreen.TELA -> R.string.sub_tela_title
+            AifScreen.OBRA -> R.string.sub_obra_title
+            else -> R.string.sub_sistema_title
+        }
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
         Column(Modifier.padding(start = 96.aif, end = 96.aif, top = 72.aif)) {
             Text(stringResource(titleRes), style = LocalAifType.current.screenTitle)
@@ -302,7 +342,9 @@ private fun SubmenuRows(
                 title = stringResource(R.string.card_moldura),
                 sublabel = stringResource(R.string.row_moldura_sub),
                 heightDesignPx = 112,
-                onCycle = { dir -> onUpdate(settings.copy(frameStyle = styles[cycle(styles.indexOf(settings.frameStyle), styles.size, dir)])) },
+                onCycle = { dir ->
+                    onUpdate(settings.copy(frameStyle = styles[cycle(styles.indexOf(settings.frameStyle), styles.size, dir)]))
+                },
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.aif)) {
                     styles.forEach { style ->
@@ -325,7 +367,9 @@ private fun SubmenuRows(
                 heightDesignPx = 112,
                 // RF-14 v1.5: com preenchimento = crop o passepartout fica desabilitado.
                 enabled = settings.fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT,
-                onCycle = { dir -> onUpdate(settings.copy(matteWidth = widths[cycle(widths.indexOf(settings.matteWidth), widths.size, dir)])) },
+                onCycle = { dir ->
+                    onUpdate(settings.copy(matteWidth = widths[cycle(widths.indexOf(settings.matteWidth), widths.size, dir)]))
+                },
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -363,7 +407,9 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_database,
                 title = stringResource(R.string.row_res_label),
                 sublabel = stringResource(R.string.row_res_sub),
-                onCycle = { dir -> onUpdate(settings.copy(resolutionMode = modes[cycle(modes.indexOf(settings.resolutionMode), modes.size, dir)])) },
+                onCycle = { dir ->
+                    onUpdate(settings.copy(resolutionMode = modes[cycle(modes.indexOf(settings.resolutionMode), modes.size, dir)]))
+                },
             ) {
                 ChipStrip(modes.map { stringResource(resolutionLabel(it)) }, modes.indexOf(settings.resolutionMode)) { i ->
                     onUpdate(settings.copy(resolutionMode = modes[i]))
@@ -376,7 +422,10 @@ private fun SubmenuRows(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
                     FocusableSwitch(checked = settings.dimEnabled) { onUpdate(settings.copy(dimEnabled = !settings.dimEnabled)) }
-                    Text(stringResource(if (settings.dimEnabled) R.string.switch_on else R.string.switch_off), style = LocalAifType.current.nav)
+                    Text(
+                        stringResource(if (settings.dimEnabled) R.string.switch_on else R.string.switch_off),
+                        style = LocalAifType.current.nav,
+                    )
                 }
             }
         }
@@ -430,8 +479,13 @@ private fun SubmenuRows(
                         selected = !settings.captionVisible,
                         modifier = Modifier.clickable { onUpdate(settings.copy(captionVisible = false)) },
                     )
-                    FocusableSwitch(checked = settings.captionVisible) { onUpdate(settings.copy(captionVisible = !settings.captionVisible)) }
-                    Text(stringResource(if (settings.captionVisible) R.string.switch_on else R.string.switch_off), style = LocalAifType.current.nav)
+                    FocusableSwitch(
+                        checked = settings.captionVisible,
+                    ) { onUpdate(settings.copy(captionVisible = !settings.captionVisible)) }
+                    Text(
+                        stringResource(if (settings.captionVisible) R.string.switch_on else R.string.switch_off),
+                        style = LocalAifType.current.nav,
+                    )
                 }
             }
         }
@@ -458,22 +512,25 @@ private fun SubmenuRows(
     }
 }
 
-private fun matteLabel(level: MatteWidthLevel): Int = when (level) {
-    MatteWidthLevel.FINA -> R.string.pp_fina
-    MatteWidthLevel.MEDIA -> R.string.pp_media
-    MatteWidthLevel.GROSSA -> R.string.pp_grossa
-}
+private fun matteLabel(level: MatteWidthLevel): Int =
+    when (level) {
+        MatteWidthLevel.FINA -> R.string.pp_fina
+        MatteWidthLevel.MEDIA -> R.string.pp_media
+        MatteWidthLevel.GROSSA -> R.string.pp_grossa
+    }
 
-private fun fillLabel(mode: FillMode): Int = when (mode) {
-    FillMode.PREENCHER_TELA_CROP -> R.string.fill_crop
-    FillMode.AJUSTAR_COM_PASSEPARTOUT -> R.string.fill_ajustar
-}
+private fun fillLabel(mode: FillMode): Int =
+    when (mode) {
+        FillMode.PREENCHER_TELA_CROP -> R.string.fill_crop
+        FillMode.AJUSTAR_COM_PASSEPARTOUT -> R.string.fill_ajustar
+    }
 
-private fun langLabel(lang: UiLanguage): Int = when (lang) {
-    UiLanguage.PT_BR -> R.string.lang_pt
-    UiLanguage.EN -> R.string.lang_en
-    UiLanguage.ES -> R.string.lang_es
-}
+private fun langLabel(lang: UiLanguage): Int =
+    when (lang) {
+        UiLanguage.PT_BR -> R.string.lang_pt
+        UiLanguage.EN -> R.string.lang_en
+        UiLanguage.ES -> R.string.lang_es
+    }
 
 @Composable
 private fun ChipStrip(
@@ -497,15 +554,21 @@ private fun ChipStrip(
 
 /** Switch com focus próprio (up/down sai da row; Enter/click alterna) + anel de foco. */
 @Composable
-private fun FocusableSwitch(checked: Boolean, onToggle: () -> Unit) {
+private fun FocusableSwitch(
+    checked: Boolean,
+    onToggle: () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
             .focusTarget()
             .onFocusChanged { focused = it.isFocused }
             .clip(RoundedCornerShape(AifRadii.control.aif))
-            .border(2.dp, if (focused) AifColors.accent else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(AifRadii.control.aif))
-            .padding(4.aif)
+            .border(
+                2.dp,
+                if (focused) AifColors.accent else androidx.compose.ui.graphics.Color.Transparent,
+                RoundedCornerShape(AifRadii.control.aif),
+            ).padding(4.aif)
             .clickable { onToggle() },
     ) {
         AifSwitch(checked = checked)
@@ -527,7 +590,11 @@ private fun rememberThumbTextures(style: FrameStyle): ThumbTextures {
 
 /** Preview in-app do screensaver (RF-16 "Pré-visualizar"): composição real com a configuração atual. */
 @Composable
-fun PreviewScreen(settings: AppSettings, artworks: List<Artwork>, imageLoader: ImageLoader) {
+fun PreviewScreen(
+    settings: AppSettings,
+    artworks: List<Artwork>,
+    imageLoader: ImageLoader,
+) {
     var slide by remember { mutableStateOf(SlideshowState()) }
     LaunchedEffect(artworks, settings) {
         val controller = SlideshowController({ settings }, { artworks.size })

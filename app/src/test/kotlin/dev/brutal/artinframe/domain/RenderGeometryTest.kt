@@ -6,7 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RenderGeometryTest {
-
     private fun spec(
         frame: FrameStyle = FrameStyle.NOGUEIRA,
         fill: FillMode = FillMode.AJUSTAR_COM_PASSEPARTOUT,

@@ -22,7 +22,6 @@ data class RenderBox(
  * as proporções do protótipo valem em 720p/1080p/2160p.
  */
 object RenderGeometry {
-
     /** Referência de design (canvas do protótipo 1920×1080). */
     const val DESIGN_HEIGHT_PX = 1080f
 
@@ -34,11 +33,12 @@ object RenderGeometry {
     const val MATTE_MEDIA_PX = 56f
     const val MATTE_GROSSA_PX = 80f
 
-    fun mattePx(level: MatteWidthLevel): Float = when (level) {
-        MatteWidthLevel.FINA -> MATTE_FINA_PX
-        MatteWidthLevel.MEDIA -> MATTE_MEDIA_PX
-        MatteWidthLevel.GROSSA -> MATTE_GROSSA_PX
-    }
+    fun mattePx(level: MatteWidthLevel): Float =
+        when (level) {
+            MatteWidthLevel.FINA -> MATTE_FINA_PX
+            MatteWidthLevel.MEDIA -> MATTE_MEDIA_PX
+            MatteWidthLevel.GROSSA -> MATTE_GROSSA_PX
+        }
 
     fun scaleFor(screenHeightPx: Int): Float = screenHeightPx / DESIGN_HEIGHT_PX
 
@@ -56,18 +56,23 @@ object RenderGeometry {
         val matteActive: Boolean,
     )
 
-    fun compute(screenWidthPx: Int, screenHeightPx: Int, spec: RenderSpec): Layout {
+    fun compute(
+        screenWidthPx: Int,
+        screenHeightPx: Int,
+        spec: RenderSpec,
+    ): Layout {
         val scale = scaleFor(screenHeightPx)
         val band = if (spec.frameStyle == FrameStyle.SEM_MOLDURA) 0f else BAND_PX * scale
         val matte = if (spec.matteActive) mattePx(spec.matteWidth) * scale else 0f
         val screen = RenderBox(0f, 0f, screenWidthPx.toFloat(), screenHeightPx.toFloat())
         val display = RenderBox(band, band, screen.width - 2f * band, screen.height - 2f * band)
-        val opening = RenderBox(
-            display.x + matte,
-            display.y + matte,
-            display.width - 2f * matte,
-            display.height - 2f * matte,
-        )
+        val opening =
+            RenderBox(
+                display.x + matte,
+                display.y + matte,
+                display.width - 2f * matte,
+                display.height - 2f * matte,
+            )
         return Layout(
             screen = screen,
             bandPx = band,
@@ -84,14 +89,19 @@ object RenderGeometry {
      * distorção): CROP = cover (crop inteligente centrado, sem barras pretas); AJUSTAR =
      * contain (obra inteira; o passepartout preenche o excedente).
      */
-    fun placeArtwork(opening: RenderBox, aspectRatio: Double, fillMode: FillMode): RenderBox {
+    fun placeArtwork(
+        opening: RenderBox,
+        aspectRatio: Double,
+        fillMode: FillMode,
+    ): RenderBox {
         val ar = aspectRatio.toFloat()
         val widthByHeight = opening.height * ar
-        val w = if (fillMode == FillMode.PREENCHER_TELA_CROP) {
-            maxOf(opening.width, widthByHeight)
-        } else {
-            minOf(opening.width, widthByHeight)
-        }
+        val w =
+            if (fillMode == FillMode.PREENCHER_TELA_CROP) {
+                maxOf(opening.width, widthByHeight)
+            } else {
+                minOf(opening.width, widthByHeight)
+            }
         val h = w / ar
         return RenderBox(opening.centerX - w / 2f, opening.centerY - h / 2f, w, h)
     }

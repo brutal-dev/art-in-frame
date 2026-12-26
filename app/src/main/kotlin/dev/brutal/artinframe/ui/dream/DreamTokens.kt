@@ -14,7 +14,6 @@ import dev.brutal.artinframe.domain.FrameStyle
  * fatia F4 (gerados por docs/assets/frames/gen_app_bands.py; créditos em NOTICE.md).
  */
 object DreamTokens {
-
     /** color/surface/page — fundo e faixa translúcida da legenda. */
     const val PAGE = 0xFF121212
 
@@ -24,14 +23,15 @@ object DreamTokens {
     /**
      * Texturas de banda por estilo (horizontal / vertical); null sem banda de moldura.
      */
-    fun frameTextures(style: FrameStyle): Pair<Int, Int>? = when (style) {
-        FrameStyle.SEM_MOLDURA -> null
-        FrameStyle.PRETA -> R.drawable.frame_preta_h to R.drawable.frame_preta_v
-        FrameStyle.CARVALHO -> R.drawable.frame_carvalho_h to R.drawable.frame_carvalho_v
-        FrameStyle.NOGUEIRA -> R.drawable.frame_nogueira_h to R.drawable.frame_nogueira_v
-        // Dourada barroca: camada-base única (anel mapeado da foto, continuo no canto).
-        FrameStyle.DOURADA_BARROCA -> null
-    }
+    fun frameTextures(style: FrameStyle): Pair<Int, Int>? =
+        when (style) {
+            FrameStyle.SEM_MOLDURA -> null
+            FrameStyle.PRETA -> R.drawable.frame_preta_h to R.drawable.frame_preta_v
+            FrameStyle.CARVALHO -> R.drawable.frame_carvalho_h to R.drawable.frame_carvalho_v
+            FrameStyle.NOGUEIRA -> R.drawable.frame_nogueira_h to R.drawable.frame_nogueira_v
+            // Dourada barroca: camada-base única (anel mapeado da foto, continuo no canto).
+            FrameStyle.DOURADA_BARROCA -> null
+        }
 
     // val (não const): IDs de recurso não são constantes de compilação no AGP 8+
     val BAROQUE_BASE = R.drawable.frame_baroque_base
@@ -39,16 +39,19 @@ object DreamTokens {
     val LINEN_TEXTURE = R.drawable.linen_texture
 
     /** Decodifica um drawable local uma vez (texturas de banda/matte/miniaturas). */
-    fun bitmap(context: Context, resId: Int): ImageBitmap =
-        BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
+    fun bitmap(
+        context: Context,
+        resId: Int,
+    ): ImageBitmap = BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
 
-    private val STARTER_RES = mapOf(
-        "starter_temeraire" to R.drawable.starter_temeraire,
-        "starter_haywain" to R.drawable.starter_haywain,
-        "starter_flatford" to R.drawable.starter_flatford,
-        "starter_garden" to R.drawable.starter_garden,
-        "starter_greatwave" to R.drawable.starter_greatwave,
-    )
+    private val STARTER_RES =
+        mapOf(
+            "starter_temeraire" to R.drawable.starter_temeraire,
+            "starter_haywain" to R.drawable.starter_haywain,
+            "starter_flatford" to R.drawable.starter_flatford,
+            "starter_garden" to R.drawable.starter_garden,
+            "starter_greatwave" to R.drawable.starter_greatwave,
+        )
 
     /**
      * Resolve URLs do catálogo (contrato docs/contrato-api.md §3): `res:<name>` aponta para
@@ -56,7 +59,10 @@ object DreamTokens {
      * (fetcher nativo do Coil 3); demais URLs (CDN) são parseadas diretamente.
      * Null = nada a carregar (RN-07 silencioso).
      */
-    fun modelUri(context: Context, url: String?): Uri? {
+    fun modelUri(
+        context: Context,
+        url: String?,
+    ): Uri? {
         if (url.isNullOrBlank()) return null
         return if (url.startsWith("res:")) {
             val name = url.removePrefix("res:")

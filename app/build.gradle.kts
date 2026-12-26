@@ -4,6 +4,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("jacoco")
+    // Etapa 8 (DevOps): lint de estilo Kotlin no CI (matriz docs/06-testes.md §3)
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
+}
+
+// Estilo Android (projeto Android TV); regras padronizadas no CI via ktlintCheck.
+ktlint {
+    android.set(true)
 }
 
 android {
@@ -12,9 +19,27 @@ android {
     compileSdk = 37
     compileSdkMinor = 2
 
+    // Etapa 8 (F-04 / stack android-tv "Distribuição"): a chave de release NUNCA entra no
+    // repositório — o CI a injeta via segredos (GitHub Actions secrets) como gradle properties.
+    // Sem as properties, o bundleRelease sai NÃO assinado (documentado em docs/08-deploy.md).
+    val hasReleaseSigning = providers.gradleProperty("AIF_KEYSTORE").isPresent
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(providers.gradleProperty("AIF_KEYSTORE").get())
+                storePassword = providers.gradleProperty("AIF_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("AIF_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("AIF_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "dev.brutal.artinframe"
-        minSdk = 24 // ADR-0005 (revisado 2): tv-material 1.1.0 exige 23, coil-compose 3.7.0 exige 24; desvios do RNF-05 aprovados pelo usuário (2026-12-23)
+        // ADR-0005 (revisado 2): tv-material 1.1.0 exige 23, coil-compose 3.7.0 exige 24;
+        // desvios do RNF-05 aprovados pelo usuário (2026-12-23)
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
@@ -28,6 +53,9 @@ android {
         }
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -95,24 +123,25 @@ dependencies {
 
 // Matriz de ferramentas: cobertura JaCoCo com meta >= 70% em domain+data (docs/03-arquitetura.md §6).
 // O relatório filtra as classes de domain+data (escopo da meta); a UI é medida por smoke E2E (Etapa 5/6).
-val jacocoTestReport = tasks.register("jacocoTestReport", JacocoReport::class) {
-    dependsOn("testDebugUnitTest")
-    classDirectories.setFrom(
-        // AGP 9 (built-in Kotlin) grava classes em intermediates/built_in_kotlinc/...
-        fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
-            include("dev/brutal/artinframe/domain/**", "dev/brutal/artinframe/data/**")
-        },
-        fileTree(layout.buildDirectory.dir("intermediates/javac/debug/classes")) {
-            include("dev/brutal/artinframe/domain/**", "dev/brutal/artinframe/data/**")
-        },
-    )
-    sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
-    executionData.setFrom(
-        fileTree(layout.buildDirectory.dir("jacoco")) { include("**/*.exec") },
-        fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage/debugUnitTest")) { include("**/*.exec") },
-    )
-    reports {
-        xml.required.set(true)
-        html.required.set(true)
+val jacocoTestReport =
+    tasks.register("jacocoTestReport", JacocoReport::class) {
+        dependsOn("testDebugUnitTest")
+        classDirectories.setFrom(
+            // AGP 9 (built-in Kotlin) grava classes em intermediates/built_in_kotlinc/...
+            fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+                include("dev/brutal/artinframe/domain/**", "dev/brutal/artinframe/data/**")
+            },
+            fileTree(layout.buildDirectory.dir("intermediates/javac/debug/classes")) {
+                include("dev/brutal/artinframe/domain/**", "dev/brutal/artinframe/data/**")
+            },
+        )
+        sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+        executionData.setFrom(
+            fileTree(layout.buildDirectory.dir("jacoco")) { include("**/*.exec") },
+            fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage/debugUnitTest")) { include("**/*.exec") },
+        )
+        reports {
+            xml.required.set(true)
+            html.required.set(true)
+        }
     }
-}

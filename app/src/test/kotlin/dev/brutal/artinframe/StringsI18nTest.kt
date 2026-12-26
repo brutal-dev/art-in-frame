@@ -12,7 +12,6 @@ import javax.xml.parsers.DocumentBuilderFactory
  * de teste unitário do módulo é `app/`, então `src/main/res/values*` é resolvido direto.
  */
 class StringsI18nTest {
-
     /** Chaves TRADUZÍVEIS do locale (translatable="false" — ex.: marca — é fora do contrato
      *  de tradução, mesma semântica da verificação de traduções do Android Lint). */
     private fun translatableKeysOf(dir: String): Set<String> {

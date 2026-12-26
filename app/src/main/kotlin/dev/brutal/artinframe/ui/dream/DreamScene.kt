@@ -14,10 +14,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -35,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -87,30 +87,35 @@ fun DreamScene(
     BoxWithConstraints(modifier) {
         val screenW = constraints.maxWidth
         val screenH = constraints.maxHeight
-        val layout = remember(screenW, screenH, spec) {
-            RenderGeometry.compute(screenW, screenH, spec)
-        }
+        val layout =
+            remember(screenW, screenH, spec) {
+                RenderGeometry.compute(screenW, screenH, spec)
+            }
         val preset = remember(spec.preset) { PresetEffects.forPreset(spec.preset) }
         val colorFilter = preset.colorMatrix?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }
 
-        val baroqueBase = remember(context, spec.frameStyle) {
-            if (spec.frameStyle == FrameStyle.DOURADA_BARROCA) {
-                decodeBitmap(context, DreamTokens.BAROQUE_BASE)
-            } else {
-                null
+        val baroqueBase =
+            remember(context, spec.frameStyle) {
+                if (spec.frameStyle == FrameStyle.DOURADA_BARROCA) {
+                    decodeBitmap(context, DreamTokens.BAROQUE_BASE)
+                } else {
+                    null
+                }
             }
-        }
-        val matteTexture = remember(context, layout.matteActive) {
-            if (layout.matteActive) decodeBitmap(context, DreamTokens.MATTE_TEXTURE) else null
-        }
-        val linenTexture = remember(context, preset.linenOverlay) {
-            if (preset.linenOverlay) decodeBitmap(context, DreamTokens.LINEN_TEXTURE) else null
-        }
-        val bandTextures = remember(context, spec.frameStyle) {
-            DreamTokens.frameTextures(spec.frameStyle)?.let { (h, v) ->
-                decodeBitmap(context, h) to decodeBitmap(context, v)
+        val matteTexture =
+            remember(context, layout.matteActive) {
+                if (layout.matteActive) decodeBitmap(context, DreamTokens.MATTE_TEXTURE) else null
             }
-        }
+        val linenTexture =
+            remember(context, preset.linenOverlay) {
+                if (preset.linenOverlay) decodeBitmap(context, DreamTokens.LINEN_TEXTURE) else null
+            }
+        val bandTextures =
+            remember(context, spec.frameStyle) {
+                DreamTokens.frameTextures(spec.frameStyle)?.let { (h, v) ->
+                    decodeBitmap(context, h) to decodeBitmap(context, v)
+                }
+            }
 
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Color(DreamTokens.PAGE))
@@ -172,11 +177,12 @@ private fun CaptionLayer(
 ) {
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
     val density = LocalDensity.current
-    val centerY = if (hasFrame) {
-        layout.screen.height - layout.bandPx / 2f
-    } else {
-        layout.screen.height - 22f * scale
-    }
+    val centerY =
+        if (hasFrame) {
+            layout.screen.height - layout.bandPx / 2f
+        } else {
+            layout.screen.height - 22f * scale
+        }
     val halfW = 620f * scale // placa 1240 px de design (rodada 51)
     val halfH = 22f * scale // placa 44 px de design
     val sidePad = with(density) { (120f * scale).toDp() }
@@ -188,15 +194,17 @@ private fun CaptionLayer(
                     scale(1f, halfH / halfW) {
                         drawCircle(
                             radius = halfW,
-                            brush = Brush.radialGradient(
-                                colorStops = arrayOf(
-                                    0f to Color.Black.copy(alpha = 0.5f),
-                                    0.65f to Color.Black.copy(alpha = 0.5f),
-                                    1f to Color.Black.copy(alpha = 0f),
+                            brush =
+                                Brush.radialGradient(
+                                    colorStops =
+                                        arrayOf(
+                                            0f to Color.Black.copy(alpha = 0.5f),
+                                            0.65f to Color.Black.copy(alpha = 0.5f),
+                                            1f to Color.Black.copy(alpha = 0f),
+                                        ),
+                                    center = Offset.Zero,
+                                    radius = halfW,
                                 ),
-                                center = Offset.Zero,
-                                radius = halfW,
-                            ),
                         )
                     }
                 }
@@ -227,11 +235,16 @@ private fun CaptionLayer(
     }
 }
 
-private fun decodeBitmap(context: Context, resId: Int): ImageBitmap =
-    BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
+private fun decodeBitmap(
+    context: Context,
+    resId: Int,
+): ImageBitmap = BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
 
 /** Tile 1:1 do bitmap na região (último tile recorta a fonte — sem stretch na costura). */
-private fun DrawScope.drawTiled(bitmap: ImageBitmap, rect: RenderBox) {
+private fun DrawScope.drawTiled(
+    bitmap: ImageBitmap,
+    rect: RenderBox,
+) {
     var y = rect.y
     while (y < rect.bottom) {
         var x = rect.x
@@ -255,7 +268,10 @@ private fun DrawScope.drawTiled(bitmap: ImageBitmap, rect: RenderBox) {
  * moldura com cover-fit — o talho continua ao redor do canto, sem costura de tile
  * (docs/02-ux-ui.md §5, v1.14).
  */
-private fun DrawScope.drawBaroqueRing(layout: RenderGeometry.Layout, base: ImageBitmap) {
+private fun DrawScope.drawBaroqueRing(
+    layout: RenderGeometry.Layout,
+    base: ImageBitmap,
+) {
     val band = layout.bandPx
     if (band <= 0f) return
     val scale = max(size.width / base.width, size.height / base.height)
@@ -263,7 +279,13 @@ private fun DrawScope.drawBaroqueRing(layout: RenderGeometry.Layout, base: Image
     val scaledH = base.height * scale
     val bx = (size.width - scaledW) / 2f
     val by = (size.height - scaledH) / 2f
-    fun slice(dstX: Float, dstY: Float, dstW: Float, dstH: Float) {
+
+    fun slice(
+        dstX: Float,
+        dstY: Float,
+        dstW: Float,
+        dstH: Float,
+    ) {
         val srcX = ((dstX - bx) / scale).coerceIn(0f, base.width - 1f)
         val srcY = ((dstY - by) / scale).coerceIn(0f, base.height - 1f)
         val srcW = min(dstW / scale, base.width - srcX)
@@ -380,6 +402,7 @@ private fun ArtworkLayer(
     val next = if (crossfading) artworks.getOrNull(slide.targetIndex) else null
     val density = LocalDensity.current
     val context = LocalContext.current
+
     fun px(v: Float): Dp = Dp(v / density.density)
     val cap = ResolutionPolicy.capPx(resolutionMode, screenWidthPx)
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
@@ -392,23 +415,26 @@ private fun ArtworkLayer(
     // independentemente do fillMode; o screensaver real segue apenas o fillMode do usuário.
     val contentScale = if (coverArtwork || fillMode == FillMode.PREENCHER_TELA_CROP) ContentScale.Crop else ContentScale.Fit
     Box(
-        modifier = Modifier
-            .offset(px(o.x), px(o.y))
-            .size(px(o.width), px(o.height))
-            .clip(RectangleShape)
-            .background(if (layout.matteActive) Color(DreamTokens.MATTE) else Color(DreamTokens.PAGE)),
+        modifier =
+            Modifier
+                .offset(px(o.x), px(o.y))
+                .size(px(o.width), px(o.height))
+                .clip(RectangleShape)
+                .background(if (layout.matteActive) Color(DreamTokens.MATTE) else Color(DreamTokens.PAGE)),
     ) {
         Box(
-            modifier = Modifier.offset(
-                px(slide.pixelShiftDx * scale),
-                px(slide.pixelShiftDy * scale),
-            ),
+            modifier =
+                Modifier.offset(
+                    px(slide.pixelShiftDx * scale),
+                    px(slide.pixelShiftDy * scale),
+                ),
         ) {
             if (margin > 0f) {
                 Box(
-                    modifier = Modifier
-                        .offset(px(-margin), px(-margin))
-                        .size(px(o.width + 2f * margin), px(o.height + 2f * margin)),
+                    modifier =
+                        Modifier
+                            .offset(px(-margin), px(-margin))
+                            .size(px(o.width + 2f * margin), px(o.height + 2f * margin)),
                 ) {
                     ArtworkImages(next, current, cap, targetW, targetH, imageLoader, colorFilter, contentScale, slide, crossfading, context)
                 }
@@ -433,12 +459,14 @@ private fun ArtworkImages(
     crossfading: Boolean,
     context: Context,
 ) {
-    val nextReq = remember(next?.id, cap, targetW, targetH, context) {
-        next?.let { artworkRequest(context, DreamTokens.modelUri(context, it.imageUrlFor(cap)), cap, targetW, targetH) }
-    }
-    val currentReq = remember(current.id, cap, targetW, targetH, context) {
-        artworkRequest(context, DreamTokens.modelUri(context, current.imageUrlFor(cap)), cap, targetW, targetH)
-    }
+    val nextReq =
+        remember(next?.id, cap, targetW, targetH, context) {
+            next?.let { artworkRequest(context, DreamTokens.modelUri(context, it.imageUrlFor(cap)), cap, targetW, targetH) }
+        }
+    val currentReq =
+        remember(current.id, cap, targetW, targetH, context) {
+            artworkRequest(context, DreamTokens.modelUri(context, current.imageUrlFor(cap)), cap, targetW, targetH)
+        }
     if (next != null && nextReq != null) {
         AsyncImage(
             model = nextReq,
@@ -467,14 +495,21 @@ private fun ArtworkImages(
  * selecionada, tamanho efetivo da abertura em px): o decode nunca excede a resolução
  * solicitada ao usuário nem o espaço efetivamente exibido.
  */
-private fun artworkRequest(context: Context, uri: Uri?, cap: Int, targetW: Int, targetH: Int): ImageRequest? {
+private fun artworkRequest(
+    context: Context,
+    uri: Uri?,
+    cap: Int,
+    targetW: Int,
+    targetH: Int,
+): ImageRequest? {
     if (uri == null) return null
     val tier = ResolutionPolicy.selectTier(cap)
     val tierW = ResolutionPolicy.tierWidthPx(tier)
     val tierH = ResolutionPolicy.tierHeightPx(tier)
     val w = if (targetW > 0) min(tierW, targetW) else tierW
     val h = if (targetH > 0) min(tierH, targetH) else tierH
-    return ImageRequest.Builder(context)
+    return ImageRequest
+        .Builder(context)
         .data(uri)
         .size(w, h)
         .build()

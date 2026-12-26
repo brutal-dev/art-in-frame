@@ -16,8 +16,8 @@ import dev.brutal.artinframe.domain.Period
 import dev.brutal.artinframe.domain.WorkTypeFilter
 import dev.brutal.artinframe.ui.screens.AifScreen
 import dev.brutal.artinframe.ui.screens.AifSurface
-import dev.brutal.artinframe.ui.screens.HubScreen
 import dev.brutal.artinframe.ui.screens.HomeScreen
+import dev.brutal.artinframe.ui.screens.HubScreen
 import dev.brutal.artinframe.ui.screens.SubmenuScreen
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -32,7 +32,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ScreensTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -100,19 +99,20 @@ class ScreensTest {
     @Test
     fun obraSubmenuDesabilitaPeriodosSemObras() {
         var last: AppSettings? = null
-        val romantico = Artwork(
-            id = "t-rom",
-            title = "Obra teste",
-            artist = "Artista",
-            year = 1800,
-            museum = "Museu",
-            period = Period.ROMANTISMO,
-            license = License.PD,
-            attribution = "PD",
-            aspectRatio = 1.6,
-            images = ImageUrls(p720 = "res:starter_temeraire"),
-            source = "test",
-        )
+        val romantico =
+            Artwork(
+                id = "t-rom",
+                title = "Obra teste",
+                artist = "Artista",
+                year = 1800,
+                museum = "Museu",
+                period = Period.ROMANTISMO,
+                license = License.PD,
+                attribution = "PD",
+                aspectRatio = 1.6,
+                images = ImageUrls(p720 = "res:starter_temeraire"),
+                source = "test",
+            )
         composeTestRule.setContent {
             AifSurface {
                 SubmenuScreen(

@@ -11,22 +11,29 @@ import okio.Path.Companion.toPath
  * thread — Coil handles it in coroutines). API per official docs (coil-kt.github.io via Context7).
  */
 object ImageLoaderFactory {
-
     /** RNF-09: default 300 MB (range 150–500 MB). */
     const val DEFAULT_CACHE_BYTES = 300L * 1024 * 1024
 
-    fun create(context: Context, cacheBytes: Long = DEFAULT_CACHE_BYTES): ImageLoader =
-        ImageLoader.Builder(context)
+    fun create(
+        context: Context,
+        cacheBytes: Long = DEFAULT_CACHE_BYTES,
+    ): ImageLoader =
+        ImageLoader
+            .Builder(context)
             .memoryCache {
-                MemoryCache.Builder()
+                MemoryCache
+                    .Builder()
                     .maxSizePercent(context, 0.25)
                     .build()
-            }
-            .diskCache {
-                DiskCache.Builder()
-                    .directory(context.cacheDir.resolve("image_cache").absolutePath.toPath())
-                    .maxSizeBytes(cacheBytes)
+            }.diskCache {
+                DiskCache
+                    .Builder()
+                    .directory(
+                        context.cacheDir
+                            .resolve("image_cache")
+                            .absolutePath
+                            .toPath(),
+                    ).maxSizeBytes(cacheBytes)
                     .build()
-            }
-            .build()
+            }.build()
 }

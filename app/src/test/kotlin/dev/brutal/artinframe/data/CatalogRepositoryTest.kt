@@ -11,11 +11,13 @@ import org.junit.Test
  * Fixtures em src/test/resources (matriz de ferramentas: dados de teste).
  */
 class CatalogRepositoryTest {
-
     private val repo = CatalogRepository()
 
     private fun fixture(name: String): String =
-        javaClass.classLoader.getResourceAsStream(name)!!.bufferedReader().use { it.readText() }
+        javaClass.classLoader
+            .getResourceAsStream(name)!!
+            .bufferedReader()
+            .use { it.readText() }
 
     @Test
     fun parse_valido_mantem_obras_validas_e_exclui_invalidas() {
@@ -43,7 +45,8 @@ class CatalogRepositoryTest {
     fun catalogo_rejeita_obras_com_esquema_de_imagem_nao_seguro() {
         // Etapa 7 (STRIDE S/T, A05): catálogo malicioso/comprometido não deve conseguir apontar
         // o Coil para file://, content:// ou http://; apenas res: (embutido) e https://.
-        val malicioso = """
+        val malicioso =
+            """
             {
               "schemaVersion": 1,
               "artworks": [
@@ -61,7 +64,7 @@ class CatalogRepositoryTest {
                   "images": { "720": "https://cdn.example/x.jpg" } }
               ]
             }
-        """.trimIndent()
+            """.trimIndent()
         val parsed = repo.parseCatalog(malicioso)
         assertNotNull(parsed)
         assertEquals(listOf("m-ok"), parsed!!.artworks.map { it.id })

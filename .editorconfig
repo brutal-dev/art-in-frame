@@ -1,0 +1,7 @@
+root = true
+
+[*.{kt,kts}]
+# Convenção Compose: funções @Composable usam PascalCase (ktlint/ktlint#2259 e
+# docs oficiais mrmans0n.github.io/compose-rules). Sem isto, a regra
+# standard:function-naming reporta violação em todas as telas/componentes.
+ktlint_function_naming_ignore_when_annotated_with = Composable

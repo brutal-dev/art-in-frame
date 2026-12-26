@@ -6,8 +6,10 @@ import org.junit.Test
 
 /** RF-02/RF-14: filtro por período + rotação aleatória sem repetir a obra anterior. */
 class SelectionPolicyTest {
-
-    private fun artwork(period: Period, id: String = "id-$period") = Artwork(
+    private fun artwork(
+        period: Period,
+        id: String = "id-$period",
+    ) = Artwork(
         id = id,
         title = "Obra $id",
         artist = "Artista",
@@ -23,21 +25,23 @@ class SelectionPolicyTest {
 
     @Test
     fun filtro_todas_retorna_tudo() {
-        val list = listOf(
-            artwork(Period.RENASCIMENTO, "a"),
-            artwork(Period.BARROCO, "b"),
-            artwork(Period.MODERNISMO, "c"),
-        )
+        val list =
+            listOf(
+                artwork(Period.RENASCIMENTO, "a"),
+                artwork(Period.BARROCO, "b"),
+                artwork(Period.MODERNISMO, "c"),
+            )
         assertEquals(list, SelectionPolicy.filter(list, WorkTypeFilter.TODAS_ALEATORIO))
     }
 
     @Test
     fun filtro_por_periodo_retorna_apenas_o_periodo() {
-        val list = listOf(
-            artwork(Period.RENASCIMENTO, "a"),
-            artwork(Period.BARROCO, "b"),
-            artwork(Period.BARROCO, "c"),
-        )
+        val list =
+            listOf(
+                artwork(Period.RENASCIMENTO, "a"),
+                artwork(Period.BARROCO, "b"),
+                artwork(Period.BARROCO, "c"),
+            )
         val bar = SelectionPolicy.filter(list, WorkTypeFilter.BARROCO)
         assertEquals(2, bar.size)
         assertTrue(bar.all { it.period == Period.BARROCO })
@@ -64,11 +68,12 @@ class SelectionPolicyTest {
 
     @Test
     fun hasWorks_marca_periodos_presentes_e_ausentes_no_acervo() {
-        val list = listOf(
-            artwork(Period.RENASCIMENTO, "a"),
-            artwork(Period.ROMANTISMO, "b"),
-            artwork(Period.ROMANTISMO, "c"),
-        )
+        val list =
+            listOf(
+                artwork(Period.RENASCIMENTO, "a"),
+                artwork(Period.ROMANTISMO, "b"),
+                artwork(Period.ROMANTISMO, "c"),
+            )
         assertTrue(SelectionPolicy.hasWorks(list, WorkTypeFilter.TODAS_ALEATORIO))
         assertTrue(SelectionPolicy.hasWorks(list, WorkTypeFilter.RENASCIMENTO))
         assertTrue(SelectionPolicy.hasWorks(list, WorkTypeFilter.ROMANTISMO))
@@ -80,10 +85,11 @@ class SelectionPolicyTest {
 
     @Test
     fun effectiveFilter_cai_em_todas_quando_periodo_selecionado_nao_tem_obras() {
-        val list = listOf(
-            artwork(Period.RENASCIMENTO, "a"),
-            artwork(Period.ROMANTISMO, "b"),
-        )
+        val list =
+            listOf(
+                artwork(Period.RENASCIMENTO, "a"),
+                artwork(Period.ROMANTISMO, "b"),
+            )
         assertEquals(
             WorkTypeFilter.TODAS_ALEATORIO,
             SelectionPolicy.effectiveFilter(list, WorkTypeFilter.BARROCO),

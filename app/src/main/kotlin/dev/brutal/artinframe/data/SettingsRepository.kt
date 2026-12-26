@@ -41,11 +41,11 @@ private object Keys {
     val LANGUAGE = stringPreferencesKey("language")
 }
 
-class SettingsRepository(private val store: DataStore<Preferences>) {
-
+class SettingsRepository(
+    private val store: DataStore<Preferences>,
+) {
     companion object {
-        fun fromContext(context: Context): SettingsRepository =
-            SettingsRepository(context.settingsDataStore)
+        fun fromContext(context: Context): SettingsRepository = SettingsRepository(context.settingsDataStore)
     }
 
     val settings: Flow<AppSettings> = store.data.map { it.toSettings() }
@@ -71,23 +71,30 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
 private fun Preferences.toSettings(): AppSettings {
     val defaults = AppSettings()
     return AppSettings(
-        frameStyle = this[Keys.FRAME]?.let { runCatching { FrameStyle.valueOf(it) }.getOrNull() }
-            ?: defaults.frameStyle,
-        preset = this[Keys.PRESET]?.let { runCatching { Preset.valueOf(it) }.getOrNull() }
-            ?: defaults.preset,
-        fillMode = this[Keys.FILL]?.let { runCatching { FillMode.valueOf(it) }.getOrNull() }
-            ?: defaults.fillMode,
+        frameStyle =
+            this[Keys.FRAME]?.let { runCatching { FrameStyle.valueOf(it) }.getOrNull() }
+                ?: defaults.frameStyle,
+        preset =
+            this[Keys.PRESET]?.let { runCatching { Preset.valueOf(it) }.getOrNull() }
+                ?: defaults.preset,
+        fillMode =
+            this[Keys.FILL]?.let { runCatching { FillMode.valueOf(it) }.getOrNull() }
+                ?: defaults.fillMode,
         matteEnabled = this[Keys.MATTE_ENABLED] ?: defaults.matteEnabled,
-        matteWidth = this[Keys.MATTE_WIDTH]?.let { runCatching { MatteWidthLevel.valueOf(it) }.getOrNull() }
-            ?: defaults.matteWidth,
-        resolutionMode = this[Keys.RESOLUTION]?.let { runCatching { ResolutionMode.valueOf(it) }.getOrNull() }
-            ?: defaults.resolutionMode,
+        matteWidth =
+            this[Keys.MATTE_WIDTH]?.let { runCatching { MatteWidthLevel.valueOf(it) }.getOrNull() }
+                ?: defaults.matteWidth,
+        resolutionMode =
+            this[Keys.RESOLUTION]?.let { runCatching { ResolutionMode.valueOf(it) }.getOrNull() }
+                ?: defaults.resolutionMode,
         captionVisible = this[Keys.CAPTION_VISIBLE] ?: defaults.captionVisible,
         captionTimerSeconds = this[Keys.CAPTION_TIMER] ?: defaults.captionTimerSeconds,
         dimEnabled = this[Keys.DIM_ENABLED] ?: defaults.dimEnabled,
-        workType = this[Keys.WORK_TYPE]?.let { runCatching { WorkTypeFilter.valueOf(it) }.getOrNull() }
-            ?: defaults.workType,
-        language = this[Keys.LANGUAGE]?.let { runCatching { UiLanguage.valueOf(it) }.getOrNull() }
-            ?: defaults.language,
+        workType =
+            this[Keys.WORK_TYPE]?.let { runCatching { WorkTypeFilter.valueOf(it) }.getOrNull() }
+                ?: defaults.workType,
+        language =
+            this[Keys.LANGUAGE]?.let { runCatching { UiLanguage.valueOf(it) }.getOrNull() }
+                ?: defaults.language,
     )
 }

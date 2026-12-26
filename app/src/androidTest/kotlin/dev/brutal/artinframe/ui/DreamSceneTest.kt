@@ -26,25 +26,25 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class DreamSceneTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private fun obra() = Artwork(
-        id = "t-temeraire",
-        title = "The Fighting Temeraire",
-        artist = "J. M. W. Turner",
-        year = 1839,
-        museum = "National Gallery, Londres",
-        period = Period.ROMANTISMO,
-        license = License.PD,
-        attribution = "PD",
-        aspectRatio = 1.35,
-        images = ImageUrls(p720 = "res:starter_temeraire"),
-        source = "test",
-    )
+    private fun obra() =
+        Artwork(
+            id = "t-temeraire",
+            title = "The Fighting Temeraire",
+            artist = "J. M. W. Turner",
+            year = 1839,
+            museum = "National Gallery, Londres",
+            period = Period.ROMANTISMO,
+            license = License.PD,
+            attribution = "PD",
+            aspectRatio = 1.35,
+            images = ImageUrls(p720 = "res:starter_temeraire"),
+            source = "test",
+        )
 
     private val caption = "The Fighting Temeraire · J. M. W. Turner · 1839 · National Gallery, Londres"
 

@@ -17,12 +17,13 @@ data class RenderSpec(
     val preset: Preset,
 ) {
     companion object {
-        fun from(settings: AppSettings): RenderSpec = RenderSpec(
-            frameStyle = settings.frameStyle,
-            matteActive = settings.matteActive,
-            matteWidth = settings.matteWidth,
-            fillMode = settings.fillMode,
-            preset = settings.preset,
-        )
+        fun from(settings: AppSettings): RenderSpec =
+            RenderSpec(
+                frameStyle = settings.frameStyle,
+                matteActive = settings.matteActive,
+                matteWidth = settings.matteWidth,
+                fillMode = settings.fillMode,
+                preset = settings.preset,
+            )
     }
 }

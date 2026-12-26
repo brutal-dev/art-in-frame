@@ -75,4 +75,3 @@ fun ArtworkDto.toDomainOrNull(): Artwork? {
 
 /** Esquemas aceitos para referências de imagem (Etapa 7): recurso embutido ou HTTPS. */
 private fun String.isSafeImageRef(): Boolean = startsWith("res:") || startsWith("https://")
-

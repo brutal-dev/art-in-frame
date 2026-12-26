@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import dev.brutal.artinframe.R
 import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.ui.theme.AifColors
@@ -59,45 +59,56 @@ import dev.brutal.artinframe.ui.theme.aif
  */
 
 @Composable
-fun AifChip(text: String, selected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun AifChip(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     // Estado desabilitado (RF-14 + RN-07): chip de período sem obras no acervo — texto
     // secundário em 40% (mesmo padrão de SettingRow.enabled) + borda sutil.
     Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(AifRadii.control.aif))
-            .background(if (selected) AifColors.accentSubtleBg else Color.Transparent)
-            .border(
-                2.dp,
-                when {
-                    selected -> AifColors.accent
-                    enabled -> AifColors.borderControl
-                    else -> AifColors.borderSubtle
-                },
-                RoundedCornerShape(AifRadii.control.aif),
-            )
-            .padding(horizontal = 20.aif, vertical = 10.aif),
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(AifRadii.control.aif))
+                .background(if (selected) AifColors.accentSubtleBg else Color.Transparent)
+                .border(
+                    2.dp,
+                    when {
+                        selected -> AifColors.accent
+                        enabled -> AifColors.borderControl
+                        else -> AifColors.borderSubtle
+                    },
+                    RoundedCornerShape(AifRadii.control.aif),
+                ).padding(horizontal = 20.aif, vertical = 10.aif),
     ) {
         Text(
             text = text,
-            style = LocalAifType.current.control.copy(
-                color = when {
-                    selected -> AifColors.accentSubtleText
-                    enabled -> AifColors.textPrimary
-                    else -> AifColors.textSecondary.copy(alpha = 0.4f)
-                },
-            ),
+            style =
+                LocalAifType.current.control.copy(
+                    color =
+                        when {
+                            selected -> AifColors.accentSubtleText
+                            enabled -> AifColors.textPrimary
+                            else -> AifColors.textSecondary.copy(alpha = 0.4f)
+                        },
+                ),
         )
     }
 }
 
 @Composable
-fun AifSwitch(checked: Boolean, modifier: Modifier = Modifier) {
+fun AifSwitch(
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier = modifier
-            .size(60.aif, 30.aif)
-            .clip(CircleShape)
-            .background(if (checked) AifColors.accent else AifColors.borderSubtle)
-            .then(if (!checked) Modifier.border(1.dp, AifColors.borderControl, CircleShape) else Modifier),
+        modifier =
+            modifier
+                .size(60.aif, 30.aif)
+                .clip(CircleShape)
+                .background(if (checked) AifColors.accent else AifColors.borderSubtle)
+                .then(if (!checked) Modifier.border(1.dp, AifColors.borderControl, CircleShape) else Modifier),
         contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         Box(
@@ -124,30 +135,35 @@ fun SettingRow(
     var focused by remember { mutableStateOf(false) }
     val textAlpha = if (enabled) 1f else 0.4f
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(heightDesignPx.aif)
-            .clip(RoundedCornerShape(AifRadii.card.aif))
-            .background(AifColors.card)
-            .border(
-                width = 3.dp,
-                color = if (focused && enabled) AifColors.accent else Color.Transparent,
-                shape = RoundedCornerShape(AifRadii.card.aif),
-            )
-            .then(if (enabled) Modifier.focusTarget() else Modifier)
-            .onFocusChanged { focusState -> focused = focusState.isFocused }
-            .onPreviewKeyEvent { event ->
-                if (enabled && onCycle != null && event.type == KeyEventType.KeyDown) {
-                    when (event.key) {
-                        Key.DirectionLeft -> { onCycle(-1); true }
-                        Key.DirectionRight -> { onCycle(1); true }
-                        else -> false
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(heightDesignPx.aif)
+                .clip(RoundedCornerShape(AifRadii.card.aif))
+                .background(AifColors.card)
+                .border(
+                    width = 3.dp,
+                    color = if (focused && enabled) AifColors.accent else Color.Transparent,
+                    shape = RoundedCornerShape(AifRadii.card.aif),
+                ).then(if (enabled) Modifier.focusTarget() else Modifier)
+                .onFocusChanged { focusState -> focused = focusState.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (enabled && onCycle != null && event.type == KeyEventType.KeyDown) {
+                        when (event.key) {
+                            Key.DirectionLeft -> {
+                                onCycle(-1)
+                                true
+                            }
+                            Key.DirectionRight -> {
+                                onCycle(1)
+                                true
+                            }
+                            else -> false
+                        }
+                    } else {
+                        false
                     }
-                } else {
-                    false
-                }
-            }
-            .padding(horizontal = 24.aif),
+                }.padding(horizontal = 24.aif),
     ) {
         Row(
             Modifier
@@ -181,18 +197,18 @@ fun HubCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     Column(
-        modifier = modifier
-            .size(400.aif, 220.aif)
-            .clip(RoundedCornerShape(AifRadii.card.aif))
-            .background(AifColors.card)
-            .border(
-                width = 2.dp,
-                color = if (focused) AifColors.accent else AifColors.borderSubtle,
-                shape = RoundedCornerShape(AifRadii.card.aif),
-            )
-            .focusTarget()
-            .onFocusChanged { focusState -> focused = focusState.isFocused }
-            .clickable { onClick() },
+        modifier =
+            modifier
+                .size(400.aif, 220.aif)
+                .clip(RoundedCornerShape(AifRadii.card.aif))
+                .background(AifColors.card)
+                .border(
+                    width = 2.dp,
+                    color = if (focused) AifColors.accent else AifColors.borderSubtle,
+                    shape = RoundedCornerShape(AifRadii.card.aif),
+                ).focusTarget()
+                .onFocusChanged { focusState -> focused = focusState.isFocused }
+                .clickable { onClick() },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -213,16 +229,20 @@ fun HubCard(
 }
 
 @Composable
-fun VoltarButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun VoltarButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(AifRadii.card.aif))
-            .border(2.dp, if (focused) AifColors.accent else AifColors.borderControl, RoundedCornerShape(AifRadii.card.aif))
-            .focusTarget()
-            .onFocusChanged { focusState -> focused = focusState.isFocused }
-            .clickable { onClick() }
-            .padding(horizontal = 16.aif, vertical = 12.aif),
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(AifRadii.card.aif))
+                .border(2.dp, if (focused) AifColors.accent else AifColors.borderControl, RoundedCornerShape(AifRadii.card.aif))
+                .focusTarget()
+                .onFocusChanged { focusState -> focused = focusState.isFocused }
+                .clickable { onClick() }
+                .padding(horizontal = 16.aif, vertical = 12.aif),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.aif),
     ) {
@@ -286,7 +306,10 @@ fun FrameThumb(
 }
 
 /** Desenha o mini-moldura do estilo (geometria do protótipo: banda 13.5, matte 9, abertura 121.5×55.5). */
-private fun DrawScope.drawThumb(style: FrameStyle, t: ThumbTextures) {
+private fun DrawScope.drawThumb(
+    style: FrameStyle,
+    t: ThumbTextures,
+) {
     when (style) {
         FrameStyle.SEM_MOLDURA -> {
             drawRect(AifColors.matte)
@@ -320,7 +343,13 @@ private fun DrawScope.drawObra() {
 }
 
 /** Tile 1:1 recortado na região (mesma convenção do DreamScene). */
-private fun DrawScope.drawTiledInto(bitmap: ImageBitmap, x: Float, y: Float, w: Float, h: Float) {
+private fun DrawScope.drawTiledInto(
+    bitmap: ImageBitmap,
+    x: Float,
+    y: Float,
+    w: Float,
+    h: Float,
+) {
     var cy = y
     while (cy < y + h) {
         var cx = x
@@ -340,7 +369,11 @@ private fun DrawScope.drawTiledInto(bitmap: ImageBitmap, x: Float, y: Float, w: 
 }
 
 /** Cover-fit simples para a camada-base barroca na miniatura. */
-private fun DrawScope.drawImageCover(bitmap: ImageBitmap, w: Float, h: Float) {
+private fun DrawScope.drawImageCover(
+    bitmap: ImageBitmap,
+    w: Float,
+    h: Float,
+) {
     val s = maxOf(w / bitmap.width, h / bitmap.height)
     val sw = bitmap.width * s
     val sh = bitmap.height * s
