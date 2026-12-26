@@ -14,6 +14,21 @@ object SelectionPolicy {
         WorkTypeFilter.MODERNISMO -> artworks.filter { it.period == Period.MODERNISMO }
     }
 
+    /**
+     * True quando [filter] tem ao menos uma obra em [artworks] ("Todas" = acervo não vazio).
+     * A UI usa isto para desabilitar chips de período sem obras no acervo atual (RF-14).
+     */
+    fun hasWorks(artworks: List<Artwork>, filter: WorkTypeFilter): Boolean =
+        filter(artworks, filter).isNotEmpty()
+
+    /**
+     * Filtro efetivo para exibição/render: quando o período selecionado não tem obras no
+     * acervo, cai em "Todas (aleatório)" — o app nunca mostra abertura vazia (RN-07: sem
+     * tela de erro/vazia ao usuário; bug da prévia com "Barroco" no Starter Pack).
+     */
+    fun effectiveFilter(artworks: List<Artwork>, filter: WorkTypeFilter): WorkTypeFilter =
+        if (hasWorks(artworks, filter)) filter else WorkTypeFilter.TODAS_ALEATORIO
+
     /** Próximo índice != atual quando count > 1; [random] recebe o range 0 until count (testável). */
     fun nextIndex(current: Int, count: Int, random: (Int) -> Int): Int {
         if (count <= 1) return 0

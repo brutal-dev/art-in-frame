@@ -43,6 +43,7 @@ import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.domain.MatteWidthLevel
 import dev.brutal.artinframe.domain.Preset
 import dev.brutal.artinframe.domain.ResolutionMode
+import dev.brutal.artinframe.domain.SelectionPolicy
 import dev.brutal.artinframe.domain.SlideshowController
 import dev.brutal.artinframe.domain.SlideshowState
 import dev.brutal.artinframe.domain.UiLanguage
@@ -257,6 +258,8 @@ fun HubScreen(onOpen: (AifScreen) -> Unit, onBack: () -> Unit) {
 fun SubmenuScreen(
     screen: AifScreen,
     settings: AppSettings,
+    catalog: List<Artwork>,
+    effectiveWorkType: WorkTypeFilter,
     onUpdate: (AppSettings) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -275,7 +278,7 @@ fun SubmenuScreen(
                     .padding(top = 12.aif),
                 verticalArrangement = Arrangement.spacedBy(12.aif),
             ) {
-                SubmenuRows(screen, settings, onUpdate)
+                SubmenuRows(screen, settings, catalog, effectiveWorkType, onUpdate)
             }
             Text(stringResource(R.string.submenu_hint), style = LocalAifType.current.sublabel, modifier = Modifier.padding(top = 12.aif))
         }
@@ -284,7 +287,13 @@ fun SubmenuScreen(
 }
 
 @Composable
-private fun SubmenuRows(screen: AifScreen, settings: AppSettings, onUpdate: (AppSettings) -> Unit) {
+private fun SubmenuRows(
+    screen: AifScreen,
+    settings: AppSettings,
+    catalog: List<Artwork>,
+    effectiveWorkType: WorkTypeFilter,
+    onUpdate: (AppSettings) -> Unit,
+) {
     when (screen) {
         AifScreen.MOLDURA -> {
             val styles = FrameStyle.entries
@@ -321,7 +330,11 @@ private fun SubmenuRows(screen: AifScreen, settings: AppSettings, onUpdate: (App
                     horizontalArrangement = Arrangement.spacedBy(12.aif),
                 ) {
                     widths.forEach { level ->
-                        AifChip(stringResource(matteLabel(level)), settings.matteWidth == level, Modifier.clickable { onUpdate(settings.copy(matteWidth = level)) })
+                        AifChip(
+                            text = stringResource(matteLabel(level)),
+                            selected = settings.matteWidth == level,
+                            modifier = Modifier.clickable { onUpdate(settings.copy(matteWidth = level)) },
+                        )
                     }
                     FocusableSwitch(checked = settings.matteEnabled) { onUpdate(settings.copy(matteEnabled = !settings.matteEnabled)) }
                     Text(
@@ -367,14 +380,30 @@ private fun SubmenuRows(screen: AifScreen, settings: AppSettings, onUpdate: (App
         }
         AifScreen.OBRA -> {
             val types = WorkTypeFilter.entries
+            // RF-14 + RN-07: períodos sem obras no acervo atual ficam desabilitados; a
+            // seleção exibida é a efetiva (fallback "Todas" quando o período persistido
+            // não tem obras — nunca abre a tela com a abertura vazia).
+            val enabledTypes = remember(catalog) { types.map { SelectionPolicy.hasWorks(catalog, it) } }
+            val enabledIdx = types.indices.filter { enabledTypes[it] }
+            val currentIdx = types.indexOf(effectiveWorkType)
             SettingRow(
                 iconRes = R.drawable.ic_image,
                 title = stringResource(R.string.row_tipo_label),
                 sublabel = stringResource(R.string.row_tipo_sub),
-                onCycle = { dir -> onUpdate(settings.copy(workType = types[cycle(types.indexOf(settings.workType), types.size, dir)])) },
+                onCycle = { dir ->
+                    val pos = enabledIdx.indexOf(currentIdx)
+                    if (pos >= 0) {
+                        val next = enabledIdx[(pos + dir + enabledIdx.size) % enabledIdx.size]
+                        onUpdate(settings.copy(workType = types[next]))
+                    }
+                },
             ) {
-                ChipStrip(types.map { stringResource(workTypeLabel(it)) }, types.indexOf(settings.workType)) { i ->
-                    onUpdate(settings.copy(workType = types[i]))
+                ChipStrip(
+                    labels = types.map { stringResource(workTypeLabel(it)) },
+                    selected = currentIdx,
+                    enabledFlags = enabledTypes,
+                ) { i ->
+                    if (enabledTypes[i]) onUpdate(settings.copy(workType = types[i]))
                 }
             }
             val fills = FillMode.entries
@@ -445,10 +474,21 @@ private fun langLabel(lang: UiLanguage): Int = when (lang) {
 }
 
 @Composable
-private fun ChipStrip(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+private fun ChipStrip(
+    labels: List<String>,
+    selected: Int,
+    enabledFlags: List<Boolean> = List(labels.size) { true },
+    onSelect: (Int) -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.aif)) {
         labels.forEachIndexed { i, label ->
-            AifChip(label, i == selected, Modifier.clickable { onSelect(i) })
+            val enabled = enabledFlags.getOrElse(i) { true }
+            AifChip(
+                text = label,
+                selected = i == selected,
+                enabled = enabled,
+                modifier = if (enabled) Modifier.clickable { onSelect(i) } else Modifier,
+            )
         }
     }
 }

@@ -59,18 +59,32 @@ import dev.brutal.artinframe.ui.theme.aif
  */
 
 @Composable
-fun AifChip(text: String, selected: Boolean, modifier: Modifier = Modifier) {
+fun AifChip(text: String, selected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    // Estado desabilitado (RF-14 + RN-07): chip de período sem obras no acervo — texto
+    // secundário em 40% (mesmo padrão de SettingRow.enabled) + borda sutil.
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(AifRadii.control.aif))
             .background(if (selected) AifColors.accentSubtleBg else Color.Transparent)
-            .border(2.dp, if (selected) AifColors.accent else AifColors.borderControl, RoundedCornerShape(AifRadii.control.aif))
+            .border(
+                2.dp,
+                when {
+                    selected -> AifColors.accent
+                    enabled -> AifColors.borderControl
+                    else -> AifColors.borderSubtle
+                },
+                RoundedCornerShape(AifRadii.control.aif),
+            )
             .padding(horizontal = 20.aif, vertical = 10.aif),
     ) {
         Text(
             text = text,
             style = LocalAifType.current.control.copy(
-                color = if (selected) AifColors.accentSubtleText else AifColors.textPrimary,
+                color = when {
+                    selected -> AifColors.accentSubtleText
+                    enabled -> AifColors.textPrimary
+                    else -> AifColors.textSecondary.copy(alpha = 0.4f)
+                },
             ),
         )
     }

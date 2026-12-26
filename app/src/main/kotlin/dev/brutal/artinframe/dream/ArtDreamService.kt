@@ -66,7 +66,11 @@ class ArtDreamService : DreamService() {
                 is CatalogRepository.LoadResult.Embedded -> result.artworks
                 CatalogRepository.LoadResult.Unavailable -> emptyList()
             }
-            val filtered = SelectionPolicy.filter(artworks, settings.workType)
+            // RN-07: período sem obras no acervo cai em "Todas" (nunca abertura vazia).
+            val filtered = SelectionPolicy.filter(
+                artworks,
+                SelectionPolicy.effectiveFilter(artworks, settings.workType),
+            )
             val controller = SlideshowController({ settings }, { filtered.size })
             val start = SystemClock.uptimeMillis()
             ui = DreamUi(settings, filtered, controller.state)

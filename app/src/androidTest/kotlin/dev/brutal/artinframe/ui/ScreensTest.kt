@@ -3,16 +3,23 @@ package dev.brutal.artinframe.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.brutal.artinframe.R
 import dev.brutal.artinframe.data.ImageLoaderFactory
 import dev.brutal.artinframe.domain.AppSettings
+import dev.brutal.artinframe.domain.Artwork
+import dev.brutal.artinframe.domain.ImageUrls
+import dev.brutal.artinframe.domain.License
+import dev.brutal.artinframe.domain.Period
+import dev.brutal.artinframe.domain.WorkTypeFilter
 import dev.brutal.artinframe.ui.screens.AifScreen
 import dev.brutal.artinframe.ui.screens.AifSurface
 import dev.brutal.artinframe.ui.screens.HubScreen
 import dev.brutal.artinframe.ui.screens.HomeScreen
 import dev.brutal.artinframe.ui.screens.SubmenuScreen
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +81,8 @@ class ScreensTest {
                 SubmenuScreen(
                     screen = AifScreen.MOLDURA,
                     settings = AppSettings(),
+                    catalog = emptyList(),
+                    effectiveWorkType = WorkTypeFilter.TODAS_ALEATORIO,
                     onUpdate = {},
                     onBack = {},
                 )
@@ -82,5 +91,45 @@ class ScreensTest {
         // Row "Passepartout" (largura) + sublabel da row "Moldura" — rótulos únicos do protótipo.
         composeTestRule.onNodeWithText(context.getString(R.string.row_pp_label)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.row_moldura_sub)).assertIsDisplayed()
+    }
+
+    /**
+     * RF-14 + RN-07 (bug da abertura vazia): períodos sem obras no acervo ficam
+     * desabilitados (click não altera a seleção); períodos com obras seguem clicáveis.
+     */
+    @Test
+    fun obraSubmenuDesabilitaPeriodosSemObras() {
+        var last: AppSettings? = null
+        val romantico = Artwork(
+            id = "t-rom",
+            title = "Obra teste",
+            artist = "Artista",
+            year = 1800,
+            museum = "Museu",
+            period = Period.ROMANTISMO,
+            license = License.PD,
+            attribution = "PD",
+            aspectRatio = 1.6,
+            images = ImageUrls(p720 = "res:starter_temeraire"),
+            source = "test",
+        )
+        composeTestRule.setContent {
+            AifSurface {
+                SubmenuScreen(
+                    screen = AifScreen.OBRA,
+                    settings = AppSettings(),
+                    catalog = listOf(romantico),
+                    effectiveWorkType = WorkTypeFilter.TODAS_ALEATORIO,
+                    onUpdate = { last = it },
+                    onBack = {},
+                )
+            }
+        }
+        // Barroco sem obras no acervo: click não pode alterar a seleção.
+        composeTestRule.onNodeWithText(context.getString(R.string.tipo_barroco)).performClick()
+        composeTestRule.runOnIdle { assertEquals(null, last) }
+        // Romantismo tem obras: click seleciona.
+        composeTestRule.onNodeWithText(context.getString(R.string.tipo_romantismo)).performClick()
+        composeTestRule.runOnIdle { assertEquals(WorkTypeFilter.ROMANTISMO, last?.workType) }
     }
 }

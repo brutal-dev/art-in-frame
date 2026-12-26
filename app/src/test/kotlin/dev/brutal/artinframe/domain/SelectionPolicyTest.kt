@@ -59,4 +59,42 @@ class SelectionPolicyTest {
     fun catalogo_unitario_sempre_indice_zero() {
         assertEquals(0, SelectionPolicy.nextIndex(current = 0, count = 1, random = { 5 }))
     }
+
+    // --- Filtro sem obras no acervo (bug: abertura vazia / tela branca no preview) ---
+
+    @Test
+    fun hasWorks_marca_periodos_presentes_e_ausentes_no_acervo() {
+        val list = listOf(
+            artwork(Period.RENASCIMENTO, "a"),
+            artwork(Period.ROMANTISMO, "b"),
+            artwork(Period.ROMANTISMO, "c"),
+        )
+        assertTrue(SelectionPolicy.hasWorks(list, WorkTypeFilter.TODAS_ALEATORIO))
+        assertTrue(SelectionPolicy.hasWorks(list, WorkTypeFilter.RENASCIMENTO))
+        assertTrue(SelectionPolicy.hasWorks(list, WorkTypeFilter.ROMANTISMO))
+        // Starter Pack não tem Barroco/Modernismo: chip deve ficar desabilitado.
+        assertEquals(false, SelectionPolicy.hasWorks(list, WorkTypeFilter.BARROCO))
+        assertEquals(false, SelectionPolicy.hasWorks(list, WorkTypeFilter.MODERNISMO))
+        assertEquals(false, SelectionPolicy.hasWorks(emptyList(), WorkTypeFilter.TODAS_ALEATORIO))
+    }
+
+    @Test
+    fun effectiveFilter_cai_em_todas_quando_periodo_selecionado_nao_tem_obras() {
+        val list = listOf(
+            artwork(Period.RENASCIMENTO, "a"),
+            artwork(Period.ROMANTISMO, "b"),
+        )
+        assertEquals(
+            WorkTypeFilter.TODAS_ALEATORIO,
+            SelectionPolicy.effectiveFilter(list, WorkTypeFilter.BARROCO),
+        )
+        assertEquals(
+            WorkTypeFilter.TODAS_ALEATORIO,
+            SelectionPolicy.effectiveFilter(list, WorkTypeFilter.MODERNISMO),
+        )
+        // Período com obras permanece; catálogo vazio também cai em Todas (rede de segurança).
+        assertEquals(WorkTypeFilter.ROMANTISMO, SelectionPolicy.effectiveFilter(list, WorkTypeFilter.ROMANTISMO))
+        assertEquals(WorkTypeFilter.TODAS_ALEATORIO, SelectionPolicy.effectiveFilter(emptyList(), WorkTypeFilter.BARROCO))
+        assertEquals(WorkTypeFilter.TODAS_ALEATORIO, SelectionPolicy.effectiveFilter(list, WorkTypeFilter.TODAS_ALEATORIO))
+    }
 }

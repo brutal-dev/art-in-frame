@@ -68,8 +68,8 @@ fun DreamScene(
     slide: SlideshowState,
     artworks: List<Artwork>,
     imageLoader: ImageLoader,
-    coverArtwork: Boolean = false,
     modifier: Modifier = Modifier,
+    coverArtwork: Boolean = false,
 ) {
     val context = LocalContext.current
     val spec = remember(settings) { RenderSpec.from(settings) }

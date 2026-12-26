@@ -64,8 +64,13 @@ class MainActivity : ComponentActivity() {
             }
             val scope = rememberCoroutineScope()
             val update: (AppSettings) -> Unit = { next -> scope.launch { settingsRepo.update { next } } }
-            val artworks = remember(settings.workType) {
-                SelectionPolicy.filter(catalog, settings.workType)
+            // RN-07: período sem obras no acervo cai em "Todas" (nunca abertura vazia);
+            // o filtro efetivo também guia os chips do submenu Obra.
+            val effectiveWorkType = remember(catalog, settings.workType) {
+                SelectionPolicy.effectiveFilter(catalog, settings.workType)
+            }
+            val artworks = remember(catalog, effectiveWorkType) {
+                SelectionPolicy.filter(catalog, effectiveWorkType)
             }
             val localized = remember(settings.language) { this.localizedContext(settings.language) }
             CompositionLocalProvider(LocalContext provides localized) {
@@ -80,7 +85,14 @@ class MainActivity : ComponentActivity() {
                         )
                         AifScreen.HUB -> HubScreen(onOpen = { screen = it }, onBack = { screen = AifScreen.HOME })
                         AifScreen.PREVIEW -> PreviewScreen(settings = settings, artworks = artworks, imageLoader = imageLoader)
-                        else -> SubmenuScreen(screen = screen, settings = settings, onUpdate = update, onBack = { screen = AifScreen.HUB })
+                        else -> SubmenuScreen(
+                            screen = screen,
+                            settings = settings,
+                            catalog = catalog,
+                            effectiveWorkType = effectiveWorkType,
+                            onUpdate = update,
+                            onBack = { screen = AifScreen.HUB },
+                        )
                     }
                     // TV-DB: BACK em preview/hub volta à home; em submenu volta ao hub.
                     BackHandler(enabled = screen != AifScreen.HOME) {
