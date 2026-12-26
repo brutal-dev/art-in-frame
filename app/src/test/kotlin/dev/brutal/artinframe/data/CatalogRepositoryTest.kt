@@ -1,6 +1,7 @@
 package dev.brutal.artinframe.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,34 @@ class CatalogRepositoryTest {
         assertNull(repo.parseCatalog("{isso nao é json"))
         assertNull(repo.parseCatalog(null))
         assertNull(repo.parseCatalog(""))
+    }
+
+    @Test
+    fun catalogo_rejeita_obras_com_esquema_de_imagem_nao_seguro() {
+        // Etapa 7 (STRIDE S/T, A05): catálogo malicioso/comprometido não deve conseguir apontar
+        // o Coil para file://, content:// ou http://; apenas res: (embutido) e https://.
+        val malicioso = """
+            {
+              "schemaVersion": 1,
+              "artworks": [
+                { "id": "m-file", "title": "t", "artist": "a", "year": 1800, "museum": "m",
+                  "period": "ROMANTISMO", "license": "PD", "aspectRatio": 1.5,
+                  "images": { "720": "file:///sdcard/passwd" } },
+                { "id": "m-content", "title": "t", "artist": "a", "year": 1800, "museum": "m",
+                  "period": "ROMANTISMO", "license": "PD", "aspectRatio": 1.5,
+                  "images": { "1080": "content://com.outro.provider/img" } },
+                { "id": "m-http", "title": "t", "artist": "a", "year": 1800, "museum": "m",
+                  "period": "ROMANTISMO", "license": "PD", "aspectRatio": 1.5,
+                  "images": { "2160": "http://cdn.example/x.jpg" } },
+                { "id": "m-ok", "title": "t", "artist": "a", "year": 1800, "museum": "m",
+                  "period": "ROMANTISMO", "license": "PD", "aspectRatio": 1.5,
+                  "images": { "720": "https://cdn.example/x.jpg" } }
+              ]
+            }
+        """.trimIndent()
+        val parsed = repo.parseCatalog(malicioso)
+        assertNotNull(parsed)
+        assertEquals(listOf("m-ok"), parsed!!.artworks.map { it.id })
     }
 
     @Test

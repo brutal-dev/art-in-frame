@@ -51,6 +51,13 @@ fun ArtworkDto.toDomainOrNull(): Artwork? {
     if (aspectRatio <= 1.0) return null
     if (aspectRatio < 1.3 || aspectRatio > 2.1) return null
     if (id.isBlank() || title.isBlank()) return null
+    // Etapa 7 (STRIDE S/T, A05): referências de imagem restritas a recursos embutidos (res:)
+    // ou HTTPS. Rejeita file://, content://, http:// e outros esquemas — defesa contra catálogo
+    // remoto malicioso/comprometido antes da publicação do CDN (Etapa 8).
+    val p720 = images.p720
+    val p1080 = images.p1080
+    val p2160 = images.p2160
+    if (listOfNotNull(p720, p1080, p2160).any { !it.isSafeImageRef() }) return null
     return Artwork(
         id = id,
         title = title,
@@ -61,8 +68,11 @@ fun ArtworkDto.toDomainOrNull(): Artwork? {
         license = license,
         attribution = attribution,
         aspectRatio = aspectRatio,
-        images = ImageUrls(images.p720, images.p1080, images.p2160),
+        images = ImageUrls(p720, p1080, p2160),
         source = source,
     )
 }
+
+/** Esquemas aceitos para referências de imagem (Etapa 7): recurso embutido ou HTTPS. */
+private fun String.isSafeImageRef(): Boolean = startsWith("res:") || startsWith("https://")
 

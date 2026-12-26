@@ -11,8 +11,11 @@
         android:name="android.software.leanback"
         android:required="false" />
 
+    <!-- Etapa 7 (A02): minSdk 24 permite tráfego cleartext por padrão em API 24-27;
+         desabilitado explicitamente via usesCleartextTraffic (28+ já bloqueia por padrão no targetSdk 36). -->
     <application
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

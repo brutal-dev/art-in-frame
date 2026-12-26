@@ -12,7 +12,7 @@
       "license": "PD",
       "attribution": "Domínio público — National Gallery, Londres",
       "aspectRatio": 1.62,
-      "images": { "720": "asset://starter/temeraire.webp", "1080": "asset://starter/temeraire.webp" },
+      "images": { "720": "res:starter_temeraire", "1080": "res:starter_temeraire" },
       "source": "starter-pack"
     }
   ]
