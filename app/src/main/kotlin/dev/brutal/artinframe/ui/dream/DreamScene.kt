@@ -56,6 +56,11 @@ import kotlin.math.roundToInt
  * Camadas (de baixo para cima): página → base barroca (anel) → passepartout → obra
  * (clipada na abertura, crossfade + pixel shift) → sombras de abertura/linho → bandas de
  * moldura → sombra da moldura sobre o matte → scrim de escurecimento (RF-13).
+ *
+ * [coverArtwork] (prévias empilhadas da home): a obra preenche (cover) a abertura em
+ * full-bleed, independentemente do `fillMode` — as prévias mostram o look "cheio" do
+ * protótipo (docs/02-ux-ui.md rodada 41: obra full-bleed na abertura). O screensaver real
+ * (ArtDreamService/PreviewScreen) não usa este flag e segue o `fillMode` do usuário.
  */
 @Composable
 fun DreamScene(
@@ -63,6 +68,7 @@ fun DreamScene(
     slide: SlideshowState,
     artworks: List<Artwork>,
     imageLoader: ImageLoader,
+    coverArtwork: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -117,6 +123,7 @@ fun DreamScene(
             imageLoader = imageLoader,
             colorFilter = colorFilter,
             fillMode = spec.fillMode,
+            coverArtwork = coverArtwork,
         )
 
         Canvas(Modifier.fillMaxSize()) {
@@ -276,6 +283,7 @@ private fun ArtworkLayer(
     imageLoader: ImageLoader,
     colorFilter: ColorFilter?,
     fillMode: FillMode,
+    coverArtwork: Boolean,
 ) {
     if (artworks.isEmpty()) return
     val current = artworks.getOrNull(slide.index) ?: return
@@ -288,7 +296,9 @@ private fun ArtworkLayer(
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
     val o = layout.opening
     val margin = if (fillMode == FillMode.PREENCHER_TELA_CROP) 8f * scale else 0f
-    val contentScale = if (fillMode == FillMode.PREENCHER_TELA_CROP) ContentScale.Crop else ContentScale.Fit
+    // coverArtwork (prévias empilhadas da home, full-bleed) força cover na abertura
+    // independentemente do fillMode; o screensaver real segue apenas o fillMode do usuário.
+    val contentScale = if (coverArtwork || fillMode == FillMode.PREENCHER_TELA_CROP) ContentScale.Crop else ContentScale.Fit
     Box(
         modifier = Modifier
             .offset(px(o.x), px(o.y))

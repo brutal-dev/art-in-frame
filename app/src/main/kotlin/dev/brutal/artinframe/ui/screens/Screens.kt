@@ -215,6 +215,9 @@ private fun BoxScope.PreviewMini(style: FrameStyle, artwork: Artwork?, x: Int, y
             slide = SlideshowState(),
             artworks = listOf(artwork),
             imageLoader = imageLoader,
+            // Prévias empilhadas da home: obra full-bleed preenchendo a abertura (protótipo
+            // rodada 41); o screensaver real (PreviewScreen/ArtDreamService) segue o fillMode.
+            coverArtwork = true,
         )
     }
 }
