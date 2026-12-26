@@ -306,11 +306,13 @@ private fun SubmenuRows(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.aif)) {
                     styles.forEach { style ->
+                        // Clique direto na miniatura (complementa o ciclo D-pad da row).
                         FrameThumb(
                             style = style,
                             selected = style == settings.frameStyle,
                             label = stringResource(frameStyleLabel(style)),
                             textures = rememberThumbTextures(style),
+                            modifier = Modifier.clickable { onUpdate(settings.copy(frameStyle = style)) },
                         )
                     }
                 }
