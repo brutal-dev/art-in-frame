@@ -84,6 +84,7 @@ Tela inicial → Tela 3 → navegação D-pad (linha a linha; esquerda/direita d
 | Componente / bloco | Estado | Existe no protótipo | Recomendação |
 |---|---|---|---|
 | Chip/seletor (preset, preenchimento, resolução, idioma, largura PP) | default / foco / selecionado | Sim (anel dourado + fundo sutil + texto) | Foco por linha (anel na row); seleção com anel + fundo (não só cor) |
+| Chip tipo de obra (período) | habilitado / **desabilitado (período sem obras no acervo)** | Regra definida na rodada 56 (RF-14 v1.8) | Desabilitado: texto `text/secondary` @40% + borda `border/subtle` (mesmo padrão da row desabilitada); não clicável e fora do ciclo D-pad; filtro efetivo cai em "Todas (aleatório)" (RN-07: nunca abertura vazia) |
 | Switch (PP, legenda, escurecimento) | ligado / desligado | Ligado simulado; desligado definido (`border/subtle` + borda `border/control` + knob à esquerda) | Posição do knob + caption "Ligado" comunicam estado sem cor |
 | Thumb de moldura | default / foco / selecionado | Sim — miniatura detalhada por estilo + rótulo; seleção = anel + badge ✓ | Badge é cue não-corial; miniaturas trazem detalhes do material |
 | Linha de configuração | com ícone (leading) | Sim — Iconoir 32 px `text/secondary` | Ícone reforça reconhecimento (H6); recolor só com fill/stroke do leaf |
