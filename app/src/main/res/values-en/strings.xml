@@ -75,4 +75,10 @@
     <string name="row_sobre_label">About</string>
     <string name="row_sobre_sub">Development credits</string>
     <string name="sobre_credit">Developed by @brutal-dev</string>
+    <!-- Rodada 57 (D3): redirect to the system screensaver activation. -->
+    <string name="home_cta_dream">Activate screensaver</string>
+    <string name="dream_dialog_title">Activate screensaver</string>
+    <string name="dream_dialog_message">This device does not expose the system screensaver screen. On many devices you can activate it under Settings &gt; Device &gt; Screen Saver. Touch Open settings to look for that option on your device.</string>
+    <string name="dream_dialog_open">Open settings</string>
+    <string name="dream_dialog_close">Close</string>
 </resources>

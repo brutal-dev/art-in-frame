@@ -48,6 +48,7 @@ class ScreensTest {
                     imageLoader = imageLoader,
                     onOpenSettings = {},
                     onPreview = {},
+                    onOpenDream = {},
                 )
             }
         }

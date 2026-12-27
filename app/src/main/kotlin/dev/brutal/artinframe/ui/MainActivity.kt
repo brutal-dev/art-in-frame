@@ -2,12 +2,17 @@ package dev.brutal.artinframe.ui
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.LocaleList
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import dev.brutal.artinframe.R
 import dev.brutal.artinframe.data.CatalogRepository
 import dev.brutal.artinframe.data.ImageLoaderFactory
 import dev.brutal.artinframe.data.SettingsRepository
@@ -59,6 +66,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             var screen by remember { mutableStateOf(AifScreen.HOME) }
             var settings by remember { mutableStateOf(AppSettings()) }
+            var dreamDialog by remember { mutableStateOf(false) }
+            // Rodada 57 (D3): redirecionamento para a ativação do screensaver do sistema.
+            // Firmware sem tela de screensaver (evidência tvbox G1: DREAM_SETTINGS não resolve)
+            // recebe orientação in-app com best effort de abrir as configurações.
+            val openDream: () -> Unit = {
+                val std = Intent(Settings.ACTION_DREAM_SETTINGS)
+                if (packageManager.queryIntentActivities(std, 0).isNotEmpty()) {
+                    startActivity(std)
+                } else {
+                    dreamDialog = true
+                }
+            }
             LaunchedEffect(Unit) {
                 settingsRepo.settings.collect { settings = it }
             }
@@ -85,6 +104,7 @@ class MainActivity : ComponentActivity() {
                                 imageLoader = imageLoader,
                                 onOpenSettings = { screen = AifScreen.HUB },
                                 onPreview = { screen = AifScreen.PREVIEW },
+                                onOpenDream = openDream,
                             )
                         AifScreen.HUB -> HubScreen(onOpen = { screen = it }, onBack = { screen = AifScreen.HOME })
                         AifScreen.PREVIEW -> PreviewScreen(settings = settings, artworks = artworks, imageLoader = imageLoader)
@@ -97,6 +117,29 @@ class MainActivity : ComponentActivity() {
                                 onUpdate = update,
                                 onBack = { screen = AifScreen.HUB },
                             )
+                    }
+                    if (dreamDialog) {
+                        AlertDialog(
+                            onDismissRequest = { dreamDialog = false },
+                            title = { Text(stringResource(R.string.dream_dialog_title)) },
+                            text = { Text(stringResource(R.string.dream_dialog_message)) },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        dreamDialog = false
+                                        val s = Intent(Settings.ACTION_SETTINGS)
+                                        if (packageManager.queryIntentActivities(s, 0).isNotEmpty()) {
+                                            startActivity(s)
+                                        }
+                                    },
+                                ) { Text(stringResource(R.string.dream_dialog_open)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { dreamDialog = false }) {
+                                    Text(stringResource(R.string.dream_dialog_close))
+                                }
+                            },
+                        )
                     }
                     // TV-DB: BACK em preview/hub volta à home; em submenu volta ao hub.
                     BackHandler(enabled = screen != AifScreen.HOME) {

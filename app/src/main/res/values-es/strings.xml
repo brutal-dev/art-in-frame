@@ -75,4 +75,10 @@
     <string name="row_sobre_label">Acerca de</string>
     <string name="row_sobre_sub">Créditos de desarrollo</string>
     <string name="sobre_credit">Desarrollado por @brutal-dev</string>
+    <!-- Rodada 57 (D3): redirección a la activación del screensaver del sistema. -->
+    <string name="home_cta_dream">Activar screensaver</string>
+    <string name="dream_dialog_title">Activar screensaver</string>
+    <string name="dream_dialog_message">Este dispositivo no expone la pantalla de screensaver del sistema. En muchos dispositivos se activa en Configuración &gt; Device &gt; Screen Saver (pantalla de descanso). Toque en Abrir configuración para buscar esa opción en su dispositivo.</string>
+    <string name="dream_dialog_open">Abrir configuración</string>
+    <string name="dream_dialog_close">Cerrar</string>
 </resources>

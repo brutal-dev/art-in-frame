@@ -55,6 +55,16 @@
 - `gfxinfo` com amostras pequenas (UI estática entre teclas): a jank medida é do arranque (Choreographer), não de navegação contínua.
 - Comparação emulador × TV box para D2 pendente (emulador caiu na sessão).
 
+## Verificação das correções (fatia D1+D2+D3, 2026-12-26/27)
+
+**Matriz local (após correções):** ktlintCheck ✓ · `testDebugUnitTest` ✓ (44 testes) · `connectedDebugAndroidTest` ✓ (tvtest) · lintDebug **0 erros / 14 avisos** (baseline; os 3 avisos novos introduzidos pela fatia — `QueryPermissionsNeeded`×2 e `UseKtx` — corrigidos: `<queries>` no manifest + `createBitmap` KTX) · JaCoCo LINE domain+data **81,1%** · APK `app-debug.apk` SHA-256 `F6115AA492D02C2361F8A90BE353D6CE8882059D62D2B5136AA3F5FB296A7262`.
+
+**No dispositivo (tvbox, APK acima instalado):**
+- **D3 ✓** — tap no CTA "Ativar screensaver" abre o diálogo com a orientação correta (dump uiautomator: título, mensagem pt-BR, botões "Abrir configurações"/"Fechar"); firmware sem `DREAM_SETTINGS` cai no caminho documentado (rodada 57).
+- **D2 ✓** — preview renderiza e a placa radial aparece no GPU do aparelho: linha de pixels na banda da legenda centro `(43,34,14)` vs bordas `(169,136,65)`/`(161,146,126)` (antes da correção: centro ≈ bordas, placa ausente). Texturas assíncronas carregam sem flash.
+- **D1 parcial** — home renderiza os 3 CTAs (dump + screenshot `f-home.png`); decodificação de texturas fora da main thread (cache compartilhado); anel externo de foco no CTA primário implementado (cue sutil sobre o fill dourado — screenshot). **Cold start ainda ~3,9 s** (`am start -W` TotalTime 3885 ms; `Choreographer: Skipped 70 frames`) → o ganho da fatia removeu o bloqueio de decodificação, mas o custo restante (composição inicial + init do app no SoC) exige profiling dedicado (fatia própria).
+- **Limitação de medição:** `adb shell input keyevent` não avançou a navegação nos testes desta sessão (dispositivo com controle físico ativo/interferência do usuário); a verificação de fluxo usou `input tap` nas bounds dos CTAs. Sensação de navegação com o controle remoto fica para o reteste do usuário.
+
 ## Estado e próximo passo
 
 Defeitos **reproduzidos e com causa raiz/hipótese registrada**; correções **propostas**, aguardando aprovação do usuário (fatia de correção etapa 5 + rodada de protótipo para D3). Nenhum teste afrouxado; logs e screenshots preservados em `logs/tvbox-audit-2026-12-26/` (fora do git).

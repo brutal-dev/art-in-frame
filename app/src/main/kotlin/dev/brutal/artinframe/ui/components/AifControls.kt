@@ -266,7 +266,7 @@ fun FrameThumb(
     style: FrameStyle,
     selected: Boolean,
     label: String,
-    textures: ThumbTextures,
+    textures: ThumbTextures?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -280,7 +280,9 @@ fun FrameThumb(
                 .then(if (selected) Modifier.border(2.dp, AifColors.accent, RoundedCornerShape(2.dp)) else Modifier),
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                drawThumb(style, textures)
+                // Rodada 57 (D1): texturas chegam assíncronas (cache fora da main thread);
+                // enquanto carregam, o mini-moldura desenha sem textura (placeholder plano).
+                drawThumb(style, textures ?: ThumbTextures(null, null, null))
             }
             if (selected) {
                 Box(

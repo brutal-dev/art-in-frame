@@ -33,6 +33,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,7 +60,7 @@ import dev.brutal.artinframe.ui.components.SettingRow
 import dev.brutal.artinframe.ui.components.ThumbTextures
 import dev.brutal.artinframe.ui.components.VoltarButton
 import dev.brutal.artinframe.ui.dream.DreamScene
-import dev.brutal.artinframe.ui.dream.DreamTokens
+import dev.brutal.artinframe.ui.dream.TextureCache
 import dev.brutal.artinframe.ui.theme.AifColors
 import dev.brutal.artinframe.ui.theme.AifRadii
 import dev.brutal.artinframe.ui.theme.AifScale
@@ -136,6 +137,7 @@ fun HomeScreen(
     imageLoader: ImageLoader,
     onOpenSettings: () -> Unit,
     onPreview: () -> Unit,
+    onOpenDream: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
         Column(
@@ -161,6 +163,8 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(24.aif)) {
                 HomeCta(stringResource(R.string.home_cta_settings), primary = true, initialFocus = true) { onOpenSettings() }
                 HomeCta(stringResource(R.string.home_cta_preview), primary = false) { onPreview() }
+                // Rodada 57 (D3): redirecionamento acionável para a ativação do screensaver.
+                HomeCta(stringResource(R.string.home_cta_dream), primary = false) { onOpenDream() }
             }
         }
         // Stack de prévias empilhadas (rodadas 40–41): mini DreamScene 460×259 por estilo.
@@ -182,35 +186,46 @@ private fun HomeCta(
     LaunchedEffect(Unit) { if (initialFocus) focusRequester.requestFocus() }
     // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE 2 px; foco = anel (gold: on-primary
     // visível sobre o fill; dark: acento) + espessura como cue adicional de foco.
+    // Rodada 57 (D1): cue de foco de alta visibilidade sobre o fill dourado — anel externo
+    // no accent (largura fixa 3 dp, transparente sem foco: sem shift de layout; o anel
+    // interno onPrimary da rodada 52 permanece como reforço).
     Box(
-        Modifier
-            .focusRequester(focusRequester)
-            .focusTarget()
-            .onFocusChanged { focused = it.isFocused }
-            .height(70.aif)
-            .clip(RoundedCornerShape(AifRadii.card.aif))
-            .background(if (primary) AifColors.accent else AifColors.card)
-            .border(
-                width = if (focused) 3.dp else 2.dp,
-                color =
-                    when {
-                        primary -> AifColors.onPrimary
-                        focused -> AifColors.accent
-                        else -> AifColors.borderControl
-                    },
-                shape = RoundedCornerShape(AifRadii.card.aif),
-            ).clickable { onClick() }
-            .padding(horizontal = 40.aif),
-        contentAlignment = Alignment.Center,
+        Modifier.border(
+            width = 3.dp,
+            color = if (focused) AifColors.accent else Color.Transparent,
+            shape = RoundedCornerShape(AifRadii.card.aif),
+        ),
     ) {
-        Text(
-            text = text,
-            style =
-                LocalAifType.current.control.copy(
-                    color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
-                    fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
-                ),
-        )
+        Box(
+            Modifier
+                .focusRequester(focusRequester)
+                .focusTarget()
+                .onFocusChanged { focused = it.isFocused }
+                .height(70.aif)
+                .clip(RoundedCornerShape(AifRadii.card.aif))
+                .background(if (primary) AifColors.accent else AifColors.card)
+                .border(
+                    width = if (focused) 3.dp else 2.dp,
+                    color =
+                        when {
+                            primary -> AifColors.onPrimary
+                            focused -> AifColors.accent
+                            else -> AifColors.borderControl
+                        },
+                    shape = RoundedCornerShape(AifRadii.card.aif),
+                ).clickable { onClick() }
+                .padding(horizontal = 40.aif),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                style =
+                    LocalAifType.current.control.copy(
+                        color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
+                        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
+            )
+        }
     }
 }
 
@@ -576,16 +591,13 @@ private fun FocusableSwitch(
 }
 
 @Composable
-private fun rememberThumbTextures(style: FrameStyle): ThumbTextures {
+private fun rememberThumbTextures(style: FrameStyle): ThumbTextures? {
     val context = LocalContext.current
-    return remember(style) {
-        val pair = DreamTokens.frameTextures(style)
-        ThumbTextures(
-            horizontal = pair?.let { DreamTokens.bitmap(context, it.first) },
-            vertical = pair?.let { DreamTokens.bitmap(context, it.second) },
-            baroque = if (style == FrameStyle.DOURADA_BARROCA) DreamTokens.bitmap(context, DreamTokens.BAROQUE_BASE) else null,
-        )
-    }
+    var textures by remember(style) { mutableStateOf<ThumbTextures?>(null) }
+    // Rodada 57 (D1, docs/09-audit-tvbox.md): decodificação fora da main thread com cache
+    // compartilhado por estilo; miniaturas desenham sem textura enquanto carregam.
+    LaunchedEffect(style) { textures = TextureCache.thumbs(context, style) }
+    return textures
 }
 
 /** Preview in-app do screensaver (RF-16 "Pré-visualizar"): composição real com a configuração atual. */

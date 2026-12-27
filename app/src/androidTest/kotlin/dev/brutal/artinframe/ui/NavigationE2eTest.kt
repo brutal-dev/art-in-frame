@@ -77,6 +77,7 @@ class NavigationE2eTest {
                             imageLoader = ImageLoaderFactory.create(context),
                             onOpenSettings = { onNavigate(AifScreen.HUB) },
                             onPreview = { onNavigate(AifScreen.PREVIEW) },
+                            onOpenDream = {},
                         )
                     AifScreen.HUB -> HubScreen(onOpen = { onNavigate(it) }, onBack = { onNavigate(AifScreen.HOME) })
                     AifScreen.PREVIEW ->

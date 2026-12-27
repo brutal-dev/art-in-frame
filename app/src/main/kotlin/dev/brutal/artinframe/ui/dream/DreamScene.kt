@@ -1,7 +1,6 @@
 package dev.brutal.artinframe.ui.dream
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,7 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,10 +30,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -44,7 +44,6 @@ import coil3.request.ImageRequest
 import dev.brutal.artinframe.domain.AppSettings
 import dev.brutal.artinframe.domain.Artwork
 import dev.brutal.artinframe.domain.FillMode
-import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.domain.PresetEffects
 import dev.brutal.artinframe.domain.RenderBox
 import dev.brutal.artinframe.domain.RenderGeometry
@@ -94,28 +93,24 @@ fun DreamScene(
         val preset = remember(spec.preset) { PresetEffects.forPreset(spec.preset) }
         val colorFilter = preset.colorMatrix?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }
 
-        val baroqueBase =
-            remember(context, spec.frameStyle) {
-                if (spec.frameStyle == FrameStyle.DOURADA_BARROCA) {
-                    decodeBitmap(context, DreamTokens.BAROQUE_BASE)
-                } else {
-                    null
-                }
-            }
-        val matteTexture =
-            remember(context, layout.matteActive) {
-                if (layout.matteActive) decodeBitmap(context, DreamTokens.MATTE_TEXTURE) else null
-            }
-        val linenTexture =
-            remember(context, preset.linenOverlay) {
-                if (preset.linenOverlay) decodeBitmap(context, DreamTokens.LINEN_TEXTURE) else null
-            }
-        val bandTextures =
-            remember(context, spec.frameStyle) {
-                DreamTokens.frameTextures(spec.frameStyle)?.let { (h, v) ->
-                    decodeBitmap(context, h) to decodeBitmap(context, v)
-                }
-            }
+        // Rodada 57 (D1, docs/09-audit-tvbox.md): decodificação FORA da main thread com cache
+        // compartilhado por estilo (a home compõe três DreamScene; a decodificação síncrona
+        // bloqueava a main thread no SoC fraco da TV box — Choreographer 45/103 frames).
+        // Enquanto carrega, as camadas desenham sem textura (placeholder plano).
+        var sceneTextures by remember(
+            context,
+            spec.frameStyle,
+            layout.matteActive,
+            preset.linenOverlay,
+        ) { mutableStateOf<TextureCache.SceneTextures?>(null) }
+        LaunchedEffect(context, spec.frameStyle, layout.matteActive, preset.linenOverlay) {
+            sceneTextures =
+                TextureCache.scene(context, spec.frameStyle, layout.matteActive, preset.linenOverlay)
+        }
+        val baroqueBase = sceneTextures?.baroque
+        val matteTexture = sceneTextures?.matte
+        val linenTexture = sceneTextures?.linen
+        val bandTextures = sceneTextures?.bandH?.let { h -> sceneTextures?.bandV?.let { v -> h to v } }
 
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Color(DreamTokens.PAGE))
@@ -176,6 +171,7 @@ private fun CaptionLayer(
     hasFrame: Boolean,
 ) {
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
+    val context = LocalContext.current
     val density = LocalDensity.current
     val centerY =
         if (hasFrame) {
@@ -187,26 +183,23 @@ private fun CaptionLayer(
     val halfH = 22f * scale // placa 44 px de design
     val sidePad = with(density) { (120f * scale).toDp() }
     val text = remember(art.id) { "${art.title} · ${art.artist} · ${art.year} · ${art.museum}" }
+    val plate = remember(scale) { TextureCache.plate(context, scale) }
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
             if (hasFrame) {
-                translate(layout.screen.centerX, centerY) {
-                    scale(1f, halfH / halfW) {
-                        drawCircle(
-                            radius = halfW,
-                            brush =
-                                Brush.radialGradient(
-                                    colorStops =
-                                        arrayOf(
-                                            0f to Color.Black.copy(alpha = 0.5f),
-                                            0.65f to Color.Black.copy(alpha = 0.5f),
-                                            1f to Color.Black.copy(alpha = 0f),
-                                        ),
-                                    center = Offset.Zero,
-                                    radius = halfW,
-                                ),
-                        )
-                    }
+                // Rodada 57 (D2): placa ASSADA em software (bitmap quadrado escalado para
+                // 1240×44 → falloff radial 360º, rodada 51). O gradiente radial sob escala Y
+                // extrema não dependia de driver GPU na TV box (placa ausente no aparelho).
+                plate?.let { p ->
+                    drawImage(
+                        p,
+                        dstOffset =
+                            IntOffset(
+                                (layout.screen.centerX - halfW).roundToInt(),
+                                (centerY - halfH).roundToInt(),
+                            ),
+                        dstSize = IntSize((2f * halfW).roundToInt(), (2f * halfH).roundToInt()),
+                    )
                 }
             } else {
                 drawRect(
@@ -234,11 +227,6 @@ private fun CaptionLayer(
         }
     }
 }
-
-private fun decodeBitmap(
-    context: Context,
-    resId: Int,
-): ImageBitmap = BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
 
 /** Tile 1:1 do bitmap na região (último tile recorta a fonte — sem stretch na costura). */
 private fun DrawScope.drawTiled(

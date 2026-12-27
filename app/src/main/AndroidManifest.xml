@@ -4,6 +4,18 @@
     <!-- RNF-06/RNF-07: permissão mínima — apenas rede para obras/metadados; zero coleta. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Rodada 57 (D3): package visibility (targetSdk 36 impõe no Android 11+) para o
+         resolver do CTA "Ativar screensaver" enxergar a tela de screensaver/settings do
+         sistema; sem isso a query retornaria vazia mesmo onde a tela existe. -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.DREAM_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+    </queries>
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
