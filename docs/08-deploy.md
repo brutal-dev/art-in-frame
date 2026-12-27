@@ -72,9 +72,28 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 # 5. RF-13/RF-04: legenda e scrim visíveis a 3 m; pixel-shift após 30 min; dim após 60 min.
 ```
 
-## 8. Critério de saída da etapa
+## 8. Primeira execução real do pipeline (2026-12-26)
 
-- Deploy repetível a partir do repositório: ✔ pipeline commitado e validado localmente (comandos da matriz verdes: 44 unitários, connected, lint, ktlint, JaCoCo ≥70%, OSV 0, bundleRelease).
-- Rollback testado: **procedimento documentado (§3.3–3.4); teste real pendente do primeiro Release** (ação de produção — aguarda confirmação do usuário).
+Run **52040509815** (commit `b0c8a21`, push em `main`), saída real:
+
+| Job | Resultado | Duração |
+|---|---|---|
+| `ktlint` | ✓ | 37 s |
+| `unit` | ✓ (44 testes) | 56 s |
+| `coverage` | ✓ gate LINE ≥ 70% | 47 s |
+| `android-lint` | ✓ | 45 s |
+| `dependency-audit` | ✓ OSV 0 vulns | 10 s |
+| `build` | ✓ APK + AAB **não assinado** (`::notice::` esperado sem segredos) | 5 m 43 s |
+| `connected` | — pulado em push (por design: tag/dispatch/semanal) | — |
+| `publish` | — pulado em push (só tag `v*`) | — |
+
+Iterações registradas (falhas reais corrigidas no pipeline):
+- Run 51899406415: `ktlintCheck` exit 126 — `gradlew` sem bit de execução no git → corrigido em `429122f` (`git update-index --chmod=+x gradlew`).
+- Run 52039800852: gate de cobertura `FileNotFoundError` — o XML do JaCoCo sai como `jacocoTestReport.xml` (nome da task), não `report.xml` → corrigido em `b0c8a21` (gate aceita os dois nomes).
+
+## 9. Critério de saída da etapa
+
+- Deploy repetível a partir do repositório: ✔ pipeline **verde em execução real** (§8: run 52040509815 — ktlint, unit, coverage, lint, OSV, build) + comandos da matriz verdes localmente.
+- Rollback testado: **procedimento documentado (§3.3–3.4); teste real pendente do primeiro Release** (ação de produção — aguarda confirmação do usuário; sem Release criado nesta etapa).
 - Monitoramento ativo: ✔ pipeline + notificações GitHub; sem telemetria no app por decisão RNF-07.
 - `docs/08-deploy.md` publicado: ✔.
