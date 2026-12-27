@@ -35,7 +35,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -159,6 +161,12 @@ fun HomeScreen(
                     ),
                     style = LocalAifType.current.sublabel,
                 )
+                // Rodada 60 (R60-10): tamanho do acervo — info específica (a home estava
+                // genérica demais; feedback do usuário). Plurals cobrem 1/many nos 3 locales.
+                Text(
+                    pluralStringResource(R.plurals.home_acervo, artworks.size, artworks.size),
+                    style = LocalAifType.current.sublabel,
+                )
                 Text(stringResource(R.string.home_hint_enable), style = LocalAifType.current.sublabel)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(24.aif)) {
@@ -185,29 +193,39 @@ private fun HomeCta(
     val focusRequester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
     // Rodada 59: o foco inicial pede retry — requestFocus() falha antes do layout da
-    // primeira composição (o anel nunca aparecia em repouso no arranque).
+    // primeira composição (o anel nunca aparecia em repouso no arranque). Rodada 60:
+    // retry mais rápido (30 ms) — foco inicial sem impressão de app pesado.
     LaunchedEffect(Unit) {
         if (!initialFocus) return@LaunchedEffect
-        repeat(20) {
+        // Janela ampla (3 s): em SoC lento o layout pode demorar a ficar disponível.
+        repeat(60) {
             if (focusRequester.requestFocus()) return@LaunchedEffect
             delay(50)
         }
     }
-    // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE 2 px de design.
-    // Rodada 59 (R59-2/R59-8): anel externo em dp removido (lido como "selecionado" e
-    // espesso demais em densidade 2 — spec Figma = 2 px inside); foco = stroke de 2 px de
-    // design com cor por fill para contraste alto (dourado → onPrimary escuro; escuro →
-    // accent); sem foco: dourado limpo, escuro com borderControl.
+    // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE. Rodada 60 (R60-1): foco D-pad
+    // visível e imediato — scale + fill elevado (accentLift no dourado, cardLift no escuro)
+    // + anel 3 px de design com cor por fill; sem foco: fill limpo + borda de controle.
     Box(
         Modifier
             .focusRequester(focusRequester)
             .focusTarget()
             .onFocusChanged { focused = it.isFocused }
-            .height(70.aif)
+            .graphicsLayer {
+                val s = if (focused) 1.04f else 1f
+                scaleX = s
+                scaleY = s
+            }.height(70.aif)
             .clip(RoundedCornerShape(AifRadii.card.aif))
-            .background(if (primary) AifColors.accent else AifColors.card)
-            .border(
-                width = 2.aif,
+            .background(
+                when {
+                    primary && focused -> AifColors.accentLift
+                    primary -> AifColors.accent
+                    focused -> AifColors.cardLift
+                    else -> AifColors.card
+                },
+            ).border(
+                width = if (focused) 3.aif else 2.aif,
                 color =
                     when {
                         focused && primary -> AifColors.onPrimary
@@ -245,8 +263,8 @@ private fun BoxScope.PreviewMini(
             .align(Alignment.TopStart)
             .offset(x.aif, y.aif)
             .size(460.aif, 259.aif)
-            .shadow(elevation = 14.dp, shape = RoundedCornerShape(2.dp))
-            .clip(RoundedCornerShape(2.dp)),
+            .shadow(elevation = 14.dp, shape = RoundedCornerShape(2.aif))
+            .clip(RoundedCornerShape(2.aif)),
     ) {
         DreamScene(
             settings = AppSettings(frameStyle = style),
@@ -367,7 +385,10 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_frame,
                 title = stringResource(R.string.card_moldura),
                 sublabel = stringResource(R.string.row_moldura_sub),
-                heightDesignPx = 112,
+                // Rodada 60 (R60-4): 112 → 148 px de design — o rótulo do mini (78 + 2 +
+                // linha do label) + padding 32 não cabia em 112 e ficava recortado
+                // ("molduras perderam os nomes", feedback do usuário).
+                heightDesignPx = 148,
                 onCycle = { dir ->
                     onUpdate(settings.copy(frameStyle = styles[cycle(styles.indexOf(settings.frameStyle), styles.size, dir)]))
                 },
@@ -591,7 +612,7 @@ private fun FocusableSwitch(
             .onFocusChanged { focused = it.isFocused }
             .clip(RoundedCornerShape(AifRadii.control.aif))
             .border(
-                2.dp,
+                3.aif,
                 if (focused) AifColors.accent else androidx.compose.ui.graphics.Color.Transparent,
                 RoundedCornerShape(AifRadii.control.aif),
             ).padding(4.aif)

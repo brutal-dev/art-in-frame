@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,11 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -37,16 +42,17 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import dev.brutal.artinframe.R
 import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.ui.theme.AifColors
 import dev.brutal.artinframe.ui.theme.AifRadii
 import dev.brutal.artinframe.ui.theme.LocalAifType
 import dev.brutal.artinframe.ui.theme.aif
+import kotlinx.coroutines.delay
 
 /**
  * Componentes do hub/submenus (protótipo docs/02-ux-ui.md): focus por linha (anel dourado
@@ -70,7 +76,7 @@ fun AifChip(
                 .clip(RoundedCornerShape(AifRadii.control.aif))
                 .background(if (selected) AifColors.accentSubtleBg else Color.Transparent)
                 .border(
-                    2.dp,
+                    2.aif,
                     when {
                         selected -> AifColors.accent
                         enabled -> AifColors.borderControl
@@ -105,7 +111,7 @@ fun AifSwitch(
                 .size(60.aif, 30.aif)
                 .clip(CircleShape)
                 .background(if (checked) AifColors.accent else AifColors.borderSubtle)
-                .then(if (!checked) Modifier.border(1.dp, AifColors.borderControl, CircleShape) else Modifier),
+                .then(if (!checked) Modifier.border(1.aif, AifColors.borderControl, CircleShape) else Modifier),
         contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         Box(
@@ -137,9 +143,11 @@ fun SettingRow(
                 .fillMaxWidth()
                 .height(heightDesignPx.aif)
                 .clip(RoundedCornerShape(AifRadii.card.aif))
-                .background(AifColors.card)
+                // Rodada 60 (R60-1): foco D-pad visível — fundo elevado + anel accent 3 px de
+                // design (antes 3.dp = 6 px físicos e sem lift; foco era sutil demais).
+                .background(if (focused && enabled) AifColors.cardLift else AifColors.card)
                 .border(
-                    width = 3.dp,
+                    width = 3.aif,
                     color = if (focused && enabled) AifColors.accent else Color.Transparent,
                     shape = RoundedCornerShape(AifRadii.card.aif),
                 ).then(if (enabled) Modifier.focusTarget() else Modifier)
@@ -196,11 +204,17 @@ fun HubCard(
     Column(
         modifier =
             modifier
-                .size(400.aif, 220.aif)
+                // Rodada 60 (R60-1): foco D-pad visível — scale imediato (sem animação:
+                // feedback instantâneo) + fundo elevado + anel accent 3 px de design.
+                .graphicsLayer {
+                    val s = if (focused) 1.03f else 1f
+                    scaleX = s
+                    scaleY = s
+                }.size(400.aif, 220.aif)
                 .clip(RoundedCornerShape(AifRadii.card.aif))
-                .background(AifColors.card)
+                .background(if (focused) AifColors.cardLift else AifColors.card)
                 .border(
-                    width = 2.dp,
+                    width = if (focused) 3.aif else 2.aif,
                     color = if (focused) AifColors.accent else AifColors.borderSubtle,
                     shape = RoundedCornerShape(AifRadii.card.aif),
                 ).focusTarget()
@@ -235,8 +249,13 @@ fun VoltarButton(
         modifier =
             modifier
                 .clip(RoundedCornerShape(AifRadii.card.aif))
-                .border(2.dp, if (focused) AifColors.accent else AifColors.borderControl, RoundedCornerShape(AifRadii.card.aif))
-                .focusTarget()
+                // Rodada 60 (R60-1): foco D-pad visível — fundo elevado + anel accent 3 px.
+                .background(if (focused) AifColors.cardLift else Color.Transparent)
+                .border(
+                    if (focused) 3.aif else 2.aif,
+                    if (focused) AifColors.accent else AifColors.borderControl,
+                    RoundedCornerShape(AifRadii.card.aif),
+                ).focusTarget()
                 .onFocusChanged { focusState -> focused = focusState.isFocused }
                 .clickable { onClick() }
                 .padding(horizontal = 16.aif, vertical = 12.aif),
@@ -266,15 +285,27 @@ fun FrameThumb(
     textures: ThumbTextures?,
     modifier: Modifier = Modifier,
 ) {
+    // Rodada 60 (R60-1): a mini clicável também mostra o foco D-pad (anel accent 3 px).
+    var focused by remember { mutableStateOf(false) }
     Column(
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { focused = it.isFocused },
         verticalArrangement = Arrangement.spacedBy(2.aif),
         horizontalAlignment = Alignment.Start,
     ) {
         Box(
             Modifier
                 .size(144.aif, 78.aif)
-                .then(if (selected) Modifier.border(2.dp, AifColors.accent, RoundedCornerShape(2.dp)) else Modifier),
+                .then(
+                    if (selected || focused) {
+                        Modifier.border(
+                            if (focused) 3.aif else 2.aif,
+                            AifColors.accent,
+                            RoundedCornerShape(2.aif),
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 // Rodada 57 (D1): texturas chegam assíncronas (cache fora da main thread);
@@ -353,3 +384,104 @@ data class ThumbTextures(
     val horizontal: ImageBitmap?,
     val vertical: ImageBitmap?,
 )
+
+/**
+ * Rodada 60 (R60-2): diálogo no padrão do app — card escuro com borda, tipografia Lora/
+ * Playfair e botões focáveis com anel de foco — substituindo o AlertDialog Material (aparência
+ * fora do design, feedback do usuário). Backdrop com clique fecha; focus inicial no botão
+ * primário; largura 680 px de design.
+ */
+@Composable
+fun AifDialog(
+    title: String,
+    message: String,
+    confirmText: String,
+    dismissText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(AifColors.page.copy(alpha = 0.72f))
+            .clickable { onDismiss() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .width(680.aif)
+                .clip(RoundedCornerShape(AifRadii.card.aif))
+                .background(AifColors.card)
+                .border(2.aif, AifColors.accent, RoundedCornerShape(AifRadii.card.aif))
+                .padding(40.aif),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.aif),
+        ) {
+            Text(title, style = LocalAifType.current.cardTitle, textAlign = TextAlign.Center)
+            Text(message, style = LocalAifType.current.sublabel, textAlign = TextAlign.Center)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.aif)) {
+                DialogButton(text = confirmText, primary = true, onClick = onConfirm)
+                DialogButton(text = dismissText, primary = false, onClick = onDismiss)
+            }
+        }
+    }
+}
+
+/** Botão de diálogo (fill dourado = primário; escuro com borda = secundário) com foco D-pad. */
+@Composable
+private fun DialogButton(
+    text: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    // Focus inicial no primário (retry: requestFocus falha antes do primeiro layout).
+    LaunchedEffect(Unit) {
+        if (!primary) return@LaunchedEffect
+        repeat(60) {
+            if (focusRequester.requestFocus()) return@LaunchedEffect
+            delay(50)
+        }
+    }
+    Box(
+        Modifier
+            .focusRequester(focusRequester)
+            .focusTarget()
+            .onFocusChanged { focused = it.isFocused }
+            .graphicsLayer {
+                val s = if (focused) 1.04f else 1f
+                scaleX = s
+                scaleY = s
+            }.clip(RoundedCornerShape(AifRadii.control.aif))
+            .background(
+                if (primary) {
+                    AifColors.accentLift
+                } else if (focused) {
+                    AifColors.cardLift
+                } else {
+                    Color.Transparent
+                },
+            ).border(
+                if (focused) 3.aif else 2.aif,
+                when {
+                    focused && primary -> AifColors.onPrimary
+                    focused -> AifColors.accent
+                    primary -> Color.Transparent
+                    else -> AifColors.borderControl
+                },
+                RoundedCornerShape(AifRadii.control.aif),
+            ).clickable { onClick() }
+            .padding(horizontal = 28.aif, vertical = 14.aif),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style =
+                LocalAifType.current.control.copy(
+                    color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
+                    fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                ),
+        )
+    }
+}

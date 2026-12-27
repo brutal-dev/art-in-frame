@@ -380,7 +380,20 @@ Self-review em loop: (1) gloss da preta lia como moldura branca na row → tonin
 - **R59-8 Espessura de bordas em px de design:** strokes do `HomeCta` usavam `dp` (4–6 px físicos em densidade 2) contra o spec da rodada 52/Figma (2 px inside) — tudo passa a `2.aif` (px de design), verificando contra o protótipo.
 - **Auditoria live (limitações):** home/hub/submenus/miniaturas capturados na tvbox; o ciclo hero por estilo não foi capturado de forma confiável (injeção de `input tap`/`keyevent` instável no aparelho com o usuário operando); observações ao vivo do usuário prevalecem como evidência.
 
-Gates reexecutados após cada rodada: todos passando (§6).
+**Rodada 60 (feedback do usuário em reteste da rodada 59, 2026-12-27):** foco D-pad visível + refinamentos de moldura/legenda/home.
+- **R60-1 Foco D-pad visível em todo componente:** o usuário "continua tendo que clicar para saber onde o D-pad está". Causa: a rodada 59 reduziu o cue a um stroke de 2 px (sutil a 3 m). Agora o foco **muda a aparência de forma imediata e multi-canal** — scale (1,03–1,04, sem animação) + fundo elevado (`cardLift`/`accentLift`) + anel accent de 3 px de design com cor por fill — em `HomeCta`, `HubCard`, `SettingRow`, `VoltarButton`, `FocusableSwitch`, `FrameThumb` e `DialogButton`. Sem delay de navegação (feedback instantâneo).
+- **R60-2 Diálogo no padrão do app:** o "Ativar screensaver" usava `AlertDialog` Material (Roboto/botões Material — "aparência totalmente diferente do padrão"). Novo `AifDialog`: card escuro com borda accent, tipografia Lora/Playfair, botões focáveis com anel de foco; BACK fecha o diálogo primeiro.
+- **R60-3 Bordas em px de design:** strokes remanescentes em `dp` (chip 2, switch 1, ring da row 3, hub 2, voltar 2, thumb 2, switch-focus 3, clip da prévia 2) converados para `.aif` — espessura fiel ao protótipo em qualquer densidade.
+- **R60-4 Rótulos das miniaturas visíveis:** a row Moldura (112 px de design) não comportava o mini (78) + rótulo + padding → os nomes ficavam recortados ("molduras perderam os nomes"). Row sobe para **148 px de design**.
+- **R60-5 Tipografia (+2 px, 2ª passada):** o +2 da rodada 59 foi sutil a 3 m; nova passada — tagline 22→24, control/nav/sublabel 20→22, cardSub 16→18, eyebrow/caption 22→24, cardTitle 24→26, rowTitle 26→28.
+- **R60-6 Feedback imediato por efeito:** seleção (chips/minis/switch) já atualiza ao vivo e o preview reflete na hora (sem debounce); a janela de retry do foco inicial (3 s) é só no arranque — a navegação em si não tem delay.
+- **R60-7 Acervo na home:** linha dinâmica "Acervo: N obra(s)" (plurals pt/en/es) — a home estava genérica demais (pedido do usuário).
+- **R60-9 Legibilidade do entalhe barroco:** o render recortava a seção transversal do strip (147/171 px) na banda (36 px), mostrando só a fatia lisa da borda do trilho → "desenho interno não é de fácil identificação" (só as quinas liam). Novo `drawTiledSection` mapeia a **seção inteira** na banda (escala uniforme, motivo preservado, downscale nítido); a madeira segue 1:1.
+- **R60-11 Suavização do barroco:** contraste foto-era forte demais; rampa dourada comprimida (menos quase-preto/quase-branco) + smoothing leve do relevo (blur 0,7) no pipeline → folha de ouro realista mantendo o entalhe legível.
+- **R60-12 Legenda da obra:** tempo 10→20 s (constante de domínio, não persistida — `SettingsRepository` passa a usar o default) e **fade in/out (~600 ms de alpha)** em vez de sumir abrupto; o nó é descartado após o fade-out (semântica preservada para o teste).
+- **Limitações de verificação:** injeção de D-pad/keyevent não-confiável no emulador (§4.2) e foco inicial não reproduzível no swiftshader lento — a verificação física do foco/legendas fica para o reteste do usuário com controle remoto na tvbox.
+
+Gates reexecutados após cada rodada: todos passando (§6) — rodada 60: connected 8/0, lint 0 erros/14 avisos, JaCoCo LINE 81,5%.
 
 ---
 
@@ -412,4 +425,4 @@ Escopo: todos os 8 frames de usuário (home, screensaver normal/escurecido, hub,
 
 ---
 
-*Etapa 2 da esteira SDLC, v1.57. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*
+*Etapa 2 da esteira SDLC, v1.58. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*

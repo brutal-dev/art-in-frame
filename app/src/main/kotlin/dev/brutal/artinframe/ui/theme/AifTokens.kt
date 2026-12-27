@@ -20,9 +20,11 @@ import dev.brutal.artinframe.R
 object AifColors {
     val page = Color(0xFF121212) // color/surface/page
     val card = Color(0xFF1E1E1E) // color/surface/card
+    val cardLift = Color(0xFF2B2418) // color/surface/card-lift: fundo elevado do foco D-pad (rodada 60)
     val textPrimary = Color(0xFFF5F2EC) // color/text/primary
     val textSecondary = Color(0xFFB9B2A4) // color/text/secondary
     val accent = Color(0xFFD4AF37) // color/accent/primary
+    val accentLift = Color(0xFFE3C257) // color/accent/lift: fill elevado do foco D-pad (rodada 60)
     val onPrimary = Color(0xFF121212) // color/accent/on-primary
     val accentSubtleBg = Color(0xFF2A2312) // chip selecionado
     val accentSubtleText = Color(0xFFE5C765) // texto de chip selecionado
@@ -103,7 +105,7 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.playfair,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = sp(24f),
+                fontSize = sp(26f),
                 color = AifColors.textPrimary,
             )
     val rowTitle: TextStyle
@@ -111,14 +113,14 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.loraSemibold,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = sp(26f),
+                fontSize = sp(28f),
                 color = AifColors.textPrimary,
             )
     val tagline: TextStyle
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(22f),
+                fontSize = sp(24f),
                 color = AifColors.textSecondary,
             )
     val control: TextStyle
@@ -126,28 +128,28 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.loraMedium,
                 fontWeight = FontWeight.Medium,
-                fontSize = sp(20f),
+                fontSize = sp(22f),
             )
     val nav: TextStyle
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraMedium,
                 fontWeight = FontWeight.Medium,
-                fontSize = sp(20f),
+                fontSize = sp(22f),
                 color = AifColors.textPrimary,
             )
     val sublabel: TextStyle
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(20f),
+                fontSize = sp(22f),
                 color = AifColors.textSecondary,
             )
     val cardSub: TextStyle
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(16f),
+                fontSize = sp(18f),
                 color = AifColors.textSecondary,
             )
     val eyebrow: TextStyle
@@ -155,7 +157,7 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.loraMedium,
                 fontWeight = FontWeight.Medium,
-                fontSize = sp(22f),
+                fontSize = sp(24f),
                 color = AifColors.textSecondary,
             )
 
@@ -165,7 +167,7 @@ class AifTypography(
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(22f),
+                fontSize = sp(24f),
                 color = AifColors.textPrimary,
                 textAlign = TextAlign.Center,
             )

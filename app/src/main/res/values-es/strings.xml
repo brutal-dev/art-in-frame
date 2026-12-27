@@ -2,6 +2,11 @@
 <resources>
     <string name="home_tagline">Tu galería de arte en la TV — obras de dominio público enmarcadas digitalmente</string>
     <string name="home_summary">Marco: %1$s · Preajuste: %2$s · Resolución: %3$s</string>
+    <plurals name="home_acervo">
+        <item quantity="one">Colección: %d obra</item>
+        <item quantity="many">Colección: %d obras</item>
+        <item quantity="other">Colección: %d obras</item>
+    </plurals>
     <string name="home_hint_enable">Habilite la app en Configuración del sistema &gt; Protectores de pantalla</string>
     <string name="home_cta_settings">Configuración</string>
     <string name="home_cta_preview">Previsualizar protector</string>

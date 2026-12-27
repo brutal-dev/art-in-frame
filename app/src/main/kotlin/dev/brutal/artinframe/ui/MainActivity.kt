@@ -10,9 +10,6 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +27,7 @@ import dev.brutal.artinframe.domain.AppSettings
 import dev.brutal.artinframe.domain.Artwork
 import dev.brutal.artinframe.domain.SelectionPolicy
 import dev.brutal.artinframe.domain.UiLanguage
+import dev.brutal.artinframe.ui.components.AifDialog
 import dev.brutal.artinframe.ui.screens.AifScreen
 import dev.brutal.artinframe.ui.screens.AifSurface
 import dev.brutal.artinframe.ui.screens.HomeScreen
@@ -119,26 +117,22 @@ class MainActivity : ComponentActivity() {
                             )
                     }
                     if (dreamDialog) {
-                        AlertDialog(
-                            onDismissRequest = { dreamDialog = false },
-                            title = { Text(stringResource(R.string.dream_dialog_title)) },
-                            text = { Text(stringResource(R.string.dream_dialog_message)) },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        dreamDialog = false
-                                        val s = Intent(Settings.ACTION_SETTINGS)
-                                        if (packageManager.queryIntentActivities(s, 0).isNotEmpty()) {
-                                            startActivity(s)
-                                        }
-                                    },
-                                ) { Text(stringResource(R.string.dream_dialog_open)) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { dreamDialog = false }) {
-                                    Text(stringResource(R.string.dream_dialog_close))
+                        // Rodada 60 (R60-2): diálogo no padrão do app (card escuro, Lora/
+                        // Playfair, botões focáveis) — o AlertDialog Material fugia do design
+                        // (feedback do usuário: "aparência totalmente diferente do padrão").
+                        AifDialog(
+                            title = stringResource(R.string.dream_dialog_title),
+                            message = stringResource(R.string.dream_dialog_message),
+                            confirmText = stringResource(R.string.dream_dialog_open),
+                            dismissText = stringResource(R.string.dream_dialog_close),
+                            onConfirm = {
+                                dreamDialog = false
+                                val s = Intent(Settings.ACTION_SETTINGS)
+                                if (packageManager.queryIntentActivities(s, 0).isNotEmpty()) {
+                                    startActivity(s)
                                 }
                             },
+                            onDismiss = { dreamDialog = false },
                         )
                     }
                     // TV-DB: BACK em preview/hub volta à home; em submenu volta ao hub.
@@ -150,6 +144,8 @@ class MainActivity : ComponentActivity() {
                                 AifScreen.HUB
                             }
                     }
+                    // Rodada 60: BACK fecha o diálogo primeiro (só ativo sobre a home).
+                    BackHandler(enabled = dreamDialog) { dreamDialog = false }
                 }
             }
         }

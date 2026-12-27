@@ -2,6 +2,8 @@ package dev.brutal.artinframe.ui.dream
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -44,6 +47,7 @@ import coil3.request.ImageRequest
 import dev.brutal.artinframe.domain.AppSettings
 import dev.brutal.artinframe.domain.Artwork
 import dev.brutal.artinframe.domain.FillMode
+import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.domain.PresetEffects
 import dev.brutal.artinframe.domain.RenderBox
 import dev.brutal.artinframe.domain.RenderGeometry
@@ -139,7 +143,14 @@ fun DreamScene(
         Canvas(Modifier.fillMaxSize()) {
             drawOpeningShadow(layout)
             linenTexture?.let { drawTiled(it, layout.opening) }
-            bandTextures?.let { (h, v) -> drawFrameBands(layout, h, v) }
+            bandTextures?.let { (h, v) ->
+                drawFrameBands(
+                    layout,
+                    h,
+                    v,
+                    scaleSection = spec.frameStyle == FrameStyle.DOURADA_BARROCA,
+                )
+            }
             if (baroqueCorners.isNotEmpty()) drawBaroqueCorners(layout, baroqueCorners)
             if (layout.matteActive) drawMatteShadow(layout)
             drawRect(
@@ -147,29 +158,35 @@ fun DreamScene(
             )
         }
 
-        // RF-04: legenda discreta (timer 10 s por obra via SlideshowController; ocultável nas
+        // RF-04: legenda discreta (timer por obra via SlideshowController; ocultável nas
         // configurações). Por cima do scrim de escurecimento (RF-13) para manter contraste
         // >= 4,5:1 com o fundo efetivo (rodadas 45–51: placa radial / scrim translúcido).
-        if (slide.captionVisible) {
-            artworks.getOrNull(slide.index)?.let { art ->
-                CaptionLayer(layout = layout, art = art, hasFrame = layout.hasFrame)
-            }
+        // Rodada 60 (R60-12): sempre composta — o sumir abrupto vinha do composable ser
+        // descartado em `captionVisible=false`; agora esvaece (fade out) e surge (fade in).
+        artworks.getOrNull(slide.index)?.let { art ->
+            CaptionLayer(
+                layout = layout,
+                art = art,
+                hasFrame = layout.hasFrame,
+                visible = slide.captionVisible,
+            )
         }
     }
 }
 
 /**
- * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–51 + 59 R59-3): com moldura,
- * placa radial discreta (`caption-plaque` #000 @65%, falloff 360º: paradas 0→0,65 · 65%→0,65 ·
- * 1→0) centrada no texto, sobre a banda inferior (56 px de design); sem moldura, faixa
- * translúcido ≤0.6 sobre a obra. Texto Lora Regular 22 design px, uma linha com ellipsis
- * (achado sev-2), centrado na banda.
+ * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–51 + 59 R59-3 + 60 R60-12): com
+ * moldura, placa radial discreta (`caption-plaque` #000 @65%, falloff 360º) centrada no texto,
+ * sobre a banda inferior (56 px de design); sem moldura, faixa translúcido ≤0.6 sobre a obra.
+ * Texto Lora Regular 24 design px, uma linha com ellipsis, centrado na banda. Rodada 60:
+ * surge/esvaece com alpha animado (`visible`) em vez de sumir abrupto.
  */
 @Composable
 private fun CaptionLayer(
     layout: RenderGeometry.Layout,
     art: Artwork,
     hasFrame: Boolean,
+    visible: Boolean,
 ) {
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
     val context = LocalContext.current
@@ -185,46 +202,56 @@ private fun CaptionLayer(
     val sidePad = with(density) { (120f * scale).toDp() }
     val text = remember(art.id) { "${art.title} · ${art.artist} · ${art.year} · ${art.museum}" }
     val plate = remember(scale) { TextureCache.plate(context, scale) }
-    Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            if (hasFrame) {
-                // Rodada 57 (D2): placa ASSADA em software (bitmap quadrado escalado para
-                // 1240×44 → falloff radial 360º, rodada 51). O gradiente radial sob escala Y
-                // extrema não dependia de driver GPU na TV box (placa ausente no aparelho).
-                plate?.let { p ->
-                    drawImage(
-                        p,
-                        dstOffset =
-                            IntOffset(
-                                (layout.screen.centerX - halfW).roundToInt(),
-                                (centerY - halfH).roundToInt(),
-                            ),
-                        dstSize = IntSize((2f * halfW).roundToInt(), (2f * halfH).roundToInt()),
+    // Rodada 60 (R60-12): fade in/out suave (~600 ms) — a legenda esvaece em vez de sumir.
+    val captionAlpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = 600),
+        label = "captionAlpha",
+    )
+    // Rodada 60: compõe só enquanto visível ou em fade (alpha>0); após o fade-out o nó é
+    // descartado (sai da semântica — `legenda_oculta_com_cartao_desligado` segue válido).
+    if (visible || captionAlpha > 0f) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = captionAlpha }) {
+            Canvas(Modifier.fillMaxSize()) {
+                if (hasFrame) {
+                    // Rodada 57 (D2): placa ASSADA em software (bitmap quadrado escalado para
+                    // 1240×44 → falloff radial 360º, rodada 51). O gradiente radial sob escala Y
+                    // extrema não dependia de driver GPU na TV box (placa ausente no aparelho).
+                    plate?.let { p ->
+                        drawImage(
+                            p,
+                            dstOffset =
+                                IntOffset(
+                                    (layout.screen.centerX - halfW).roundToInt(),
+                                    (centerY - halfH).roundToInt(),
+                                ),
+                            dstSize = IntSize((2f * halfW).roundToInt(), (2f * halfH).roundToInt()),
+                        )
+                    }
+                } else {
+                    drawRect(
+                        color = Color.Black.copy(alpha = 0.5f),
+                        topLeft = Offset(0f, centerY - halfH),
+                        size = Size(layout.screen.width, 2f * halfH),
                     )
                 }
-            } else {
-                drawRect(
-                    color = Color.Black.copy(alpha = 0.5f),
-                    topLeft = Offset(0f, centerY - halfH),
-                    size = Size(layout.screen.width, 2f * halfH),
+            }
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = with(density) { (centerY - halfH).toDp() })
+                    .fillMaxWidth()
+                    .padding(horizontal = sidePad)
+                    .height(with(density) { (2f * halfH).toDp() }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = text,
+                    style = LocalAifType.current.caption,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-        }
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = with(density) { (centerY - halfH).toDp() })
-                .fillMaxWidth()
-                .padding(horizontal = sidePad)
-                .height(with(density) { (2f * halfH).toDp() }),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = text,
-                style = LocalAifType.current.caption,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -289,15 +316,58 @@ private fun DrawScope.drawFrameBands(
     layout: RenderGeometry.Layout,
     horizontal: ImageBitmap,
     vertical: ImageBitmap,
+    scaleSection: Boolean,
 ) {
     val band = layout.bandPx
     if (band <= 0f) return
     val w = layout.screen.width
     val h = layout.screen.height
-    drawTiled(horizontal, RenderBox(0f, 0f, w, band))
-    drawTiled(horizontal, RenderBox(0f, h - band, w, band))
-    drawTiled(vertical, RenderBox(0f, band, band, h - 2f * band))
-    drawTiled(vertical, RenderBox(w - band, band, band, h - 2f * band))
+    if (scaleSection) {
+        // Rodada 60 (R60-9): a seção transversal INTEIRA do trilho entalhado (147/171 px do
+        // strip) é mapeada na banda — o recorte 1:1 mostrava só a fatia lisa da borda do
+        // trilho e o entalhe interno ficava ilegível (feedback do usuário). Downscale nítido
+        // em qualquer resolução (banda 36*scale px).
+        drawTiledSection(horizontal, RenderBox(0f, 0f, w, band), horizontalStrip = true)
+        drawTiledSection(horizontal, RenderBox(0f, h - band, w, band), horizontalStrip = true)
+        drawTiledSection(vertical, RenderBox(0f, band, band, h - 2f * band), horizontalStrip = false)
+        drawTiledSection(vertical, RenderBox(w - band, band, band, h - 2f * band), horizontalStrip = false)
+    } else {
+        drawTiled(horizontal, RenderBox(0f, 0f, w, band))
+        drawTiled(horizontal, RenderBox(0f, h - band, w, band))
+        drawTiled(vertical, RenderBox(0f, band, band, h - 2f * band))
+        drawTiled(vertical, RenderBox(w - band, band, band, h - 2f * band))
+    }
+}
+
+/**
+ * Rodada 60: tile com a seção transversal inteira escalada para a banda (fator uniforme —
+ * a proporção do motivo entalhado é preservada). `horizontalStrip` indica qual dimensão do
+ * bitmap é a seção transversal (altura no strip deitado, largura no de pé).
+ */
+private fun DrawScope.drawTiledSection(
+    bitmap: ImageBitmap,
+    rect: RenderBox,
+    horizontalStrip: Boolean,
+) {
+    val cross = if (horizontalStrip) bitmap.height.toFloat() else bitmap.width.toFloat()
+    val span = if (horizontalStrip) rect.height else rect.width
+    if (cross <= 0f || span <= 0f) return
+    val scale = span / cross
+    val tileW = max(1, (bitmap.width * scale).roundToInt())
+    val tileH = max(1, (bitmap.height * scale).roundToInt())
+    var y = rect.y
+    while (y < rect.bottom) {
+        var x = rect.x
+        while (x < rect.right) {
+            drawImage(
+                bitmap,
+                dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+                dstSize = IntSize(tileW, tileH),
+            )
+            x += tileW
+        }
+        y += tileH
+    }
 }
 
 /** Sombra do passepartout sobre a obra na borda da abertura (docs/02-ux-ui.md §2). */

@@ -17,7 +17,7 @@ Saída: app/src/main/res/drawable-nodpi/ (WebP q95) + folha de inspeção hd_ins
 """
 import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = HERE
@@ -47,11 +47,14 @@ save("frame_carvalho_h.webp", h)
 save("frame_carvalho_v.webp", h.rotate(90, expand=True))
 
 # ---- Barroca: strips dedicated + roseta, tingidos dourado
+# Rodada 60 (R60-11): rampa comprimida (menos preto/quase-branco) + smoothing leve do
+# relevo — o contraste foto-era estava forte demais; suavizado para parecer folha de ouro
+# real sob luz ambiente, mantendo o entalhe identificável (feedback do usuário).
 STOPS = [
-    (0, (86, 58, 6)),
-    (110, (158, 112, 10)),
-    (180, (201, 152, 26)),
-    (255, (246, 212, 112)),
+    (0, (112, 82, 16)),
+    (110, (156, 114, 22)),
+    (180, (196, 152, 44)),
+    (255, (236, 206, 122)),
 ]
 
 
@@ -66,7 +69,9 @@ def ramp(v):
 
 
 def tint(crop):
-    gray = crop.convert("L")
+    # Rodada 60: suavização do micro-relevo (blur leve) antes do tinto — removes o aspereza
+    # da foto mantendo a forma do entalhe.
+    gray = crop.convert("L").filter(ImageFilter.GaussianBlur(radius=0.7))
     gp = gray.load()
     out = Image.new("RGB", crop.size)
     op = out.load()
@@ -92,7 +97,7 @@ save("frame_baroque_v.webp", tint(left))
 # roseta de canto: ornamento do canto superior-esquerdo, fundo transparente; as outras
 # orientações são espelhos/rotações do mesmo crop (o render desenha cada canto sem rotação)
 corner = bar.crop((int(0.06 * W), int(0.09 * H), int(0.28 * W), int(0.30 * H)))
-gray = corner.convert("L")
+gray = corner.convert("L").filter(ImageFilter.GaussianBlur(radius=0.7))
 for seed in [
     (0, 0),
     (corner.size[0] - 1, 0),

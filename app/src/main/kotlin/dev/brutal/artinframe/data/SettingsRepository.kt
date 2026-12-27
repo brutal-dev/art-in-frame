@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dev.brutal.artinframe.domain.AppSettings
@@ -35,7 +34,6 @@ private object Keys {
     val MATTE_WIDTH = stringPreferencesKey("matte_width")
     val RESOLUTION = stringPreferencesKey("resolution_mode")
     val CAPTION_VISIBLE = booleanPreferencesKey("caption_visible")
-    val CAPTION_TIMER = intPreferencesKey("caption_timer_seconds")
     val DIM_ENABLED = booleanPreferencesKey("dim_enabled")
     val WORK_TYPE = stringPreferencesKey("work_type")
     val LANGUAGE = stringPreferencesKey("language")
@@ -60,7 +58,6 @@ class SettingsRepository(
             prefs[Keys.MATTE_WIDTH] = next.matteWidth.name
             prefs[Keys.RESOLUTION] = next.resolutionMode.name
             prefs[Keys.CAPTION_VISIBLE] = next.captionVisible
-            prefs[Keys.CAPTION_TIMER] = next.captionTimerSeconds
             prefs[Keys.DIM_ENABLED] = next.dimEnabled
             prefs[Keys.WORK_TYPE] = next.workType.name
             prefs[Keys.LANGUAGE] = next.language.name
@@ -88,7 +85,8 @@ private fun Preferences.toSettings(): AppSettings {
             this[Keys.RESOLUTION]?.let { runCatching { ResolutionMode.valueOf(it) }.getOrNull() }
                 ?: defaults.resolutionMode,
         captionVisible = this[Keys.CAPTION_VISIBLE] ?: defaults.captionVisible,
-        captionTimerSeconds = this[Keys.CAPTION_TIMER] ?: defaults.captionTimerSeconds,
+        // Rodada 60: captionTimerSeconds é constante de domínio (não persistido).
+        captionTimerSeconds = defaults.captionTimerSeconds,
         dimEnabled = this[Keys.DIM_ENABLED] ?: defaults.dimEnabled,
         workType =
             this[Keys.WORK_TYPE]?.let { runCatching { WorkTypeFilter.valueOf(it) }.getOrNull() }

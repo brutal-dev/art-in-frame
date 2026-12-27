@@ -7,6 +7,11 @@
     <!-- Tela inicial (RF-16) -->
     <string name="home_tagline">Sua galeria de arte na TV — obras de domínio público emolduradas digitalmente</string>
     <string name="home_summary">Moldura: %1$s · Preset: %2$s · Resolução: %3$s</string>
+    <!-- Rodada 60 (R60-10): info específica do acervo na home (feedback: home genérica). -->
+    <plurals name="home_acervo">
+        <item quantity="one">Acervo: %d obra</item>
+        <item quantity="other">Acervo: %d obras</item>
+    </plurals>
     <string name="home_hint_enable">Habilite o app em Configurações do sistema &gt; Tela de descanso (screensaver)</string>
     <string name="home_cta_settings">Configurações</string>
     <string name="home_cta_preview">Pré-visualizar screensaver</string>

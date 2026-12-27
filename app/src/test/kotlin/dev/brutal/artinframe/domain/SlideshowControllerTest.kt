@@ -50,14 +50,14 @@ class SlideshowControllerTest {
     }
 
     @Test
-    fun legenda_visivel_por_dez_segundos_e_depois_oculta() {
+    fun legenda_visivel_por_vinte_segundos_e_depois_oculta() {
         val c = controller()
         c.update(0)
         assertTrue(c.state.captionVisible)
-        c.update(9_999)
+        c.update(19_999)
         assertTrue(c.state.captionVisible)
-        c.update(10_000)
-        assertTrue("legenda oculta após o timer (Q2)", !c.state.captionVisible)
+        c.update(20_000)
+        assertTrue("legenda oculta após o timer (rodada 60: 20 s)", !c.state.captionVisible)
     }
 
     @Test

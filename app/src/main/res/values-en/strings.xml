@@ -2,6 +2,10 @@
 <resources>
     <string name="home_tagline">Your art gallery on TV — public domain artworks digitally framed</string>
     <string name="home_summary">Frame: %1$s · Preset: %2$s · Resolution: %3$s</string>
+    <plurals name="home_acervo">
+        <item quantity="one">Collection: %d artwork</item>
+        <item quantity="other">Collection: %d artworks</item>
+    </plurals>
     <string name="home_hint_enable">Enable the app in System settings &gt; Screen saver</string>
     <string name="home_cta_settings">Settings</string>
     <string name="home_cta_preview">Preview screensaver</string>
