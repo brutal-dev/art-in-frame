@@ -306,21 +306,26 @@ fun HubScreen(
                         R.drawable.ic_frame,
                         stringResource(R.string.card_moldura),
                         stringResource(R.string.card_moldura_sub),
+                        initialFocus = true,
+                        restoreId = 100,
                     ) { onOpen(AifScreen.MOLDURA) }
                     HubCard(
                         R.drawable.ic_monitor,
                         stringResource(R.string.card_tela),
                         stringResource(R.string.card_tela_sub),
+                        restoreId = 101,
                     ) { onOpen(AifScreen.TELA) }
                     HubCard(
                         R.drawable.ic_image,
                         stringResource(R.string.card_obra),
                         stringResource(R.string.card_obra_sub),
+                        restoreId = 102,
                     ) { onOpen(AifScreen.OBRA) }
                     HubCard(
                         R.drawable.ic_globe,
                         stringResource(R.string.card_sistema),
                         stringResource(R.string.card_sistema_sub),
+                        restoreId = 103,
                     ) { onOpen(AifScreen.SISTEMA) }
                 }
             }
@@ -385,6 +390,8 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_frame,
                 title = stringResource(R.string.card_moldura),
                 sublabel = stringResource(R.string.row_moldura_sub),
+                initialFocus = true,
+                restoreId = 200,
                 // Rodada 60 (R60-4): 112 → 148 px de design — o rótulo do mini (78 + 2 +
                 // linha do label) + padding 32 não cabia em 112 e ficava recortado
                 // ("molduras perderam os nomes", feedback do usuário).
@@ -411,6 +418,7 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_border_bl,
                 title = stringResource(R.string.row_pp_label),
                 sublabel = stringResource(R.string.row_pp_sub),
+                restoreId = 201,
                 heightDesignPx = 112,
                 // RF-14 v1.5: com preenchimento = crop o passepartout fica desabilitado.
                 enabled = settings.fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT,
@@ -443,6 +451,8 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_palette,
                 title = stringResource(R.string.row_preset_label),
                 sublabel = stringResource(R.string.row_preset_sub),
+                initialFocus = true,
+                restoreId = 300,
                 onCycle = { dir -> onUpdate(settings.copy(preset = presets[cycle(presets.indexOf(settings.preset), presets.size, dir)])) },
             ) {
                 ChipStrip(presets.map { stringResource(presetLabel(it)) }, presets.indexOf(settings.preset)) { i ->
@@ -454,6 +464,7 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_database,
                 title = stringResource(R.string.row_res_label),
                 sublabel = stringResource(R.string.row_res_sub),
+                restoreId = 301,
                 onCycle = { dir ->
                     onUpdate(settings.copy(resolutionMode = modes[cycle(modes.indexOf(settings.resolutionMode), modes.size, dir)]))
                 },
@@ -466,6 +477,7 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_moon,
                 title = stringResource(R.string.row_dim_label),
                 sublabel = stringResource(R.string.row_dim_sub),
+                restoreId = 302,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
                     FocusableSwitch(checked = settings.dimEnabled) { onUpdate(settings.copy(dimEnabled = !settings.dimEnabled)) }
@@ -488,6 +500,8 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_image,
                 title = stringResource(R.string.row_tipo_label),
                 sublabel = stringResource(R.string.row_tipo_sub),
+                initialFocus = true,
+                restoreId = 400,
                 onCycle = { dir ->
                     val pos = enabledIdx.indexOf(currentIdx)
                     if (pos >= 0) {
@@ -509,6 +523,7 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_crop,
                 title = stringResource(R.string.row_fill_label),
                 sublabel = stringResource(R.string.row_fill_sub),
+                restoreId = 401,
                 onCycle = { dir -> onUpdate(settings.copy(fillMode = fills[cycle(fills.indexOf(settings.fillMode), fills.size, dir)])) },
             ) {
                 ChipStrip(fills.map { stringResource(fillLabel(it)) }, fills.indexOf(settings.fillMode)) { i ->
@@ -519,6 +534,7 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_info,
                 title = stringResource(R.string.row_cartao_label),
                 sublabel = stringResource(R.string.row_cartao_sub),
+                restoreId = 402,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
                     AifChip(
@@ -542,6 +558,8 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_globe,
                 title = stringResource(R.string.row_idioma_label),
                 sublabel = stringResource(R.string.row_idioma_sub),
+                initialFocus = true,
+                restoreId = 500,
                 onCycle = { dir -> onUpdate(settings.copy(language = langs[cycle(langs.indexOf(settings.language), langs.size, dir)])) },
             ) {
                 ChipStrip(langs.map { stringResource(langLabel(it)) }, langs.indexOf(settings.language)) { i ->
@@ -552,6 +570,7 @@ private fun SubmenuRows(
                 iconRes = R.drawable.ic_info,
                 title = stringResource(R.string.row_sobre_label),
                 sublabel = stringResource(R.string.row_sobre_sub),
+                restoreId = 501,
             ) {
                 Text(stringResource(R.string.sobre_credit), style = LocalAifType.current.control.copy(color = AifColors.textPrimary))
             }

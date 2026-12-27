@@ -130,13 +130,25 @@ fun SettingRow(
     title: String,
     sublabel: String,
     modifier: Modifier = Modifier,
-    heightDesignPx: Int = 80,
+    heightDesignPx: Int = 96,
     enabled: Boolean = true,
+    initialFocus: Boolean = false,
+    restoreId: Int = -1,
     onCycle: ((direction: Int) -> Unit)? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val textAlpha = if (enabled) 1f else 0.4f
+    val focusRequester = remember { FocusRequester() }
+    // Rodada 61: foco inicial (a primeira row recebe foco ao entrar — o 1º OK já ativa, em
+    // vez de o 1º press ser consumido pelo foco-search) + restauração de posição ao voltar.
+    LaunchedEffect(Unit) {
+        if (!initialFocus || !enabled) return@LaunchedEffect
+        repeat(60) {
+            if (focusRequester.requestFocus()) return@LaunchedEffect
+            delay(50)
+        }
+    }
     Box(
         modifier =
             modifier
@@ -151,6 +163,7 @@ fun SettingRow(
                     color = if (focused && enabled) AifColors.accent else Color.Transparent,
                     shape = RoundedCornerShape(AifRadii.card.aif),
                 ).then(if (enabled) Modifier.focusTarget() else Modifier)
+                .then(if (enabled && initialFocus) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { focusState -> focused = focusState.isFocused }
                 .onPreviewKeyEvent { event ->
                     if (enabled && onCycle != null && event.type == KeyEventType.KeyDown) {
@@ -173,7 +186,10 @@ fun SettingRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = if (heightDesignPx > 80) 16.aif else 12.aif),
+                // Rodada 61: padding fixo — a row padrão (96 px) comporta title+sublabel da
+                // tipografia 2ª passada (~64 px) sem estourar (textos "quebrados" em
+                // Tela/Obra/Sistema com a row de 80 px).
+                .padding(vertical = 12.aif),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.aif),
         ) {
@@ -198,9 +214,20 @@ fun HubCard(
     title: String,
     sublabel: String,
     modifier: Modifier = Modifier,
+    initialFocus: Boolean = false,
+    restoreId: Int = -1,
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    // Rodada 61: foco inicial no 1º card (o 1º OK já abre) + restauração ao voltar.
+    LaunchedEffect(Unit) {
+        if (!initialFocus) return@LaunchedEffect
+        repeat(60) {
+            if (focusRequester.requestFocus()) return@LaunchedEffect
+            delay(50)
+        }
+    }
     Column(
         modifier =
             modifier
@@ -218,6 +245,7 @@ fun HubCard(
                     color = if (focused) AifColors.accent else AifColors.borderSubtle,
                     shape = RoundedCornerShape(AifRadii.card.aif),
                 ).focusTarget()
+                .then(if (initialFocus) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { focusState -> focused = focusState.isFocused }
                 .clickable { onClick() },
         verticalArrangement = Arrangement.Center,
