@@ -52,13 +52,14 @@ Ordem da matriz (`docs/06-testes.md` §3), com falha em qualquer etapa bloqueand
 - Monitoramento ativo = **status do pipeline** (aba Actions) + notificações do GitHub para falhas de workflow (habilitar watch do repo → Actions). Alertas de falha do `publish`/`connected` chegam por e-mail/notification do GitHub.
 - HTTPS/abuse: quando o catálogo remoto (F-05) existir, hospedar em CDN com HTTPS por padrão (GitHub Pages/raw já são HTTPS); sem WAF necessário (arquivo estático público, sem mutação).
 
-## 6. Decisões pendentes do usuário (bloqueiam etapas finais)
+## 6. Decisões do usuário (2026-12-26, junto com a aprovação da Etapa 8)
 
-1. **Canal de distribuição:** (a) GitHub Releases (sideload APK — padrão open source, gratuito); (b) Google Play (AAB obrigatório TV-G1, conta dev US$ 25, faixas de teste interna/fechada antes de produção TV-G2); (c) F-Droid (repo público + build reproduzível). Perfil `android-tv`: AAB só é obrigatório **se** Play.
-2. **Repo público agora?** Badge de CI e minutos ilimitados dependem disso; rename (repo/pacote) é decisão futura do usuário.
-3. **Segredos de chave:** gerar `release.jks` localmente e popular os 4 secrets (para AAB assinado) ou manter não assinado até a decisão de distribuição.
-4. **Catálogo remoto (F-05):** escolher CDN (GitHub Pages exige repo público; release asset; outro) e então ligar o fetch com endurecimento (HTTPS forçado + limite de tamanho — já preparado na Etapa 7).
+1. **Canal de distribuição: GitHub Releases** (sideload APK — padrão open source, gratuito; pipeline já pronto). Play (AAB + conta dev + faixas de teste) e F-Droid ficam como opções futuras.
+2. **Repo: manter privado por ora.** Badge de CI e minutos ilimitados do Actions dependem de público; rename (repo/pacote) é decisão futura do usuário.
+3. **Chave de release: manter não assinado por ora.** Procedimento para ativar quando fizer sentido: §3.1 (gerar `release.jks` fora do repo + 4 secrets no CI).
+4. **Catálogo remoto (F-05): bloqueado pelo repo privado** — release asset e `raw.githubusercontent` exigem autenticação que o app não tem; GitHub Pages exige repo público. Adiado até o repo tornar-se público (ou o usuário fornecer host). Endurecimento do lado app já preparado na Etapa 7 (whitelist `res:`/`https://`).
 5. **Verificação em dispositivo físico** (RNF-01 re-medição, trigger de dream pelo sistema, D-pad avançado): roteiro §7, execução no aparelho do usuário.
+6. **Rollback real: primeiro Release** (ação de produção com confirmação separada — aprovado pelo usuário adiar o teste para esse momento).
 
 ## 7. Roteiro de verificação em dispositivo físico (usuário)
 
