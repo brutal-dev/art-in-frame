@@ -46,7 +46,7 @@
 - Limpeza manual (usuário): excluir o arquivo Figma órfão `u4zNHypREy9OSc4nDvxQmI` ("Art in Frame — Protótipo UX/UI (Android TV)"), criado antes da decisão de usar arquivo existente; e baixar a imagem de exemplo se quiser conservá-la (URL expira em 7 dias): https://www.figma.com/api/mcp/asset/0eb1a78f-77c7-4509-ada9-b9a225347e6f.png
 
 ## Próximo passo
-- **Reteste do usuário com controle remoto na tvbox** (sensação de navegação D-pad; placa da legenda; CTA "Ativar screensaver"; parede de galeria no preview) — APK `3CDB45AD…` já instalado.
+- **Reteste do usuário com controle remoto na tvbox** (decisão do usuário 2026-12-27: aguardar o reteste antes da próxima fatia) — APK `3CDB45AD…` já instalado. Checklist: (1) navegação D-pad home→CTAs→hub→submenus→BACK; (2) anel de foco externo no CTA dourado; (3) placa da legenda no preview; (4) parede de galeria nos pillarboxes do preview (modo AJUSTAR); (5) CTA "Ativar screensaver" → diálogo + botões.
 - **Fatia de perf (aguardando aprovação):** medir cold start em build release assinado; avaliar baseline profile para o caminho da home; simplificar as três prévias da home se o perfil ainda mostrar custo.
 - **Sessão encerrada com a esteira 1–8 aprovada.** Próximas ações (todas dependem de confirmação/ação do usuário): (1) primeiro Release na tag `v0.1.0` via workflow `publish` (ação de produção — teste de rollback junto); (2) verificação em dispositivo físico (`docs/08-deploy.md` §7); (3) F-05 quando o repo tornar-se público; (4) flag temporário da Etapa 2 (adiado por decisão do usuário); (5) rename repo/pacote (decisão futura).
 - **Repositório:** privado por ora (decisão do usuário 2026-12-26); badge de CI e minutos ilimitados dependem de público. Renome (repo/pacote) é decisão futura do usuário.
