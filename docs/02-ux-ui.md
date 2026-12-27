@@ -1,6 +1,6 @@
 # 02 — UX/UI: Art in Frame (Android TV)
 
-**Versão:** 1.55 · **Data:** 2026-12-27 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–57: v1.1–v1.55 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
+**Versão:** 1.56 · **Data:** 2026-12-27 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–58: v1.1–v1.56 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
 **Entrada:** `docs/01-requisitos.md` **v1.2** (aprovado; revisão v1.2 pedida na Etapa 2) · **Skills:** `sdlc-ux-ui`, `sdlc-ux-ui-states`, `sdlc-ux-a11y-check`, `sdlc-ux-heuristics`
 
 ---
@@ -367,6 +367,8 @@ Self-review em loop: (1) gloss da preta lia como moldura branca na row → tonin
 
 **Rodada 57 (auditoria em dispositivo físico — TV box G1/Android 14, `docs/09-audit-tvbox.md`; defeitos relatados pelo usuário 2026-12-26/27):** três correções aprovadas pelo usuário (fatia D1+D2+D3). **(a) D3 — redirecionamento para ativação do screensaver:** a home ganha CTA **"Ativar screensaver"** (estilo secundário, mesma `Row` dos CTAs Configurações/Pré-visualizar, geometria e foco idênticos ao `HomeCta` existente); a linha de hint permanece como informação. Ação em cadeia: `Settings.ACTION_DREAM_SETTINGS` quando o firmware expõe a tela (maioria dos dispositivos); quando **não** expõe (evidência na tvbox: `pm resolve-activity` = "No activity found"; `com.android.tv.settings` sem activity de screensaver) → mostra diálogo in-app com orientação específica do dispositivo; o botão **"Abrir configurações"** abre `Settings.ACTION_SETTINGS` quando o pacote existe (best effort) e **"Fechar"** dispensa; strings nos 3 idiomas. **(b) D1 — navegação/perf:** anel de foco do CTA primário ganha **anel externo no accent (3 dp)** quando focado (anel interno `onPrimary` da rodada 52 mantido como reforço; cue de alta visibilidade sobre o fill dourado); decodificação de texturas de banda/matte/linho/barroca **sai da main thread** (cache compartilhado por estilo; placeholder plano durante o carregamento) — sem mudança visual de prototype, apenas comportamento de carregamento (cold start da tvbox: +3,9 s → meta < 1,5 s). **(c) D2 — placa da legenda:** **sem mudança visual** (placa radial 360º da rodada 51 mantida); a implementação passa a **assar a placa em software** (bitmap radial 620² cacheado, desenhada escalada para 1240×44) para não depender do driver GPU (evidência: placa ausente no GPU da tvbox; gradiente radial sob escala ~1:29 driver-fragile). **Pendente de flag:** canvas Figma da home (CTA novo + anel externo) não atualizado nesta rodada (MCP Figma instável; registro aqui é a fonte de verdade temporária).
 
+**Rodada 58 (direção aprovada pelo usuário em 2026-12-27 — "parede de galeria", direção A entre as opções para a área "onde não há arte"):** no modo **AJUSTAR_COM_PASSEPARTOUT** a obra não preenche a abertura — o excedente (letterbox/pillarbox) deixava de mostrar o passepartout creme plano, parecendo "buraco" no quadro. Agora esse excedente vira uma **parede de galeria**: vinheta radial escura e suave dentro da abertura (centro levemente mais claro `WALL_CENTER #2A241A`, borda mais profunda `WALL_EDGE #161208` — tokens `DreamTokens`; a obra cobre o centro, a vinheta aparece nas laterais/bordas). **Passepartout creme fora da abertura é mantido** (camada base inalterada); **CROP/full-bleed não muda** (a obra cobre a caixa inteira, inclusive as prévias da home); com passepartout desativado no AJUSTAR a parede substitui o fundo de página no excedente (mesma leitura "sem arte = parede"). Sem mudança de geometria, de fluxo ou de controles; somente o fundo da abertura no modo AJUSTAR. **Pendente de flag:** canvas Figma não atualizado nesta rodada (mesma limitação da rodada 57; registro aqui é a fonte de verdade temporária); hex da parede sujeitos a ajuste fino após revisão visual do usuário no dispositivo.
+
 Gates reexecutados após cada rodada: todos passando (§6).
 
 ---
@@ -399,4 +401,4 @@ Escopo: todos os 8 frames de usuário (home, screensaver normal/escurecido, hub,
 
 ---
 
-*Etapa 2 da esteira SDLC, v1.55. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*
+*Etapa 2 da esteira SDLC, v1.56. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*

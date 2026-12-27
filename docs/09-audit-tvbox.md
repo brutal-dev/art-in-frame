@@ -65,6 +65,29 @@
 - **D1 parcial** — home renderiza os 3 CTAs (dump + screenshot `f-home.png`); decodificação de texturas fora da main thread (cache compartilhado); anel externo de foco no CTA primário implementado (cue sutil sobre o fill dourado — screenshot). **Cold start ainda ~3,9 s** (`am start -W` TotalTime 3885 ms; `Choreographer: Skipped 70 frames`) → o ganho da fatia removeu o bloqueio de decodificação, mas o custo restante (composição inicial + init do app no SoC) exige profiling dedicado (fatia própria).
 - **Limitação de medição:** `adb shell input keyevent` não avançou a navegação nos testes desta sessão (dispositivo com controle físico ativo/interferência do usuário); a verificação de fluxo usou `input tap` nas bounds dos CTAs. Sensação de navegação com o controle remoto fica para o reteste do usuário.
 
+## Rodada 58 — parede de galeria (verificação, 2026-12-27)
+
+Direção A ("parede de galeria", `docs/02-ux-ui.md` v1.56) implementada e verificada na tvbox (APK `3CDB45AD510337DEC24E9C3F8C2BBC3D685EA38E18F241FC6B5B9593628FDB91`):
+- Preview no padrão do usuário (NOGUEIRA + AJUSTAR + matte MEDIA): o pillarbox laterais da obra (The Fighting Temeraire) virou vinheta escura — pixels `(32,26,12)` / `(30,24,10)` entre `WALL_EDGE #161208` e `WALL_CENTER #2A241A`; o anel do passepartout creme permanece `(190,182,163)` / `(192,185,166)`; placa da legenda presente. Screenshot `r58-preview.png`.
+- Matriz local: ktlint ✓ · 44 unitários ✓ · connected tvtest **8/0** ✓ · lint 0 erros/14 avisos (baseline) · JaCoCo LINE 81,1%.
+
+## Perfil de cold start (mesma fatia, atrace, 2026-12-27)
+
+Captura: `atrace am dalvik view gfx sched -a dev.brutal.artinframe -t 12` durante cold start (`am start -W` TotalTime 4040 ms); app pid 12401. Artefato `r58-atrace.txt` (17 MB, fora do git) + analisador `analyze_r58.py` (mesmo diretório).
+
+Achados (main thread, janela 0–4,5 s após launch):
+- **Main thread CPU-bound**: 4464 ms rodando de 4500 ms — sem bloqueio de I/O.
+- **~1,1 s `bindApplication`**, dominado por ART na main thread: `OpenDexFilesFromOat`/`Open dex file base.apk` ~920 ms + `Extract dex` ~203 ms + `Verify dex` 256+195+64 ms (APK debug, particionamento expand, JIT ativo — "Jit thread pool" com ~69 mil eventos).
+- **~0,73 s `activityStart`**.
+- **~2,1 s primeira traversal Compose** (`Choreographer#doFrame` 2137 ms: `Compose:initializeView` 698 ms + primeiro `measure` 707 ms + `Compose:recompose` 238 ms) — a home compõe três `DreamScene` de prévia + texturas.
+- Thread `DefaultDispatch` (TextureCache) ativa cedo (2302 eventos, span ~710 ms) → **decodificação fora da main thread confirmada no perfil** (correção da rodada 57).
+- O número ~3,9–4,0 s é de **build debug** (debuggable, sem R8/AOT, JIT, expand storage): o custo em release tende a ser bem menor — não medido nesta fatia.
+
+Direções candidatas para a fatia de perf (não implementadas aqui):
+1. Medir cold start em **build release** assinado antes de otimizar.
+2. **Baseline Profile** (`androidx.baselineprofile`) para o caminho da home — reduz primeira traversal + verificação de dex.
+3. Simplificar as três prévias da home (cena leve em vez de três `DreamScene` completos) se o perfil ainda mostrar custo após 1–2.
+
 ## Estado e próximo passo
 
-Defeitos **reproduzidos e com causa raiz/hipótese registrada**; correções **propostas**, aguardando aprovação do usuário (fatia de correção etapa 5 + rodada de protótipo para D3). Nenhum teste afrouxado; logs e screenshots preservados em `logs/tvbox-audit-2026-12-26/` (fora do git).
+Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58 (parede de galeria) implementada e verificada; cold start perfilado (acima). Pendências: reteste do usuário com controle remoto (sensação de navegação D-pad); fatia de perf (release + baseline profile) aguardando aprovação; canvas Figma das rodadas 57–58 flagado pendente (MCP instável).

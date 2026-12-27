@@ -3,7 +3,6 @@ package dev.brutal.artinframe.ui.dream
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -368,6 +368,18 @@ private fun DrawScope.drawMatteShadow(layout: RenderGeometry.Layout) {
 }
 
 /**
+ * Rodada 58 (direção A "parede de galeria"): vinheta radial na abertura — centro levemente
+ * mais claro, borda mais profunda. Visível no letterbox/pillarbox que sobra da obra no modo
+ * AJUSTAR (a obra cobre o centro); o passepartout creme fora da abertura é mantido.
+ */
+private fun galleryWallBrush(size: Size): Brush =
+    Brush.radialGradient(
+        colors = listOf(Color(DreamTokens.WALL_CENTER), Color(DreamTokens.WALL_EDGE)),
+        center = Offset(size.width / 2f, size.height / 2f),
+        radius = max(size.width, size.height) / 2f,
+    )
+
+/**
  * Camada da obra: clip na abertura, crossfade sem flash branco (obra nova por baixo, antiga
  * com alpha decrescente — RNF-10), pixel shift (RF-12) e overscan no modo crop para o
  * deslocamento não revelar borda.
@@ -408,7 +420,22 @@ private fun ArtworkLayer(
                 .offset(px(o.x), px(o.y))
                 .size(px(o.width), px(o.height))
                 .clip(RectangleShape)
-                .background(if (layout.matteActive) Color(DreamTokens.MATTE) else Color(DreamTokens.PAGE)),
+                // Rodada 58 (direção A "parede de galeria", docs/02-ux-ui.md v1.56): no
+                // modo AJUSTAR a obra não preenche a abertura — o excedente (letterbox /
+                // pillarbox) vira vinheta escura suave ("parede"); o passepartout creme
+                // fora da abertura é mantido (BaseLayer). Em CROP/full-bleed a obra cobre
+                // a caixa inteira e a parede não é visível.
+                .drawBehind {
+                    val wall = fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT && !coverArtwork
+                    if (wall) {
+                        drawRect(brush = galleryWallBrush(size))
+                    } else {
+                        drawRect(
+                            color =
+                                if (layout.matteActive) Color(DreamTokens.MATTE) else Color(DreamTokens.PAGE),
+                        )
+                    }
+                },
     ) {
         Box(
             modifier =

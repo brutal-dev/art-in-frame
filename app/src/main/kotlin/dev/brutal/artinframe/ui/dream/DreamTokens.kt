@@ -21,6 +21,15 @@ object DreamTokens {
     const val MATTE = 0xFFE8E0D0
 
     /**
+     * Rodada 58 (direção A "parede de galeria", docs/02-ux-ui.md v1.56): vinheta escura
+     * suave da área sem arte na abertura no modo AJUSTAR (letterbox/pillarbox). O centro
+     * (onde a obra está) é levemente mais claro; a borda, mais profunda. O passepartout
+     * creme fora da abertura é mantido.
+     */
+    const val WALL_CENTER = 0xFF2A241A
+    const val WALL_EDGE = 0xFF161208
+
+    /**
      * Texturas de banda por estilo (horizontal / vertical); null sem banda de moldura.
      */
     fun frameTextures(style: FrameStyle): Pair<Int, Int>? =
