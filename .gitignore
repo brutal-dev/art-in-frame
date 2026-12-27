@@ -21,3 +21,6 @@ keystore.properties
 .env.*
 # Artefatos de auditoria/debug em dispositivo (grandes; fora do git)
 logs/
+
+# folha de inspecao dos assets de moldura (artefato do pipeline, nao fonte)
+docs/assets/frames/hd_inspection.png
