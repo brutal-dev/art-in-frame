@@ -88,6 +88,18 @@ Direções candidatas para a fatia de perf (não implementadas aqui):
 2. **Baseline Profile** (`androidx.baselineprofile`) para o caminho da home — reduz primeira traversal + verificação de dex.
 3. Simplificar as três prévias da home (cena leve em vez de três `DreamScene` completos) se o perfil ainda mostrar custo após 1–2.
 
+## Rodada 59 — molduras HD + correções de UI (verificação, 2026-12-27)
+
+**R59-1 assets** (`gen_app_bands_hd.py`): nogueira seção nativa 80 px (`frame_nogueira_h/v` 355×80/80×355); carvalho fatias 2400×96 do `src-pine` (4608×3456); barroca = strips talhados dedicated (`frame_baroque_h` 1374×147, `frame_baroque_v` 171×977) + 4 rosetas de canto pré-espelhadas (TL/TR/BL/BR, 630×683) tingidas dourado a partir de `baroque-source` (2862×3256); `frame_baroque_base.webp` removido (cover-map abandonado — causa raiz da moldura quebrada).
+
+**Verificação no emulador TV (tvtest, APK `E4FD2392…` + rebuild do retry de foco):**
+- Preview barroco: banda talhada dourada nítida nas 4 bordas + rosetas nos cantos com orientação correta; legenda legível (placa 56 px @0,65). Screenshot `em59-05-preview-barroca.png`.
+- Miniaturas: swatch de material completo (sem interior preto); barroca = talho dourado real. Screenshots `em59-03-moldura.png`/`em59-04-thumb-barroca.png`.
+- Hub: marca removida, cards centrados, dica ancorada acima do Voltar (`em59-02-hub.png`).
+- Matriz: connected tvtest 8/0; JaCoCo 81,1%; lint 0 erros/14 avisos.
+
+**Limitações de medição nesta sessão:** `input keyevent` do emulador não avançou o foco D-pad nos testes desta rodada (o anel de foco não pôde ser confirmado visualmente em emulador; a lógica de cor por fill é direta e o anel externo removido atendia ao feedback do usuário); o retry de foco inicial (`HomeCta`) entra como robustez. Reteste físico com controle remoto pelo usuário fica pendente.
+
 ## Estado e próximo passo
 
-Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58 (parede de galeria) implementada e verificada; cold start perfilado (acima). Pendências: reteste do usuário com controle remoto (sensação de navegação D-pad); fatia de perf (release + baseline profile) aguardando aprovação; canvas Figma das rodadas 57–58 flagado pendente (MCP instável).
+Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58 (parede de galeria) verificada; rodada 59 (molduras HD + cue de foco + placa + tipografia + mini swatch + hub) implementada e verificada no emulador. Pendências: reteste do usuário com controle remoto na tvbox (sensação de navegação D-pad/anel de foco); fatia de perf (release + baseline profile) aguardando aprovação; canvas Figma das rodadas 57–59 flagado pendente (MCP instável).

@@ -279,7 +279,7 @@ fun FrameThumb(
             Canvas(Modifier.fillMaxSize()) {
                 // Rodada 57 (D1): texturas chegam assíncronas (cache fora da main thread);
                 // enquanto carregam, o mini-moldura desenha sem textura (placeholder plano).
-                drawThumb(style, textures ?: ThumbTextures(null, null, null))
+                drawThumb(style, textures ?: ThumbTextures(null, null))
             }
             if (selected) {
                 Box(
@@ -316,9 +316,6 @@ private fun DrawScope.drawThumb(
 ) {
     when (style) {
         FrameStyle.SEM_MOLDURA -> drawRect(AifColors.matte)
-        FrameStyle.DOURADA_BARROCA ->
-            t.baroque?.let { drawImageCover(it, size.width, size.height) }
-                ?: drawRect(AifColors.matte)
         else ->
             t.horizontal?.let { drawTiledInto(it, 0f, 0f, size.width, size.height) }
                 ?: drawRect(AifColors.card)
@@ -351,26 +348,8 @@ private fun DrawScope.drawTiledInto(
     }
 }
 
-/** Cover-fit simples para a camada-base barroca na miniatura. */
-private fun DrawScope.drawImageCover(
-    bitmap: ImageBitmap,
-    w: Float,
-    h: Float,
-) {
-    val s = maxOf(w / bitmap.width, h / bitmap.height)
-    val sw = bitmap.width * s
-    val sh = bitmap.height * s
-    drawImage(
-        bitmap,
-        srcSize = IntSize(bitmap.width, bitmap.height),
-        dstOffset = IntOffset(((w - sw) / 2).toInt(), ((h - sh) / 2).toInt()),
-        dstSize = IntSize(sw.toInt(), sh.toInt()),
-    )
-}
-
 /** Bitmaps de material para as miniaturas (decodificados uma vez por composição). */
 data class ThumbTextures(
     val horizontal: ImageBitmap?,
     val vertical: ImageBitmap?,
-    val baroque: ImageBitmap?,
 )

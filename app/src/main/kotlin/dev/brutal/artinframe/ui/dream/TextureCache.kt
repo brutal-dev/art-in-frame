@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
  */
 object TextureCache {
     data class SceneTextures(
-        val baroque: ImageBitmap?,
+        val corners: List<ImageBitmap>,
         val matte: ImageBitmap?,
         val linen: ImageBitmap?,
         val bandH: ImageBitmap?,
@@ -50,11 +50,11 @@ object TextureCache {
             sceneCache.getOrPut(key) {
                 val pair = DreamTokens.frameTextures(style)
                 SceneTextures(
-                    baroque =
+                    corners =
                         if (style == FrameStyle.DOURADA_BARROCA) {
-                            decode(context, DreamTokens.BAROQUE_BASE)
+                            DreamTokens.baroqueCorners().map { decode(context, it) }
                         } else {
-                            null
+                            emptyList()
                         },
                     matte = if (matteActive) decode(context, DreamTokens.MATTE_TEXTURE) else null,
                     linen = if (linen) decode(context, DreamTokens.LINEN_TEXTURE) else null,
@@ -75,12 +75,6 @@ object TextureCache {
                 ThumbTextures(
                     horizontal = pair?.let { decode(context, it.first) },
                     vertical = pair?.let { decode(context, it.second) },
-                    baroque =
-                        if (style == FrameStyle.DOURADA_BARROCA) {
-                            decode(context, DreamTokens.BAROQUE_BASE)
-                        } else {
-                            null
-                        },
                 )
             }
         }

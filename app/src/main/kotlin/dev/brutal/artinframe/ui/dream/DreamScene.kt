@@ -107,14 +107,13 @@ fun DreamScene(
             sceneTextures =
                 TextureCache.scene(context, spec.frameStyle, layout.matteActive, preset.linenOverlay)
         }
-        val baroqueBase = sceneTextures?.baroque
+        val baroqueCorners = sceneTextures?.corners ?: emptyList()
         val matteTexture = sceneTextures?.matte
         val linenTexture = sceneTextures?.linen
         val bandTextures = sceneTextures?.bandH?.let { h -> sceneTextures?.bandV?.let { v -> h to v } }
 
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Color(DreamTokens.PAGE))
-            baroqueBase?.let { drawBaroqueRing(layout, it) }
             matteTexture?.let {
                 drawRect(
                     color = Color(DreamTokens.MATTE),
@@ -141,6 +140,7 @@ fun DreamScene(
             drawOpeningShadow(layout)
             linenTexture?.let { drawTiled(it, layout.opening) }
             bandTextures?.let { (h, v) -> drawFrameBands(layout, h, v) }
+            if (baroqueCorners.isNotEmpty()) drawBaroqueCorners(layout, baroqueCorners)
             if (layout.matteActive) drawMatteShadow(layout)
             drawRect(
                 color = Color.Black.copy(alpha = (1f - slide.dimFactor).coerceIn(0f, 1f)),
@@ -159,10 +159,11 @@ fun DreamScene(
 }
 
 /**
- * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–51): com moldura, placa radial
- * discreta (`caption-plaque` #000 @50%, falloff 360º: paradas 0→0,5 · 65%→0,5 · 1→0) centrada
- * no texto, sobre a banda inferior; sem moldura, faixa translúcido ≤0.6 sobre a obra. Texto
- * Lora Regular 20 design px, uma linha com ellipsis (achado sev-2), centrado na banda.
+ * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–51 + 59 R59-3): com moldura,
+ * placa radial discreta (`caption-plaque` #000 @65%, falloff 360º: paradas 0→0,65 · 65%→0,65 ·
+ * 1→0) centrada no texto, sobre a banda inferior (56 px de design); sem moldura, faixa
+ * translúcido ≤0.6 sobre a obra. Texto Lora Regular 22 design px, uma linha com ellipsis
+ * (achado sev-2), centrado na banda.
  */
 @Composable
 private fun CaptionLayer(
@@ -252,46 +253,35 @@ private fun DrawScope.drawTiled(
 }
 
 /**
- * Dourada barroca: camada-base única (foto PD do acanto) mapeada em 4 fatias do anel da
- * moldura com cover-fit — o talho continua ao redor do canto, sem costura de tile
- * (docs/02-ux-ui.md §5, v1.14).
+ * Rodada 59 (R59-1): rosetas douradas nos 4 cantos da moldura barroca — cobrem a junção das
+ * bandas (sem costura visível); as quatro orientações pré-espelhadas são desenhadas sem
+ * rotação; largura 2,8× a banda preservando a proporção do crop (docs/02-ux-ui.md v1.57).
  */
-private fun DrawScope.drawBaroqueRing(
+private fun DrawScope.drawBaroqueCorners(
     layout: RenderGeometry.Layout,
-    base: ImageBitmap,
+    corners: List<ImageBitmap>,
 ) {
     val band = layout.bandPx
-    if (band <= 0f) return
-    val scale = max(size.width / base.width, size.height / base.height)
-    val scaledW = base.width * scale
-    val scaledH = base.height * scale
-    val bx = (size.width - scaledW) / 2f
-    val by = (size.height - scaledH) / 2f
-
-    fun slice(
-        dstX: Float,
-        dstY: Float,
-        dstW: Float,
-        dstH: Float,
-    ) {
-        val srcX = ((dstX - bx) / scale).coerceIn(0f, base.width - 1f)
-        val srcY = ((dstY - by) / scale).coerceIn(0f, base.height - 1f)
-        val srcW = min(dstW / scale, base.width - srcX)
-        val srcH = min(dstH / scale, base.height - srcY)
-        drawImage(
-            base,
-            srcOffset = IntOffset(srcX.roundToInt(), srcY.roundToInt()),
-            srcSize = IntSize(max(1, srcW.roundToInt()), max(1, srcH.roundToInt())),
-            dstOffset = IntOffset(dstX.roundToInt(), dstY.roundToInt()),
-            dstSize = IntSize(max(1, dstW.roundToInt()), max(1, dstH.roundToInt())),
-        )
-    }
+    if (band <= 0f || corners.size < 4) return
     val w = layout.screen.width
     val h = layout.screen.height
-    slice(0f, 0f, w, band)
-    slice(0f, h - band, w, band)
-    slice(0f, band, band, h - 2f * band)
-    slice(w - band, band, band, h - 2f * band)
+    val dw = (band * 2.8f).roundToInt()
+    val aspect = corners[0].height.toFloat() / corners[0].width.toFloat()
+    val dh = (dw * aspect).roundToInt()
+    val offsets =
+        listOf(
+            IntOffset(0, 0),
+            IntOffset((w - dw).roundToInt(), 0),
+            IntOffset(0, (h - dh).roundToInt()),
+            IntOffset((w - dw).roundToInt(), (h - dh).roundToInt()),
+        )
+    corners.forEachIndexed { i, img ->
+        drawImage(
+            img,
+            dstOffset = offsets[i],
+            dstSize = IntSize(dw, dh),
+        )
+    }
 }
 
 /** Bandas de moldura: top/bottom com a textura horizontal, laterais com a vertical. */

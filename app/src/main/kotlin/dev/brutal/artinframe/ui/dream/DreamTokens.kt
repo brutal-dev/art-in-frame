@@ -38,12 +38,22 @@ object DreamTokens {
             FrameStyle.PRETA -> R.drawable.frame_preta_h to R.drawable.frame_preta_v
             FrameStyle.CARVALHO -> R.drawable.frame_carvalho_h to R.drawable.frame_carvalho_v
             FrameStyle.NOGUEIRA -> R.drawable.frame_nogueira_h to R.drawable.frame_nogueira_v
-            // Dourada barroca: camada-base única (anel mapeado da foto, continuo no canto).
-            FrameStyle.DOURADA_BARROCA -> null
+            // Dourada barroca (rodada 59 R59-1): strips talhados dedicated + rosetas de canto
+            // ([baroqueCorners]); sem cover-map da foto inteira.
+            FrameStyle.DOURADA_BARROCA -> R.drawable.frame_baroque_h to R.drawable.frame_baroque_v
         }
 
     // val (não const): IDs de recurso não são constantes de compilação no AGP 8+
-    val BAROQUE_BASE = R.drawable.frame_baroque_base
+
+    /** Rosetas de canto barroco na ordem TL, TR, BL, BR (orientações pré-espelhadas). */
+    fun baroqueCorners(): List<Int> =
+        listOf(
+            R.drawable.frame_baroque_corner_tl,
+            R.drawable.frame_baroque_corner_tr,
+            R.drawable.frame_baroque_corner_bl,
+            R.drawable.frame_baroque_corner_br,
+        )
+
     val MATTE_TEXTURE = R.drawable.matte_texture
     val LINEN_TEXTURE = R.drawable.linen_texture
 

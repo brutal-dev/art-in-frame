@@ -184,7 +184,15 @@ private fun HomeCta(
 ) {
     val focusRequester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (initialFocus) focusRequester.requestFocus() }
+    // Rodada 59: o foco inicial pede retry — requestFocus() falha antes do layout da
+    // primeira composição (o anel nunca aparecia em repouso no arranque).
+    LaunchedEffect(Unit) {
+        if (!initialFocus) return@LaunchedEffect
+        repeat(20) {
+            if (focusRequester.requestFocus()) return@LaunchedEffect
+            delay(50)
+        }
+    }
     // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE 2 px de design.
     // Rodada 59 (R59-2/R59-8): anel externo em dp removido (lido como "selecionado" e
     // espesso demais em densidade 2 — spec Figma = 2 px inside); foco = stroke de 2 px de
