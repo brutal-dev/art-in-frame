@@ -114,10 +114,19 @@ jobs:
       - name: Gate de cobertura (LINE domain+data >= 70%)
         run: |
           python3 - <<'PY'
+          import glob
           import sys
           import xml.etree.ElementTree as ET
 
-          root = ET.parse("app/build/reports/jacoco/jacocoTestReport/report.xml").getroot()
+          candidates = [
+              "app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml",
+              "app/build/reports/jacoco/jacocoTestReport/report.xml",
+          ]
+          path = next((p for p in candidates if glob.glob(p)), None)
+          if path is None:
+              print("ERRO: relatório JaCoCo não encontrado", candidates)
+              sys.exit(1)
+          root = ET.parse(path).getroot()
           line = next(c for c in root.findall("counter") if c.get("type") == "LINE")
           missed, covered = int(line.get("missed")), int(line.get("covered"))
           pct = covered / (covered + missed) * 100
