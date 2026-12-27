@@ -118,7 +118,7 @@ class AifTypography(
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(20f),
+                fontSize = sp(22f),
                 color = AifColors.textSecondary,
             )
     val control: TextStyle
@@ -133,21 +133,21 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.loraMedium,
                 fontWeight = FontWeight.Medium,
-                fontSize = sp(18f),
+                fontSize = sp(20f),
                 color = AifColors.textPrimary,
             )
     val sublabel: TextStyle
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(18f),
+                fontSize = sp(20f),
                 color = AifColors.textSecondary,
             )
     val cardSub: TextStyle
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(14f),
+                fontSize = sp(16f),
                 color = AifColors.textSecondary,
             )
     val eyebrow: TextStyle
@@ -155,7 +155,7 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.loraMedium,
                 fontWeight = FontWeight.Medium,
-                fontSize = sp(20f),
+                fontSize = sp(22f),
                 color = AifColors.textSecondary,
             )
 
@@ -165,7 +165,7 @@ class AifTypography(
         get() =
             TextStyle(
                 fontFamily = AifFonts.loraRegular,
-                fontSize = sp(20f),
+                fontSize = sp(22f),
                 color = AifColors.textPrimary,
                 textAlign = TextAlign.Center,
             )

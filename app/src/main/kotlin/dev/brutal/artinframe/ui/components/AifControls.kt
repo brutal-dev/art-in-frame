@@ -27,12 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -307,41 +304,25 @@ fun FrameThumb(
     }
 }
 
-/** Desenha o mini-moldura do estilo (geometria do protótipo: banda 13.5, matte 9, abertura 121.5×55.5). */
+/**
+ * Desenha o mini do estilo (geometria do protótipo: banda 13.5, matte 9, abertura 121.5×55.5).
+ * Rodada 59 (R59-5): o mini vira swatch de material completo — a textura da moldura tileada
+ * 1:1 ocupa toda a extensão do mini (sem interior preto); o fundo escuro no hero permanece
+ * somente como caso de distorção (decisão do usuário, rodada 59).
+ */
 private fun DrawScope.drawThumb(
     style: FrameStyle,
     t: ThumbTextures,
 ) {
     when (style) {
-        FrameStyle.SEM_MOLDURA -> {
-            drawRect(AifColors.matte)
-            drawRect(AifColors.page, Offset(13.5f, 13.5f), Size(130.5f, 64.5f))
-            drawRect(Color(0x4D000000), Offset(13.5f, 13.5f), Size(130.5f, 64.5f), style = Stroke(2f))
-        }
-        FrameStyle.DOURADA_BARROCA -> {
+        FrameStyle.SEM_MOLDURA -> drawRect(AifColors.matte)
+        FrameStyle.DOURADA_BARROCA ->
             t.baroque?.let { drawImageCover(it, size.width, size.height) }
-            drawMatteL()
-            drawObra()
-        }
-        else -> {
-            t.horizontal?.let { drawTiledInto(it, 0f, 0f, size.width, 13.5f) }
-            t.vertical?.let { drawTiledInto(it, 0f, 0f, 13.5f, size.height) }
-            drawMatteL()
-            drawObra()
-        }
+                ?: drawRect(AifColors.matte)
+        else ->
+            t.horizontal?.let { drawTiledInto(it, 0f, 0f, size.width, size.height) }
+                ?: drawRect(AifColors.card)
     }
-}
-
-private fun DrawScope.drawMatteL() {
-    drawRect(AifColors.matte, Offset(13.5f, 13.5f), Size(130.5f, 9f))
-    drawRect(AifColors.matte, Offset(13.5f, 13.5f), Size(9f, 64.5f))
-}
-
-private fun DrawScope.drawObra() {
-    val o = Offset(22.5f, 22.5f)
-    val s = Size(121.5f, 55.5f)
-    drawRect(AifColors.page, o, s)
-    drawRect(Color(0x4D000000), o, s, style = Stroke(2f))
 }
 
 /** Tile 1:1 recortado na região (mesma convenção do DreamScene). */

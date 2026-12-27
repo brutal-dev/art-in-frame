@@ -1,6 +1,6 @@
 # 02 — UX/UI: Art in Frame (Android TV)
 
-**Versão:** 1.56 · **Data:** 2026-12-27 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–58: v1.1–v1.56 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
+**Versão:** 1.57 · **Data:** 2026-12-27 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–59: v1.1–v1.57 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
 **Entrada:** `docs/01-requisitos.md` **v1.2** (aprovado; revisão v1.2 pedida na Etapa 2) · **Skills:** `sdlc-ux-ui`, `sdlc-ux-ui-states`, `sdlc-ux-a11y-check`, `sdlc-ux-heuristics`
 
 ---
@@ -369,6 +369,17 @@ Self-review em loop: (1) gloss da preta lia como moldura branca na row → tonin
 
 **Rodada 58 (direção aprovada pelo usuário em 2026-12-27 — "parede de galeria", direção A entre as opções para a área "onde não há arte"):** no modo **AJUSTAR_COM_PASSEPARTOUT** a obra não preenche a abertura — o excedente (letterbox/pillarbox) deixava de mostrar o passepartout creme plano, parecendo "buraco" no quadro. Agora esse excedente vira uma **parede de galeria**: vinheta radial escura e suave dentro da abertura (centro levemente mais claro `WALL_CENTER #2A241A`, borda mais profunda `WALL_EDGE #161208` — tokens `DreamTokens`; a obra cobre o centro, a vinheta aparece nas laterais/bordas). **Passepartout creme fora da abertura é mantido** (camada base inalterada); **CROP/full-bleed não muda** (a obra cobre a caixa inteira, inclusive as prévias da home); com passepartout desativado no AJUSTAR a parede substitui o fundo de página no excedente (mesma leitura "sem arte = parede"). Sem mudança de geometria, de fluxo ou de controles; somente o fundo da abertura no modo AJUSTAR. **Pendente de flag:** canvas Figma não atualizado nesta rodada (mesma limitação da rodada 57; registro aqui é a fonte de verdade temporária); hex da parede sujeitos a ajuste fino após revisão visual do usuário no dispositivo.
 
+**Rodada 59 (feedback do usuário em reteste ao vivo na TV box + auditoria live end-to-end, 2026-12-27; `docs/09-audit-tvbox.md`):** oito correções aprovadas pelo usuário.
+- **R59-1 Molduras HD realistas:** pipeline novo (`docs/assets/frames/gen_app_bands_hd.py`) reaproveita as fontes em alta resolução já no repositório — nogueira = face do trilho de `cand-memling.jpg` na **seção transversal nativa (80 px, sem pré-redimensionar para 36)**; carvalho = fatias de `src-pine.jpg` (4608×3456) a 96 px; barroca = **strips talhados dedicated + roseta de canto** tingidos dourado a partir de `baroque-source.jpg` (2862×3256), substituindo o cover-map da foto inteira (causa raiz da moldura dourada "quebrada": upscale ~1,75× + recortes arbitrários); preta permanece procedural. O render desenha as bandas com fator de escala `band/strip` (downscale nítido em 1080p, 1:1 em 4K) — sem alongar/esticar.
+- **R59-2 Cue de foco:** anel externo da rodada 57 **removido** (lido como "selecionado" e invisível no fill dourado); foco = stroke interno de 2 px de design com cor por fill (dourado → `onPrimary` escuro; escuro → `accent`).
+- **R59-3 Placa 360º mais forte:** halo da legenda core alpha 0,5→0,65 e altura 44→56 px de design (fade radial mantido) para perceptibilidade sobre bandas claras.
+- **R59-4 Tipografia +2 px:** tagline 20→22, sublabel 18→20, nav 18→20, cardSub 14→16, caption 20→22, eyebrow 20→22.
+- **R59-5 Miniaturas ocupam toda a extensão:** o mini de estilo vira **swatch de material completo** (textura tileada 1:1 em toda a área do mini, sem interior preto); o fundo escuro no hero permanece **somente** como caso de distorção (decisão do usuário: "o fundo preto deve ser somente para aquelas onde não é possível exibir sem alterar o aspecto") — parede da rodada 58 inalterada.
+- **R59-6 Marca fora das configurações:** o eyebrow "Art in Frame" sai do hub (tela de configurações); títulos de tela mantêm.
+- **R59-7 Posicionamento:** cards do hub e hint dos submenus reancorados — cards verticalmente centrais, hint próximo ao fundo acima do "Voltar" (evita o bloco superior desproporcional com vazio grande abaixo).
+- **R59-8 Espessura de bordas em px de design:** strokes do `HomeCta` usavam `dp` (4–6 px físicos em densidade 2) contra o spec da rodada 52/Figma (2 px inside) — tudo passa a `2.aif` (px de design), verificando contra o protótipo.
+- **Auditoria live (limitações):** home/hub/submenus/miniaturas capturados na tvbox; o ciclo hero por estilo não foi capturado de forma confiável (injeção de `input tap`/`keyevent` instável no aparelho com o usuário operando); observações ao vivo do usuário prevalecem como evidência.
+
 Gates reexecutados após cada rodada: todos passando (§6).
 
 ---
@@ -401,4 +412,4 @@ Escopo: todos os 8 frames de usuário (home, screensaver normal/escurecido, hub,
 
 ---
 
-*Etapa 2 da esteira SDLC, v1.56. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*
+*Etapa 2 da esteira SDLC, v1.57. Próxima etapa após reaprovação: Etapa 3 — Arquitetura (`sdlc-arquitetura`).*

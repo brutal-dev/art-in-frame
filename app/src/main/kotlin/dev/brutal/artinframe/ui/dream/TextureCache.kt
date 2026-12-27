@@ -86,9 +86,9 @@ object TextureCache {
         }
 
     /**
-     * Placa da legenda (RF-04, rodada 51): bitmap quadrado 620² com o gradiente radial
-     * (paradas 0→0,5 · 0,65→0,5 · 1→0) assado em software; quem desenha escala para
-     * 1240×44 px de design (falloff elíptico 360º). Cacheado por largura efetiva.
+     * Placa da legenda (RF-04, rodada 51 + rodada 59 R59-3): bitmap quadrado 620² com o
+     * gradiente radial (paradas 0→0,65 · 0,65→0,65 · 1→0) assado em software; quem desenha
+     * escala para 1240×56 px de design (falloff elíptico 360º). Cacheado por largura efetiva.
      */
     fun plate(
         context: Context,
@@ -106,7 +106,7 @@ object TextureCache {
                     s / 2f,
                     s / 2f,
                     s / 2f,
-                    intArrayOf(0x80000000.toInt(), 0x80000000.toInt(), 0x00000000),
+                    intArrayOf(0xA6000000.toInt(), 0xA6000000.toInt(), 0x00000000),
                     floatArrayOf(0f, 0.65f, 1f),
                     Shader.TileMode.CLAMP,
                 )

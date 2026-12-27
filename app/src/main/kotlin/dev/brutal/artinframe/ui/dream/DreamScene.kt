@@ -177,10 +177,10 @@ private fun CaptionLayer(
         if (hasFrame) {
             layout.screen.height - layout.bandPx / 2f
         } else {
-            layout.screen.height - 22f * scale
+            layout.screen.height - 28f * scale
         }
     val halfW = 620f * scale // placa 1240 px de design (rodada 51)
-    val halfH = 22f * scale // placa 44 px de design
+    val halfH = 28f * scale // placa 56 px de design (rodada 59 R59-3: 44→56)
     val sidePad = with(density) { (120f * scale).toDp() }
     val text = remember(art.id) { "${art.title} · ${art.artist} · ${art.year} · ${art.museum}" }
     val plate = remember(scale) { TextureCache.plate(context, scale) }

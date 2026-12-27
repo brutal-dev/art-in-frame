@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -184,48 +185,41 @@ private fun HomeCta(
     val focusRequester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (initialFocus) focusRequester.requestFocus() }
-    // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE 2 px; foco = anel (gold: on-primary
-    // visível sobre o fill; dark: acento) + espessura como cue adicional de foco.
-    // Rodada 57 (D1): cue de foco de alta visibilidade sobre o fill dourado — anel externo
-    // no accent (largura fixa 3 dp, transparente sem foco: sem shift de layout; o anel
-    // interno onPrimary da rodada 52 permanece como reforço).
+    // RF-16/rodada 52: raio 12, altura 70, stroke INSIDE 2 px de design.
+    // Rodada 59 (R59-2/R59-8): anel externo em dp removido (lido como "selecionado" e
+    // espesso demais em densidade 2 — spec Figma = 2 px inside); foco = stroke de 2 px de
+    // design com cor por fill para contraste alto (dourado → onPrimary escuro; escuro →
+    // accent); sem foco: dourado limpo, escuro com borderControl.
     Box(
-        Modifier.border(
-            width = 3.dp,
-            color = if (focused) AifColors.accent else Color.Transparent,
-            shape = RoundedCornerShape(AifRadii.card.aif),
-        ),
+        Modifier
+            .focusRequester(focusRequester)
+            .focusTarget()
+            .onFocusChanged { focused = it.isFocused }
+            .height(70.aif)
+            .clip(RoundedCornerShape(AifRadii.card.aif))
+            .background(if (primary) AifColors.accent else AifColors.card)
+            .border(
+                width = 2.aif,
+                color =
+                    when {
+                        focused && primary -> AifColors.onPrimary
+                        focused -> AifColors.accent
+                        primary -> Color.Transparent
+                        else -> AifColors.borderControl
+                    },
+                shape = RoundedCornerShape(AifRadii.card.aif),
+            ).clickable { onClick() }
+            .padding(horizontal = 40.aif),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .focusRequester(focusRequester)
-                .focusTarget()
-                .onFocusChanged { focused = it.isFocused }
-                .height(70.aif)
-                .clip(RoundedCornerShape(AifRadii.card.aif))
-                .background(if (primary) AifColors.accent else AifColors.card)
-                .border(
-                    width = if (focused) 3.dp else 2.dp,
-                    color =
-                        when {
-                            primary -> AifColors.onPrimary
-                            focused -> AifColors.accent
-                            else -> AifColors.borderControl
-                        },
-                    shape = RoundedCornerShape(AifRadii.card.aif),
-                ).clickable { onClick() }
-                .padding(horizontal = 40.aif),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = text,
-                style =
-                    LocalAifType.current.control.copy(
-                        color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
-                        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
-                    ),
-            )
-        }
+        Text(
+            text = text,
+            style =
+                LocalAifType.current.control.copy(
+                    color = if (primary) AifColors.onPrimary else AifColors.textPrimary,
+                    fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                ),
+        )
     }
 }
 
@@ -265,16 +259,19 @@ fun HubScreen(
     onBack: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
+        // R59-6: marca "Art in Frame" removida das telas de configuração (ficava desproporcionada
+        // sobre o título). R59-7: título no topo, cards centrados no espaço restante e a dica
+        // ancorada perto do fundo, acima do "Voltar".
         Column(
-            Modifier.padding(start = 96.aif, end = 96.aif, top = 72.aif),
-            verticalArrangement = Arrangement.spacedBy(12.aif),
+            Modifier
+                .fillMaxSize()
+                .padding(start = 96.aif, end = 96.aif, top = 72.aif, bottom = 120.aif),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.aif)) {
-                Text(stringResource(R.string.app_name), style = LocalAifType.current.eyebrow)
-                Text(stringResource(R.string.hub_title), style = LocalAifType.current.screenTitle)
-            }
+            Text(stringResource(R.string.hub_title), style = LocalAifType.current.screenTitle)
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -325,7 +322,12 @@ fun SubmenuScreen(
             else -> R.string.sub_sistema_title
         }
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
-        Column(Modifier.padding(start = 96.aif, end = 96.aif, top = 72.aif)) {
+        // R59-7: dica ancorada perto do fundo (acima do "Voltar"), em vez de colada às rows.
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(start = 96.aif, end = 96.aif, top = 72.aif, bottom = 120.aif),
+        ) {
             Text(stringResource(titleRes), style = LocalAifType.current.screenTitle)
             Column(
                 Modifier
@@ -335,7 +337,8 @@ fun SubmenuScreen(
             ) {
                 SubmenuRows(screen, settings, catalog, effectiveWorkType, onUpdate)
             }
-            Text(stringResource(R.string.submenu_hint), style = LocalAifType.current.sublabel, modifier = Modifier.padding(top = 12.aif))
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.submenu_hint), style = LocalAifType.current.sublabel)
         }
         VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 48.aif, bottom = 42.aif))
     }
