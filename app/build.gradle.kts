@@ -20,8 +20,10 @@ android {
     compileSdkMinor = 2
 
     // Etapa 8 (F-04 / stack android-tv "Distribuição"): a chave de release NUNCA entra no
-    // repositório — o CI a injeta via segredos (GitHub Actions secrets) como gradle properties.
-    // Sem as properties, o bundleRelease sai NÃO assinado (documentado em docs/08-deploy.md).
+    // repositório — CI removido e declarado NÃO aplicável ao projeto (decisão do usuário
+    // 2026-12-28): a assinatura usa gradle properties LOCAIS (gradle.properties gitignored
+    // ou -P na linha de comando). Sem as properties, o bundleRelease sai NÃO assinado
+    // (procedimento em docs/08-deploy.md §3.1).
     val hasReleaseSigning = providers.gradleProperty("AIF_KEYSTORE").isPresent
 
     signingConfigs {

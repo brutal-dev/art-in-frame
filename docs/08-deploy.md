@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-26 · **Skill:** `sdlc-devops` · **Entradas:** `docs/03-arquitetura.md`, `docs/06-testes.md` (matriz §3), `docs/07-seguranca.md`, perfil `sdlc-arquitetura/stacks/android-tv.md` §"Distribuição".
 
-**Natureza:** cliente Android TV puro (open source, sem servidor). "Deploy" aqui = **publicação do artefato** (GitHub Release); não há servidor próprio para deployar. **Atualização 2026-12-28:** o pipeline CI foi **removido do projeto por decisão do usuário** ("Deixe o CI fora desse projeto, não é necessário") — a publicação passa a ser manual (§3) e o gate de qualidade é a matriz local de testes (§1.1 / `docs/06-testes.md` §7.3). Regra da skill: **nenhuma ação de produção/deploy sem confirmação do usuário** — por isso nenhum Release foi criado nesta etapa (pendência §6).
+**Natureza:** cliente Android TV puro (open source, sem servidor). "Deploy" aqui = **publicação do artefato** (GitHub Release); não há servidor próprio para deployar. **Atualização 2026-12-28:** o pipeline CI foi **removido do projeto e a esteira de CI/CD foi declarada NÃO aplicável por decisão do usuário** ("Deixe o CI fora desse projeto, não é necessário") — a publicação passa a ser **manual** (§3) e o gate de qualidade é a matriz local de testes (§1 / `docs/06-testes.md` §7.3). Regra da skill: **nenhuma ação de produção/deploy sem confirmação do usuário** — por isso nenhum Release foi criado nesta etapa (pendência §6).
 
 ---
 
@@ -29,36 +29,38 @@ Ordem da matriz (`docs/06-testes.md` §3), com falha em qualquer etapa bloqueand
 
 ## 2. Custo (antes de criar recursos — regra da skill)
 
+- **CI removido (2026-12-28, decisão do usuário):** sem custo de Actions (nenhum workflow existe); gate = matriz local (máquina do desenvolvedor) + auditoria OSV manual (`scripts/osv-audit.py`). Registro histórico abaixo (pipeline que existiu até 2026-12-28):
 - **GitHub Free, repositório privado:** 2.000 min/mês de Actions + 500 MB de artefatos (github.com/pricing). Jobs 1–3, 5–7 ≈ 3–6 min cada com cache; job 4 ≈ 10–15 min.
-- Estimativa: pushes diários sem `connected` ≈ 20–30 min/dia → cabe no orçamento; `connected` semanal + por tag adiciona ~15 min cada.
 - Se o repo tornar-se **público**, minutos e armazenamento ficam ilimitados (runners Linux maiores disponíveis).
 - Nenhuma infraestrutura externa criada nesta etapa (sem servidor, sem CDN pago). Catálogo remoto (F-05) = decisão §6.
 
 ## 3. Como publicar
 
-1. **Assinatura de release (F-04):** a chave **nunca** entra no repositório. Segredos esperados no cofre do provedor (GitHub Actions secrets): `AIF_KEYSTORE_BASE64`, `AIF_KEYSTORE_PASSWORD`, `AIF_KEY_ALIAS`, `AIF_KEY_PASSWORD`. Sem eles, `bundleRelease` sai **não assinado** (aviso `::notice::` no log) — aceitável para APK de sideload debug, **não** para Play.
-   - Gerar a chave localmente (fora do repo): `keytool -genkeypair -v -keystore release.jks -alias art-in-frame -keyalg RSA -keysize 2048 -validity 10000`; exportar base64 e colar nos secrets. **Nunca commitar `release.jks`.**
-2. **Tag e Release (manual após a remoção do CI, 2026-12-28):** rodar a matriz local (§1.1) + `python scripts/osv-audit.py` (auditoria de dependências — substitui o job OSV do CI removido; ver `docs/07-seguranca.md` §9.3) → `git tag v0.x.y && git push origin v0.x.y` → criar o GitHub Release manualmente (`gh release create v0.x.y <apk> <aab>` ou UI do GitHub) com `app-debug.apk` + `app-release.aab`.
-3. **Rollback:** `gh release delete v0.x.y --cleanup-tag` e re-publicar a tag anterior re-executando o `publish` (disparo manual na tag antiga) ou restaurando o artefato da release anterior (retenção 14 dias). Para código: `git revert` + nova tag.
-4. **Teste de restauração:** clonar o repo limpo (`git clone`), rodar `./gradlew testDebugUnitTest connectedDebugAndroidTest bundleRelease` e comparar SHA-256 do AAB com o registrado no log do pipeline. **Pendente:** primeiro Release real (ação de produção — exige confirmação do usuário, §6).
+1. **Assinatura de release (F-04):** a chave **nunca** entra no repositório. Com o CI removido (2026-12-28), a assinatura usa **gradle properties locais** (`app/build.gradle.kts`: `AIF_KEYSTORE` = caminho do keystore, `AIF_KEYSTORE_PASSWORD`, `AIF_KEY_ALIAS`, `AIF_KEY_PASSWORD`), passadas via `gradle.properties` local (gitignored) ou `-P` na linha de comando. Sem as properties, `bundleRelease` sai **não assinado** — aceitável para APK de sideload debug, **não** para Play.
+   - Gerar a chave localmente (fora do repo): `keytool -genkeypair -v -keystore release.jks -alias art-in-frame -keyalg RSA -keysize 2048 -validity 10000`. **Nunca commitar `release.jks`** (verificado na Etapa 7: varredura de histórico = 0 arquivos de chave).
+2. **Tag e Release (manual após a remoção do CI, 2026-12-28):** rodar a matriz local (§1) + `python scripts/osv-audit.py` (auditoria de dependências — substitui o job OSV do CI removido; ver `docs/07-seguranca.md` §9.3) → `git tag v0.x.y && git push origin v0.x.y` → criar o GitHub Release manualmente (`gh release create v0.x.y <apk> <aab>` ou UI do GitHub) com `app-debug.apk` + `app-release.aab`.
+3. **Rollback:** `gh release delete v0.x.y --cleanup-tag` + apagar a tag (`git push origin :refs/tags/v0.x.y`); para código: `git revert` + nova tag. Artefato: rebuild a partir da tag anterior (matriz local + `bundleRelease`) ou re-upload do artefato anterior, se disponível localmente (sem retenção de artefatos de CI após 2026-12-28).
+4. **Teste de restauração:** clonar o repo limpo (`git clone`), rodar `./gradlew testDebugUnitTest bundleRelease` e comparar o SHA-256 do AAB com o registrado nas **notas de release** (manuais — não há mais log de pipeline). **Pendente:** primeiro Release real (ação de produção — exige confirmação do usuário, §6).
 
 ## 4. Backup
 
-- **Código/histórico:** o próprio GitHub (repo remoto) é o backup; tag anotada `v0.1.0` já publicada.
-- **Artefatos:** uploads do job `build` (14 dias) + assets do Release (permanentes).
-- **Segredos:** somente no cofre do provedor; nada no repo (verificado na Etapa 7: varredura de histórico = 0).
+- **Código/histórico:** o próprio GitHub (repo remoto) é o backup; tag anotada `v0.1.0` já publicada (aponta para a raiz `d8e1102`, válida após a reescrita do histórico para inglês em 2026-12-28 — o remoto é a fonte da verdade).
+- **Artefatos:** assets do GitHub Release (permanentes — upload manual; sem retenção de artefatos de CI após a remoção do pipeline em 2026-12-28).
+- **Segredos:** somente fora do repo (keystore de release local, gitignored); nada no repo (verificado na Etapa 7: varredura de histórico reescrito = 0).
 
 ## 5. Monitoramento e alertas
 
 - **Sem telemetria no app** (RNF-07 zero dados pessoais — decisão de produto): não há health check de servidor nem crash reporting embutido.
-- Monitoramento ativo = **status do pipeline** (aba Actions) + notificações do GitHub para falhas de workflow (habilitar watch do repo → Actions). Alertas de falha do `publish`/`connected` chegam por e-mail/notification do GitHub.
+- Monitoramento ativo = **GitHub** (Releases/tags do repo + notificações); sem CI/CD após 2026-12-28 (não há workflows cujas falhas alertar).
 - HTTPS/abuse: quando o catálogo remoto (F-05) existir, hospedar em CDN com HTTPS por padrão (GitHub Pages/raw já são HTTPS); sem WAF necessário (arquivo estático público, sem mutação).
 
 ## 6. Decisões do usuário (2026-12-26, junto com a aprovação da Etapa 8)
 
-1. **Canal de distribuição: GitHub Releases** (sideload APK — padrão open source, gratuito; pipeline já pronto). Play (AAB + conta dev + faixas de teste) e F-Droid ficam como opções futuras.
-2. **Repo: manter privado por ora.** Badge de CI e minutos ilimitados do Actions dependem de público; rename (repo/pacote) é decisão futura do usuário.
-3. **Chave de release: manter não assinado por ora.** Procedimento para ativar quando fizer sentido: §3.1 (gerar `release.jks` fora do repo + 4 secrets no CI).
+> **Atualização 2026-12-28:** as decisões abaixo seguem válidas, exceto a parte de CI — o pipeline foi **removido e a esteira de CI/CD declarada NÃO aplicável** ao projeto; o repositório tornará-se **público** (portfólio pessoal — decisão do usuário).
+
+1. **Canal de distribuição: GitHub Releases** (sideload APK — padrão open source, gratuito; publicação manual §3 após a remoção do CI). Play (AAB + conta dev + faixas de teste) e F-Droid ficam como opções futuras.
+2. **Repo: será tornado público** (decisão do usuário 2026-12-28 — portfólio pessoal). Renome (repo/pacote) é decisão futura do usuário.
+3. **Chave de release: manter não assinado por ora.** Procedimento para ativar quando fizer sentido: §3.1 (gerar `release.jks` fora do repo + gradle properties locais).
 4. **Catálogo remoto (F-05): bloqueado pelo repo privado** — release asset e `raw.githubusercontent` exigem autenticação que o app não tem; GitHub Pages exige repo público. Adiado até o repo tornar-se público (ou o usuário fornecer host). Endurecimento do lado app já preparado na Etapa 7 (whitelist `res:`/`https://`).
 5. **Verificação em dispositivo físico** (RNF-01 re-medição, trigger de dream pelo sistema, D-pad avançado): roteiro §7, execução no aparelho do usuário.
 6. **Rollback real: primeiro Release** (ação de produção com confirmação separada — aprovado pelo usuário adiar o teste para esse momento).
