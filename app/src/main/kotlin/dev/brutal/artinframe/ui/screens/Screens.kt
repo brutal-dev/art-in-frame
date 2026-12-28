@@ -1,6 +1,7 @@
 package dev.brutal.artinframe.ui.screens
 
 import android.os.SystemClock
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,7 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,6 +38,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -42,9 +47,12 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import dev.brutal.artinframe.R
@@ -62,10 +70,8 @@ import dev.brutal.artinframe.domain.UiLanguage
 import dev.brutal.artinframe.domain.WorkTypeFilter
 import dev.brutal.artinframe.ui.components.AifChip
 import dev.brutal.artinframe.ui.components.AifSwitch
-import dev.brutal.artinframe.ui.components.FrameThumb
 import dev.brutal.artinframe.ui.components.HubCard
 import dev.brutal.artinframe.ui.components.SettingRow
-import dev.brutal.artinframe.ui.components.ThumbTextures
 import dev.brutal.artinframe.ui.components.VoltarButton
 import dev.brutal.artinframe.ui.dream.DreamScene
 import dev.brutal.artinframe.ui.dream.TextureCache
@@ -79,6 +85,7 @@ import dev.brutal.artinframe.ui.theme.aif
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.math.roundToInt
 
 /** Telas do fluxo (RF-14/15/16): home → hub → 4 submenus; preview in-app do screensaver. */
 enum class AifScreen { HOME, HUB, MOLDURA, TELA, OBRA, SISTEMA, PREVIEW }
@@ -182,9 +189,16 @@ fun HomeScreen(
             }
         }
         // Stack de prévias empilhadas (rodadas 40–41): mini DreamScene 460×259 por estilo.
-        PreviewMini(FrameStyle.NOGUEIRA, artworks.getOrNull(3), 1120, 240, imageLoader)
-        PreviewMini(FrameStyle.DOURADA_BARROCA, artworks.getOrNull(0), 1230, 370, imageLoader)
-        PreviewMini(FrameStyle.CARVALHO, artworks.getOrNull(1), 1340, 500, imageLoader)
+        // R82: os 4 estilos aprovados (nogueira, barroca, carvalho, preta) e bandas como
+        // miniatura fiel do look de tela cheia (`miniatureFrame`).
+        // R83: geometria da pilha rebalanceada em relação aos demais componentes — margem
+        // direita ≈96 px (antes o último cartão colava na borda, ~10 px), cascata centrada
+        // verticalmente (passo 120) e passo horizontal 90 para a pilha respirar entre a
+        // coluna esquerda (CTAs terminam ≈1000) e a borda direita.
+        PreviewMini(FrameStyle.NOGUEIRA, artworks.getOrNull(3), 1094, 230, imageLoader)
+        PreviewMini(FrameStyle.DOURADA_BARROCA, artworks.getOrNull(0), 1184, 350, imageLoader)
+        PreviewMini(FrameStyle.CARVALHO, artworks.getOrNull(1), 1274, 470, imageLoader)
+        PreviewMini(FrameStyle.PRETA, artworks.getOrNull(2), 1364, 590, imageLoader)
     }
 }
 
@@ -301,7 +315,103 @@ private fun BoxScope.PreviewMini(
             // Prévias empilhadas da home: obra full-bleed preenchendo a abertura (protótipo
             // rodada 41); o screensaver real (PreviewScreen/ArtDreamService) segue o fillMode.
             coverArtwork = true,
+            // R82: bandas da moldura como miniatura fiel do look aprovado em tela cheia.
+            miniatureFrame = true,
         )
+    }
+}
+
+/**
+ * R87: opção de moldura nas configurações = **SOMENTE o material/cor** da moldura
+ * (decisão do usuário: "a prévia deve exibir SOMENTE O MATERIAL/COR da moldura, para
+ * facilitar o diferencial") — o swatch (144×78) tileia o material da moldura 1:1 (pedaço
+ * pequeno do width da textura, ~80–100% da altura da seção transversal); sem obra, sem
+ * imagem reduzida. A prévia da tela inteira vive na home.
+ */
+@Composable
+private fun FrameThumb(
+    style: FrameStyle,
+    selected: Boolean,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    // Rodada 60 (R60-1): a mini clicável também mostra o foco D-pad (anel accent 3 px).
+    var focused by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var material by remember(style) { mutableStateOf<ImageBitmap?>(null) }
+    // Rodada 57 (D1, docs/09-audit-tvbox.md): decodificação fora da main thread, cache por estilo.
+    LaunchedEffect(style) { material = TextureCache.thumbHorizontal(context, style) }
+    Column(
+        modifier = modifier.onFocusChanged { focused = it.isFocused },
+        verticalArrangement = Arrangement.spacedBy(2.aif),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        Box(
+            Modifier
+                .size(144.aif, 78.aif)
+                .clip(RoundedCornerShape(2.aif))
+                .then(
+                    if (selected || focused) {
+                        Modifier.border(
+                            if (focused) 3.aif else 2.aif,
+                            AifColors.accent,
+                            RoundedCornerShape(2.aif),
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                // R87: material 1:1; "sem moldura" mostra o matte (ivôreo) como o swatch
+                // anterior (R59) — não há textura de moldura para tilear.
+                val m = material
+                when {
+                    m != null -> drawTiledMaterial(m)
+                    style == FrameStyle.SEM_MOLDURA -> drawRect(AifColors.matte)
+                    else -> drawRect(AifColors.card)
+                }
+            }
+            if (selected) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 2.aif, end = 8.aif)
+                        .size(24.aif)
+                        .clip(CircleShape)
+                        .background(AifColors.accent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_check),
+                        contentDescription = null,
+                        tint = AifColors.onPrimary,
+                        modifier = Modifier.size(14.aif),
+                    )
+                }
+            }
+        }
+        Text(label, style = LocalAifType.current.nav.copy(color = AifColors.textSecondary))
+    }
+}
+
+/** Tileia o material 1:1 no swatch (convenção do `drawTiled` do DreamScene). */
+private fun DrawScope.drawTiledMaterial(bitmap: ImageBitmap) {
+    var y = 0f
+    while (y < size.height) {
+        var x = 0f
+        while (x < size.width) {
+            val dw = minOf(bitmap.width.toFloat(), size.width - x).toInt()
+            val dh = minOf(bitmap.height.toFloat(), size.height - y).toInt()
+            drawImage(
+                bitmap,
+                srcSize = IntSize(dw, dh),
+                dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+                dstSize = IntSize(dw, dh),
+            )
+            x += bitmap.width
+        }
+        y += bitmap.height
     }
 }
 
@@ -426,7 +536,8 @@ private fun SubmenuRows(
             val styles = FrameStyle.entries
             SettingRow(
                 iconRes = R.drawable.ic_frame,
-                title = stringResource(R.string.card_moldura),
+                // R86: "Tipo da moldura" — o título da row repetia "Moldura" do submenu.
+                title = stringResource(R.string.row_moldura_title),
                 sublabel = stringResource(R.string.row_moldura_sub),
                 initialFocus = true,
                 restoreId = 200,
@@ -445,7 +556,6 @@ private fun SubmenuRows(
                             style = style,
                             selected = style == settings.frameStyle,
                             label = stringResource(frameStyleLabel(style)),
-                            textures = rememberThumbTextures(style),
                             modifier = Modifier.clickable { onUpdate(settings.copy(frameStyle = style)) },
                         )
                     }
@@ -687,16 +797,6 @@ private fun FocusableSwitch(
     ) {
         AifSwitch(checked = checked)
     }
-}
-
-@Composable
-private fun rememberThumbTextures(style: FrameStyle): ThumbTextures? {
-    val context = LocalContext.current
-    var textures by remember(style) { mutableStateOf<ThumbTextures?>(null) }
-    // Rodada 57 (D1, docs/09-audit-tvbox.md): decodificação fora da main thread com cache
-    // compartilhado por estilo; miniaturas desenham sem textura enquanto carregam.
-    LaunchedEffect(style) { textures = TextureCache.thumbs(context, style) }
-    return textures
 }
 
 /** Preview in-app do screensaver (RF-16 "Pré-visualizar"): composição real com a configuração atual. */

@@ -65,6 +65,7 @@ import dev.brutal.artinframe.domain.SlideshowState
 import dev.brutal.artinframe.domain.imageUrlFor
 import dev.brutal.artinframe.ui.theme.AifColors
 import dev.brutal.artinframe.ui.theme.LocalAifType
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -82,6 +83,11 @@ import kotlin.math.roundToInt
  * full-bleed, independentemente do `fillMode` — as prévias mostram o look "cheio" do
  * protótipo (docs/02-ux-ui.md rodada 41: obra full-bleed na abertura). O screensaver real
  * (ArtDreamService/PreviewScreen) não usa este flag e segue o `fillMode` do usuário.
+ *
+ * [miniatureFrame] (R82, prévias empilhadas da home): as bandas da moldura renderizam a
+ * MINIATURA fiel do look aprovado em tela cheia (seção recortada às BAND_PX linhas e
+ * escalada; tile repetido na mesma escala) — sem isto a banda fina do mini recortava só a
+ * borda externa da seção e lia como pedra cinzenta. O screensaver real não usa este flag.
  */
 @Composable
 fun DreamScene(
@@ -91,6 +97,7 @@ fun DreamScene(
     imageLoader: ImageLoader,
     modifier: Modifier = Modifier,
     coverArtwork: Boolean = false,
+    miniatureFrame: Boolean = false,
 ) {
     val context = LocalContext.current
     val spec = remember(settings) { RenderSpec.from(settings) }
@@ -175,12 +182,16 @@ fun DreamScene(
                     layout,
                     b,
                     scaleSection = spec.frameStyle == FrameStyle.DOURADA_BARROCA,
+                    miniature = miniatureFrame,
                 )
             }
             if (layout.hasFrame) drawFrameLighting(layout, spec.frameStyle)
             // R66: medalhão de canto como CAMADA SUPERIOR — sobreposto ao passepartout
             // e à pintura (camada acima), depois da luz para não ser escurecido.
-            if (baroqueCorners.isNotEmpty()) drawBaroqueCorners(layout, baroqueCorners)
+            // R82: na miniatura (prévias empilhadas da home) o medalhão NÃO é desenhado —
+            // a 76 px sobre a banda de 13 px lia como notch/defeito ("miniatura bugada");
+            // o detalhe do medalhão é do herói em tela cheia.
+            if (baroqueCorners.isNotEmpty() && !miniatureFrame) drawBaroqueCorners(layout, baroqueCorners)
             drawRect(
                 color = Color.Black.copy(alpha = (1f - slide.dimFactor).coerceIn(0f, 1f)),
             )
@@ -316,6 +327,57 @@ private fun DrawScope.drawTiled(
 }
 
 /**
+ * R82: miniatura fiel do look 1:1 aprovado (prévias empilhadas da home): a seção
+ * transversal é RECORTADA às primeiras `BAND_PX` linhas (o que a tela cheia mostra a
+ * 1:1) e escalada por k = band/BAND_PX; o eixo do trilho repete o MESMO tile na mesma
+ * escala (como a tela cheia repete o tile 1:1). Sem isto, a banda fina do mini (≈13 px)
+ * mostrava só as primeiras 13 linhas da seção (borda externa → lia como pedra cinzenta).
+ */
+private fun DrawScope.drawTiledApproved(
+    bitmap: ImageBitmap,
+    rect: RenderBox,
+    horizontalStrip: Boolean,
+    k: Float,
+) {
+    val cross = if (horizontalStrip) bitmap.height.toFloat() else bitmap.width.toFloat()
+    val span = if (horizontalStrip) bitmap.width.toFloat() else bitmap.height.toFloat()
+    if (cross <= 0f || span <= 0f || k <= 0f) return
+    val srcCross = min(RenderGeometry.BAND_PX, cross).roundToInt()
+    val tileSpan = (span * k).roundToInt()
+    val ox = rect.x.roundToInt()
+    val oy = rect.y.roundToInt()
+    if (horizontalStrip) {
+        // R84: dimensão da banda coberta por inteiro (ceil) — sem lacuna de 0,4 px na
+        // costura com o matte na escala do mini.
+        val ceilH = ceil(rect.height).toInt()
+        var x = 0f
+        while (x < rect.width) {
+            drawImage(
+                bitmap,
+                srcOffset = IntOffset(0, 0),
+                srcSize = IntSize(bitmap.width, srcCross),
+                dstOffset = IntOffset(ox + x.roundToInt(), oy),
+                dstSize = IntSize(tileSpan, ceilH),
+            )
+            x += tileSpan
+        }
+    } else {
+        val ceilW = ceil(rect.width).toInt()
+        var y = 0f
+        while (y < rect.height) {
+            drawImage(
+                bitmap,
+                srcOffset = IntOffset(0, 0),
+                srcSize = IntSize(srcCross, bitmap.height),
+                dstOffset = IntOffset(ox, oy + y.roundToInt()),
+                dstSize = IntSize(ceilW, tileSpan),
+            )
+            y += tileSpan
+        }
+    }
+}
+
+/**
  * R66: medalhão de canto barroco — camada SUPERIOR sobre passepartout e pintura
  * (desenhado após o matte shadow). As 4 orientações pré-espelhadas são desenhadas sem
  * rotação; largura 2,8× a banda (o bitmap 314² é 2x do design → downscale nítido).
@@ -363,6 +425,7 @@ private fun DrawScope.drawFrameBands(
     layout: RenderGeometry.Layout,
     bands: DreamBands,
     scaleSection: Boolean,
+    miniature: Boolean = false,
 ) {
     val band = layout.bandPx
     if (band <= 0f) return
@@ -383,6 +446,14 @@ private fun DrawScope.drawFrameBands(
         drawTiledSection(bottom, bands.hAltB, RenderBox(0f, h - band, w, band), horizontalStrip = true)
         drawTiledSection(left, bands.vAltV, RenderBox(0f, band, band, h - 2f * band), horizontalStrip = false)
         drawTiledSection(right, bands.vAltR, RenderBox(w - band, band, band, h - 2f * band), horizontalStrip = false)
+    } else if (miniature) {
+        // R82: prévias empilhadas da home — miniatura fiel do look 1:1 aprovado (a seção é
+        // recortada às BAND_PX linhas e escalada por k; o tile repete na mesma escala).
+        val k = band / RenderGeometry.BAND_PX
+        drawTiledApproved(top, RenderBox(0f, 0f, w, band), horizontalStrip = true, k = k)
+        drawTiledApproved(bottom, RenderBox(0f, h - band, w, band), horizontalStrip = true, k = k)
+        drawTiledApproved(left, RenderBox(0f, band, band, h - 2f * band), horizontalStrip = false, k = k)
+        drawTiledApproved(right, RenderBox(w - band, band, band, h - 2f * band), horizontalStrip = false, k = k)
     } else {
         drawTiled(top, RenderBox(0f, 0f, w, band))
         drawTiled(bottom, RenderBox(0f, h - band, w, band))
@@ -421,6 +492,11 @@ private fun DrawScope.drawTiledSection(
     val scale = span / cross
     val tileW = max(1, (bitmap.width * scale).roundToInt())
     val tileH = max(1, (bitmap.height * scale).roundToInt())
+    // R84: a dimensão da seção (cross) cobre a banda INTEIRA (ceil) — com round-down o
+    // tile ficava 13 px numa banda de 13,4 e o loop desenhava uma SEGUNDA linha/coluna
+    // invadindo o passepartout ("topo e lado esquerdo duplicados" no mini barroco, R83).
+    // Em tela cheia (banda 56 exata) o comportamento é idêntico ao aprovado.
+    val dstCross = ceil(span).toInt()
     var row = 0
     var y = rect.y
     while (y < rect.bottom) {
@@ -431,12 +507,13 @@ private fun DrawScope.drawTiledSection(
             drawImage(
                 if (odd && alt != null) alt else bitmap,
                 dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
-                dstSize = IntSize(tileW, tileH),
+                dstSize =
+                    if (horizontalStrip) IntSize(tileW, dstCross) else IntSize(dstCross, tileH),
             )
-            x += tileW
+            x += if (horizontalStrip) tileW else dstCross
             col++
         }
-        y += tileH
+        y += if (horizontalStrip) dstCross else tileH
         row++
     }
 }

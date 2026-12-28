@@ -14,6 +14,7 @@
     <string name="hub_title">Configuración</string>
     <string name="card_moldura">Marco</string>
     <string name="card_moldura_sub">Estilo y pasepartout</string>
+    <string name="row_moldura_title">Tipo de moldura</string>
     <string name="card_tela">Pantalla</string>
     <string name="card_tela_sub">Preajuste, resolución, atenuación</string>
     <string name="card_obra">Obra</string>

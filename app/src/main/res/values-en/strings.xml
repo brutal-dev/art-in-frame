@@ -13,6 +13,7 @@
     <string name="hub_title">Settings</string>
     <string name="card_moldura">Frame</string>
     <string name="card_moldura_sub">Style and passepartout</string>
+    <string name="row_moldura_title">Frame type</string>
     <string name="card_tela">Screen</string>
     <string name="card_tela_sub">Preset, resolution, dimming</string>
     <string name="card_obra">Artwork</string>

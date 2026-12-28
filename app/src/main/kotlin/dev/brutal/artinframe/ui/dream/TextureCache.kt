@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import dev.brutal.artinframe.domain.FrameStyle
-import dev.brutal.artinframe.ui.components.ThumbTextures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -42,7 +41,21 @@ object TextureCache {
     )
 
     private val sceneCache = mutableMapOf<String, SceneTextures>()
-    private val thumbCache = mutableMapOf<FrameStyle, ThumbTextures>()
+    private val thumbCache = mutableMapOf<FrameStyle, ImageBitmap?>()
+
+    /**
+     * R87: material/cor da moldura para o swatch das opções (decisão do usuário: a prévia
+     * exibe SOMENTE o material — sem obra reduzida). Cacheado por estilo.
+     */
+    suspend fun thumbHorizontal(
+        context: Context,
+        style: FrameStyle,
+    ): ImageBitmap? =
+        withContext(Dispatchers.IO) {
+            thumbCache.getOrPut(style) {
+                DreamTokens.frameTextures(style)?.let { decodeBitmap(context, it.first).asImageBitmap() }
+            }
+        }
 
     /** Texturas da cena do screensaver por estilo (cacheado; decodifica fora da main thread). */
     suspend fun scene(
@@ -74,21 +87,6 @@ object TextureCache {
                     bandHAltB = hBmp?.let { flip(it, horizontal = true, vertical = true).asImageBitmap() },
                     bandVAltV = vBmp?.let { flip(it, horizontal = false, vertical = true).asImageBitmap() },
                     bandVAltR = vBmp?.let { flip(it, horizontal = true, vertical = true).asImageBitmap() },
-                )
-            }
-        }
-
-    /** Texturas das miniaturas de estilo (cacheado por estilo). */
-    suspend fun thumbs(
-        context: Context,
-        style: FrameStyle,
-    ): ThumbTextures =
-        withContext(Dispatchers.IO) {
-            thumbCache.getOrPut(style) {
-                val pair = DreamTokens.frameTextures(style)
-                ThumbTextures(
-                    horizontal = pair?.let { decode(context, it.first) },
-                    vertical = pair?.let { decode(context, it.second) },
                 )
             }
         }

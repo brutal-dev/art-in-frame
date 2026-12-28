@@ -20,6 +20,7 @@
     <string name="hub_title">Configurações</string>
     <string name="card_moldura">Moldura</string>
     <string name="card_moldura_sub">Estilo e passepartout</string>
+    <string name="row_moldura_title">Tipo da moldura</string>
     <string name="card_tela">Tela</string>
     <string name="card_tela_sub">Preset, resolução, escurecimento</string>
     <string name="card_obra">Obra</string>

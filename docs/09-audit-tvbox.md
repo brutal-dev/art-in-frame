@@ -233,3 +233,45 @@ Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58
 **Correção:** `drawFrameLighting` chamada DUAS vezes (duplicata) dobrava o overlay de teto; e o branco do topo (+6%/chamada) acinzentava o preto. Agora: chamada única + `drawFrameLighting(layout, style)` pula o overlay na PRETA (textura já carrega a luz do teto; demais estilos mantêm R68/R72).
 
 **Medição tvbox:** topo/esq/dir = 23.0/23.0/23.0 (iguais antes corrigido: topo mais alto). `r81_preta.png` + `r81_zoomtop.png`. Matriz verde. Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 82 — prévias empilhadas da home fielmente renderizadas (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Bug restante:** "O único bug que resta são das obras empilhadas. Atualize as molduras exibidas de acordo com o que aprovados. Se certifique que estão perfeitamente renderizadas."
+
+**Correção:** `miniatureFrame` no `DreamScene` + `drawTiledApproved()` (miniatura fiel do look 1:1 aprovado: seção recortada às BAND_PX linhas, escalada por k=band/BAND_PX); stack da home passa a ter os 4 estilos aprovados (preta adicionada). Tela cheia inalterada.
+
+**Audit (tvbox, `r82c_home.png` + `r82c_mini_*.png`):** nogueira lê como nogueira, carvalho como carvalho, barroca ouro com medalhões, preta preta; o "notch" do mini barroca era oclusão do cartão carvalho (design do empilhamento). Matriz verde. Pendente: aprovação.
+
+## Rodada 83 — mini barroca limpo + pilha rebalanceada (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R82:** "A miniatura que usa a moldura Barroca está bugada, corrija. Melhore o posicionamento da pilha de quadros em relação ao restante dos componentes."
+
+**Correções:** (1) zoom 10× na borda direita do mini barroca: o notch era o medalhão de canto (76 px sobre banda 13 px) expondo matte em degrau — `drawBaroqueCorners` pulado quando `miniatureFrame` (detalhe é do herói em tela cheia); bandas contínuas de ouro. (2) pilha colava na borda direita (~10 px) e caía abaixo da coluna; geometria nova: passo H 90 / V 120, início (1094,230) — margem direita ≈100 px, cascata centrada.
+
+**Audit (tvbox, `r83_home.png` + `r83_home_half.png` + `r83_stack_zoom.png`):** barroca limpo; 4 estilos fiéis; pilha balanceada em relação à coluna esquerda. Matriz verde. Pendente: aprovação.
+
+## Rodada 84 — duplicação de banda no mini barroca corrigida (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R83:** "o bug é visível aqui. O topo e o lado esquerdo da moldura estão duplicados, tomando o espaço do passepartout."
+
+**Causa raiz (probe de pixels):** no mini `band=13,4`; `drawTiledSection` arredondava o tile para 13 → 13 < 13,4 → segunda linha/coluna invadia o matte (topo/esquerda duplicados). Tela cheia `band=56` exata nunca ocorria o problema.
+
+**Correção:** cross-dim cobre a banda inteira (`ceil(span)`: mini 14, tela cheia 56 idêntico ao aprovado); mesmo cuidado no `drawTiledApproved` (lacuna 0,4 px). Tela cheia `band=56` exata nunca ocorria o problema.
+
+**Audit (tvbox):** probe banda 13 px → matte ivôreo 13 px → obra; zoom `r84b_bar_tl.png` canto limpo. Matriz verde. Pendente: aprovação.
+
+## Rodada 86 — opções = zoom do canto + row "Tipo da moldura" (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R85:** "As molduras devem ser exibidas [nas] opções, como estavam antes pegando um pedaço pequeno do width e 100 ou 80% do height." Entrevista: zoom do canto (L) exibindo apenas parte da moldura; "Sem a prévia de toda a tela, isso não faz sentido" (prévia inteira vive na home). Row não repete o título do submenu → "Tipo da moldura".
+
+**Implementação:** `frameZoom` novo parâmetro do `DreamScene` (banda/matte ×F; padrão 1 = geometria aprovada); swatch usa `frameZoom=4` (trilhos pequenos no width, ~100% do height + matte + pedaço da obra, mesmo código da home). Overflow+clip via Box abandonado (`size` coagido; janela centralizada). Strings `row_moldura_title` nos 3 locales.
+
+**Audit (tvbox, `r87_settings.png` + `r87_row_title.png`):** 5 swatches em zoom do canto (barroca com friso de ouro visível); row "Tipo da moldura". Matriz verde. Pendente: aprovação.
+
+## Rodada 87 — opções de Moldura = SOMENTE material/cor (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R86:** "Está péssimo. O quadro ficou reduzido em escala pra caber no preview. A prévia deve exibir SOMENTE O MATERIAL/COR da moldura, para facilitar o diferencial, pelo usuário."
+
+**Implementação:** swatch das opções = tile 1:1 do material da moldura (sem obra; "sem moldura" = matte ivôreo); `frameZoom` removido do `DreamScene` (geometria aprovada R84); `FrameThumb` sem artwork/imageLoader; `TextureCache.thumbHorizontal` cacheado. Prévia da tela inteira segue na home; row "Tipo da moldura" mantida (R86).
+
+**Audit (tvbox, `r87c_set_thumbs.png`):** 5 swatches de material distinguíveis (ivôreo, preta brush, carvalho, nogueira, barroca ouro). Matriz verde. Pendente: aprovação.

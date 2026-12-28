@@ -1,6 +1,5 @@
 package dev.brutal.artinframe.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,8 +31,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -44,10 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import dev.brutal.artinframe.R
-import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.ui.theme.AifColors
 import dev.brutal.artinframe.ui.theme.AifRadii
 import dev.brutal.artinframe.ui.theme.LocalAifType
@@ -351,119 +345,6 @@ fun VoltarButton(
         Text(text = stringResource(R.string.back), style = LocalAifType.current.nav)
     }
 }
-
-/**
- * Miniatura de estilo (144×78 + rótulo): zoom de canto com o material real do app
- * (bandas tileadas 1:1; barroco = camada-base única), passepartout em L, abertura e sombra
- * sobre a obra — mesma linguagem do protótipo (rodadas 21/32/41).
- */
-@Composable
-fun FrameThumb(
-    style: FrameStyle,
-    selected: Boolean,
-    label: String,
-    textures: ThumbTextures?,
-    modifier: Modifier = Modifier,
-) {
-    // Rodada 60 (R60-1): a mini clicável também mostra o foco D-pad (anel accent 3 px).
-    var focused by remember { mutableStateOf(false) }
-    Column(
-        modifier = modifier.onFocusChanged { focused = it.isFocused },
-        verticalArrangement = Arrangement.spacedBy(2.aif),
-        horizontalAlignment = Alignment.Start,
-    ) {
-        Box(
-            Modifier
-                .size(144.aif, 78.aif)
-                .then(
-                    if (selected || focused) {
-                        Modifier.border(
-                            if (focused) 3.aif else 2.aif,
-                            AifColors.accent,
-                            RoundedCornerShape(2.aif),
-                        )
-                    } else {
-                        Modifier
-                    },
-                ),
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                // Rodada 57 (D1): texturas chegam assíncronas (cache fora da main thread);
-                // enquanto carregam, o mini-moldura desenha sem textura (placeholder plano).
-                drawThumb(style, textures ?: ThumbTextures(null, null))
-            }
-            if (selected) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 2.aif, end = 8.aif)
-                        .size(24.aif)
-                        .clip(CircleShape)
-                        .background(AifColors.accent),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        tint = AifColors.onPrimary,
-                        modifier = Modifier.size(14.aif),
-                    )
-                }
-            }
-        }
-        Text(label, style = LocalAifType.current.nav.copy(color = AifColors.textSecondary))
-    }
-}
-
-/**
- * Desenha o mini do estilo (geometria do protótipo: banda 13.5, matte 9, abertura 121.5×55.5).
- * Rodada 59 (R59-5): o mini vira swatch de material completo — a textura da moldura tileada
- * 1:1 ocupa toda a extensão do mini (sem interior preto); o fundo escuro no hero permanece
- * somente como caso de distorção (decisão do usuário, rodada 59).
- */
-private fun DrawScope.drawThumb(
-    style: FrameStyle,
-    t: ThumbTextures,
-) {
-    when (style) {
-        FrameStyle.SEM_MOLDURA -> drawRect(AifColors.matte)
-        else ->
-            t.horizontal?.let { drawTiledInto(it, 0f, 0f, size.width, size.height) }
-                ?: drawRect(AifColors.card)
-    }
-}
-
-/** Tile 1:1 recortado na região (mesma convenção do DreamScene). */
-private fun DrawScope.drawTiledInto(
-    bitmap: ImageBitmap,
-    x: Float,
-    y: Float,
-    w: Float,
-    h: Float,
-) {
-    var cy = y
-    while (cy < y + h) {
-        var cx = x
-        while (cx < x + w) {
-            val dw = minOf(bitmap.width.toFloat(), x + w - cx).toInt()
-            val dh = minOf(bitmap.height.toFloat(), y + h - cy).toInt()
-            drawImage(
-                bitmap,
-                srcSize = IntSize(dw, dh),
-                dstOffset = IntOffset(cx.toInt(), cy.toInt()),
-                dstSize = IntSize(dw, dh),
-            )
-            cx += bitmap.width
-        }
-        cy += bitmap.height
-    }
-}
-
-/** Bitmaps de material para as miniaturas (decodificados uma vez por composição). */
-data class ThumbTextures(
-    val horizontal: ImageBitmap?,
-    val vertical: ImageBitmap?,
-)
 
 /**
  * Rodada 60 (R60-2): diálogo no padrão do app — card escuro com borda, tipografia Lora/
