@@ -2,11 +2,13 @@
 
 **Data:** 2026-12-26 · **Skill:** `sdlc-devops` · **Entradas:** `docs/03-arquitetura.md`, `docs/06-testes.md` (matriz §3), `docs/07-seguranca.md`, perfil `sdlc-arquitetura/stacks/android-tv.md` §"Distribuição".
 
-**Natureza:** cliente Android TV puro (open source, sem servidor). "Deploy" aqui = **publicação do artefato** (GitHub Release) + **pipeline CI repetível**; não há servidor próprio para deployar. Regra da skill: **nenhuma ação de produção/deploy sem confirmação do usuário** — por isso nenhum Release foi criado nesta etapa (pendência §6).
+**Natureza:** cliente Android TV puro (open source, sem servidor). "Deploy" aqui = **publicação do artefato** (GitHub Release); não há servidor próprio para deployar. **Atualização 2026-12-28:** o pipeline CI foi **removido do projeto por decisão do usuário** ("Deixe o CI fora desse projeto, não é necessário") — a publicação passa a ser manual (§3) e o gate de qualidade é a matriz local de testes (§1.1 / `docs/06-testes.md` §7.3). Regra da skill: **nenhuma ação de produção/deploy sem confirmação do usuário** — por isso nenhum Release foi criado nesta etapa (pendência §6).
 
 ---
 
 ## 1. Pipeline (`.github/workflows/ci.yml`)
+
+> **Removido em 2026-12-28 (decisão do usuário):** o workflow não existe mais; a tabela abaixo é registro histórico do pipeline que existiu até então. Gate atual = matriz local (`testDebugUnitTest`, `ktlintCheck`, `lintDebug`, `jacocoTestReport`, `assembleDebug`).
 
 Ordem da matriz (`docs/06-testes.md` §3), com falha em qualquer etapa bloqueando as seguintes (`needs`):
 
@@ -36,7 +38,7 @@ Ordem da matriz (`docs/06-testes.md` §3), com falha em qualquer etapa bloqueand
 
 1. **Assinatura de release (F-04):** a chave **nunca** entra no repositório. Segredos esperados no cofre do provedor (GitHub Actions secrets): `AIF_KEYSTORE_BASE64`, `AIF_KEYSTORE_PASSWORD`, `AIF_KEY_ALIAS`, `AIF_KEY_PASSWORD`. Sem eles, `bundleRelease` sai **não assinado** (aviso `::notice::` no log) — aceitável para APK de sideload debug, **não** para Play.
    - Gerar a chave localmente (fora do repo): `keytool -genkeypair -v -keystore release.jks -alias art-in-frame -keyalg RSA -keysize 2048 -validity 10000`; exportar base64 e colar nos secrets. **Nunca commitar `release.jks`.**
-2. **Tag e Release:** `git tag v0.x.y && git push origin v0.x.y` → pipeline roda completo (incl. `connected` na tag) → job `publish` cria o GitHub Release com `app-debug.apk` + `app-release.aab`.
+2. **Tag e Release (manual após a remoção do CI, 2026-12-28):** rodar a matriz local (§1.1) → `git tag v0.x.y && git push origin v0.x.y` → criar o GitHub Release manualmente (`gh release create v0.x.y <apk> <aab>` ou UI do GitHub) com `app-debug.apk` + `app-release.aab`.
 3. **Rollback:** `gh release delete v0.x.y --cleanup-tag` e re-publicar a tag anterior re-executando o `publish` (disparo manual na tag antiga) ou restaurando o artefato da release anterior (retenção 14 dias). Para código: `git revert` + nova tag.
 4. **Teste de restauração:** clonar o repo limpo (`git clone`), rodar `./gradlew testDebugUnitTest connectedDebugAndroidTest bundleRelease` e comparar SHA-256 do AAB com o registrado no log do pipeline. **Pendente:** primeiro Release real (ação de produção — exige confirmação do usuário, §6).
 

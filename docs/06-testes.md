@@ -89,7 +89,7 @@ Settings aceitas (`dream_component` lido de volta ✅); sleep (`keyevent 26`) + 
 ## 6. Pendências
 
 - **Etapa 7 (Segurança):** revisão de dependências (RNF-07) + `dependencyCheckAnalyze` (decisão 2026-12-26).
-- **Etapa 8 (DevOps):** pipeline CI com os mesmos comandos da matriz (falha se teste falhar); `ktlintCheck`; reautomação do D-pad em runner estável; verificação em dispositivo físico (RNF-01, dream, D-pad avançado). **Novo (2026-12-28):** job `connected` do CI falha no agendamento semanal (emulador no runner) — investigar/ajustar no runner (infra, não app).
+- **Etapa 8 (DevOps):** `ktlintCheck`; verificação em dispositivo físico (RNF-01, dream, D-pad avançado). **Atualizado (2026-12-28):** o pipeline CI foi **removido do projeto por decisão do usuário** ("Deixe o CI fora desse projeto, não é necessário") — gate atual = matriz local (§7.3); a pendência do job `connected` do runner ficou sem objeto.
 - Flag temporário da Etapa 2 (decisões do usuário): arte Turner da prévia 2 do stack, artefatos do herói, reload do cliente Figma.
 
 ## 7. Re-QA — rodadas 57–87 (2026-12-28)
@@ -126,7 +126,9 @@ Evidências em `logs/tvbox-debug-2026-12-28/` (gitignore): `r74b_label_zoom.png`
 
 ### 7.4 CI (passo 7 da skill: mesmos comandos, falha se teste falhar)
 
-`ci.yml`: cadeia `ktlint → unit → android-lint → connected (tag/dispatch/semanal) → coverage (gate LINE ≥70%) → dependency-audit (OSV) → build → publish (tag v*)`; comandos idênticos à matriz; `needs` bloqueia a cadeia se um teste falhar ✅. Observado no remoto (2026-12-28): push R82–87 **cancelado por concurrency** (push seguinte — não é falha); agendamento semanal falhou no job `connected` (emulador no runner — infra; corrigir na Etapa 8); demais jobs ✅.
+**Decisão do usuário (2026-12-28): o CI foi removido do projeto ("Deixe o CI fora desse projeto, não é necessário")** — `.github/workflows/ci.yml` deletado; a matriz local (`testDebugUnitTest`, `ktlintCheck`, `lintDebug`, `jacocoTestReport`, `assembleDebug`) permanece como gate desta sessão. O texto abaixo é registro histórico do pipeline que existiu até então.
+
+`ci.yml`: cadeia `ktlint → unit → android-lint → connected (tag/dispatch/semanal) → coverage (gate LINE ≥70%) → dependency-audit (OSV) → build → publish (tag v*)`; comandos idênticos à matriz; `needs` bloqueia a cadeia se um teste falhar ✅. Observado no remoto (2026-12-28): push R82–87 **cancelado por concurrency** (push seguinte — não é falha); agendamento semanal falhou no job `connected` (emulador no runner — infra); demais jobs ✅.
 
 ### 7.5 Defeitos
 
