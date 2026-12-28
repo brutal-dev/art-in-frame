@@ -30,6 +30,16 @@ object RenderGeometry {
      *  mais espessa dá destaque ao material e espaço para o detalhe da textura. */
     const val BAND_PX = 56f
 
+    /** R68: seção transversal (px de fonte) do trilho barroco — os strips e o medalhão de
+     *  canto são gerados a esta seção (molde, sem a linha branca de fundo); o render
+     *  desenha o medalhão a band/CROSS para que as fases das bandas e do canto coincidam
+     *  na junção. */
+    const val BARROQUE_CROSS_PX = 210f
+
+    /** R71: comprimento do strip barroco de fonte (4 períodos × 330 px) — o render deriva a
+     *  escala do medalhão da escala INTEIRA do tile (strip_px→tileW) para a fase coincidir. */
+    const val BARROQUE_STRIP_PX = 1320f
+
     /** RF-06: largura do passepartout por nível (decisão do usuário, 2026-12-23). */
     const val MATTE_FINA_PX = 32f
     const val MATTE_MEDIA_PX = 56f

@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -41,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -57,6 +63,7 @@ import dev.brutal.artinframe.domain.ResolutionPolicy
 import dev.brutal.artinframe.domain.SlidePhase
 import dev.brutal.artinframe.domain.SlideshowState
 import dev.brutal.artinframe.domain.imageUrlFor
+import dev.brutal.artinframe.ui.theme.AifColors
 import dev.brutal.artinframe.ui.theme.LocalAifType
 import kotlin.math.max
 import kotlin.math.min
@@ -114,7 +121,27 @@ fun DreamScene(
         val baroqueCorners = sceneTextures?.corners ?: emptyList()
         val matteTexture = sceneTextures?.matte
         val linenTexture = sceneTextures?.linen
-        val bandTextures = sceneTextures?.bandH?.let { h -> sceneTextures?.bandV?.let { v -> h to v } }
+        // R65: bandas + variantes espelhadas (base = espelho vertical do topo; direita =
+        // espelho horizontal da esquerda) — a moldura real é simétrica.
+        val bands =
+            sceneTextures?.let { st ->
+                val h = st.bandH
+                val v = st.bandV
+                if (h != null && v != null) {
+                    DreamBands(
+                        h,
+                        v,
+                        st.bandHFlipV,
+                        st.bandVFlipH,
+                        st.bandHAltH,
+                        st.bandHAltB,
+                        st.bandVAltV,
+                        st.bandVAltR,
+                    )
+                } else {
+                    null
+                }
+            }
 
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Color(DreamTokens.PAGE))
@@ -143,16 +170,17 @@ fun DreamScene(
         Canvas(Modifier.fillMaxSize()) {
             drawOpeningShadow(layout)
             linenTexture?.let { drawTiled(it, layout.opening) }
-            bandTextures?.let { (h, v) ->
+            bands?.let { b ->
                 drawFrameBands(
                     layout,
-                    h,
-                    v,
+                    b,
                     scaleSection = spec.frameStyle == FrameStyle.DOURADA_BARROCA,
                 )
             }
+            if (layout.hasFrame) drawFrameLighting(layout, spec.frameStyle)
+            // R66: medalhão de canto como CAMADA SUPERIOR — sobreposto ao passepartout
+            // e à pintura (camada acima), depois da luz para não ser escurecido.
             if (baroqueCorners.isNotEmpty()) drawBaroqueCorners(layout, baroqueCorners)
-            if (layout.matteActive) drawMatteShadow(layout)
             drawRect(
                 color = Color.Black.copy(alpha = (1f - slide.dimFactor).coerceIn(0f, 1f)),
             )
@@ -175,11 +203,12 @@ fun DreamScene(
 }
 
 /**
- * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–51 + 59 R59-3 + 60 R60-12): com
- * moldura, placa radial discreta (`caption-plaque` #000 @65%, falloff 360º) centrada no texto,
- * sobre a banda inferior (56 px de design); sem moldura, faixa translúcido ≤0.6 sobre a obra.
- * Texto Lora Regular 24 design px, uma linha com ellipsis, centrado na banda. Rodada 60:
- * surge/esvaece com alpha animado (`visible`) em vez de sumir abrupto.
+ * Legenda única da obra (RF-04, docs/02-ux-ui.md rodadas 45–65 + R74): com moldura, **placa
+ * de museu** — cartão ivôreo pequeno que abraça o texto (canto arredondado, hairline de
+ * latão, sombra suave que o separa do entalhe), centrado na banda inferior: parece etiqueta
+ * fixada na moldura, sem mancha escura sobre o relevo (a placa radial R45–R65 lia como
+ * defeito no barroco). Sem moldura, faixa translúcido ≤0.6 sobre a obra. Texto Lora, uma
+ * linha com ellipsis. Rodada 60: surge/esvaece com alpha animado (`visible`).
  */
 @Composable
 private fun CaptionLayer(
@@ -189,19 +218,8 @@ private fun CaptionLayer(
     visible: Boolean,
 ) {
     val scale = RenderGeometry.scaleFor(layout.screen.height.toInt())
-    val context = LocalContext.current
     val density = LocalDensity.current
-    val centerY =
-        if (hasFrame) {
-            layout.screen.height - layout.bandPx / 2f
-        } else {
-            layout.screen.height - 28f * scale
-        }
-    val halfW = 620f * scale // placa 1240 px de design (rodada 51)
-    val halfH = 28f * scale // placa 56 px de design (rodada 59 R59-3: 44→56)
-    val sidePad = with(density) { (120f * scale).toDp() }
     val text = remember(art.id) { "${art.title} · ${art.artist} · ${art.year} · ${art.museum}" }
-    val plate = remember(scale) { TextureCache.plate(context, scale) }
     // Rodada 60 (R60-12): fade in/out suave (~600 ms) — a legenda esvaece em vez de sumir.
     val captionAlpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
@@ -212,45 +230,63 @@ private fun CaptionLayer(
     // descartado (sai da semântica — `legenda_oculta_com_cartao_desligado` segue válido).
     if (visible || captionAlpha > 0f) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = captionAlpha }) {
-            Canvas(Modifier.fillMaxSize()) {
-                if (hasFrame) {
-                    // Rodada 57 (D2): placa ASSADA em software (bitmap quadrado escalado para
-                    // 1240×44 → falloff radial 360º, rodada 51). O gradiente radial sob escala Y
-                    // extrema não dependia de driver GPU na TV box (placa ausente no aparelho).
-                    plate?.let { p ->
-                        drawImage(
-                            p,
-                            dstOffset =
-                                IntOffset(
-                                    (layout.screen.centerX - halfW).roundToInt(),
-                                    (centerY - halfH).roundToInt(),
-                                ),
-                            dstSize = IntSize((2f * halfW).roundToInt(), (2f * halfH).roundToInt()),
-                        )
-                    }
-                } else {
+            if (hasFrame) {
+                // R74: placa de museu centrada na banda (altura 44 de design < banda 56: o
+                // entalhe aparece acima/abaixo do cartão; sombra o assenta no relevo).
+                val labelH = 44f * scale
+                val bottomPad = with(density) { ((layout.bandPx - labelH) / 2f).toDp() }
+                val padH = with(density) { (28f * scale).toDp() }
+                val padV = with(density) { (7f * scale).toDp() }
+                val radius = with(density) { (6f * scale).toDp() }
+                val maxW = with(density) { (1240f * scale).toDp() }
+                val shape = RoundedCornerShape(radius)
+                val labelBrush =
+                    Brush.verticalGradient(
+                        listOf(AifColors.captionLabelBgTop, AifColors.captionLabelBgBottom),
+                    )
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = bottomPad)
+                        .shadow(elevation = 5.dp, shape = shape, clip = false)
+                        .background(labelBrush, shape)
+                        .border(1.dp, AifColors.captionLabelEdge, shape)
+                        .widthIn(max = maxW)
+                        .padding(horizontal = padH, vertical = padV),
+                ) {
+                    Text(
+                        text = text,
+                        style = LocalAifType.current.caption.copy(color = AifColors.captionLabelInk),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                val centerY = layout.screen.height - 28f * scale
+                val halfH = 28f * scale
+                Canvas(Modifier.fillMaxSize()) {
                     drawRect(
                         color = Color.Black.copy(alpha = 0.5f),
                         topLeft = Offset(0f, centerY - halfH),
                         size = Size(layout.screen.width, 2f * halfH),
                     )
                 }
-            }
-            Box(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .offset(y = with(density) { (centerY - halfH).toDp() })
-                    .fillMaxWidth()
-                    .padding(horizontal = sidePad)
-                    .height(with(density) { (2f * halfH).toDp() }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = text,
-                    style = LocalAifType.current.caption,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Box(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = with(density) { (centerY - halfH).toDp() })
+                        .fillMaxWidth()
+                        .padding(horizontal = with(density) { (120f * scale).toDp() })
+                        .height(with(density) { (2f * halfH).toDp() }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = text,
+                        style = LocalAifType.current.caption,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -280,9 +316,9 @@ private fun DrawScope.drawTiled(
 }
 
 /**
- * Rodada 59 (R59-1): rosetas douradas nos 4 cantos da moldura barroca — cobrem a junção das
- * bandas (sem costura visível); as quatro orientações pré-espelhadas são desenhadas sem
- * rotação; largura 2,8× a banda preservando a proporção do crop (docs/02-ux-ui.md v1.57).
+ * R66: medalhão de canto barroco — camada SUPERIOR sobre passepartout e pintura
+ * (desenhado após o matte shadow). As 4 orientações pré-espelhadas são desenhadas sem
+ * rotação; largura 2,8× a banda (o bitmap 314² é 2x do design → downscale nítido).
  */
 private fun DrawScope.drawBaroqueCorners(
     layout: RenderGeometry.Layout,
@@ -292,7 +328,14 @@ private fun DrawScope.drawBaroqueCorners(
     if (band <= 0f || corners.size < 4) return
     val w = layout.screen.width
     val h = layout.screen.height
-    val dw = (band * 2.8f).roundToInt()
+    // R68: o medalhão é gerado a seção BARROQUE_CROSS_PX de fonte; R71: a escala é
+    // derivada do MESMO tile inteiro das bandas (tileW/1320), não de `band/216` em
+    // float — arredondar 1200·s e 1320·s independentemente desalinhava a fase na
+    // junção (invisível em 1080p, visível como tab/notch no mini da home).
+    val tileScale =
+        (RenderGeometry.BARROQUE_STRIP_PX * (band / RenderGeometry.BARROQUE_CROSS_PX)).roundToInt().toFloat() /
+            RenderGeometry.BARROQUE_STRIP_PX
+    val dw = (corners[0].width * tileScale).roundToInt()
     val aspect = corners[0].height.toFloat() / corners[0].width.toFloat()
     val dh = (dw * aspect).roundToInt()
     val offsets =
@@ -311,41 +354,64 @@ private fun DrawScope.drawBaroqueCorners(
     }
 }
 
-/** Bandas de moldura: top/bottom com a textura horizontal, laterais com a vertical. */
+/**
+ * Bandas de moldura: topo com a textura horizontal, base com o espelho vertical (R65 —
+ * a moldura é simétrica), laterais com a vertical, direita com o espelho horizontal. Sem o
+ * espelho, o perfil entalhado do lado oposto ficava invertido ("trilhos se invertem").
+ */
 private fun DrawScope.drawFrameBands(
     layout: RenderGeometry.Layout,
-    horizontal: ImageBitmap,
-    vertical: ImageBitmap,
+    bands: DreamBands,
     scaleSection: Boolean,
 ) {
     val band = layout.bandPx
     if (band <= 0f) return
     val w = layout.screen.width
     val h = layout.screen.height
+    val top = bands.h
+    val bottom = bands.hFlipV ?: bands.h
+    val left = bands.v
+    val right = bands.vFlipH ?: bands.v
     if (scaleSection) {
-        // Rodada 60 (R60-9): a seção transversal INTEIRA do trilho entalhado (147/171 px do
-        // strip) é mapeada na banda — o recorte 1:1 mostrava só a fatia lisa da borda do
-        // trilho e o entalhe interno ficava ilegível (feedback do usuário). Downscale nítido
-        // em qualquer resolução (banda 36*scale px).
-        drawTiledSection(horizontal, RenderBox(0f, 0f, w, band), horizontalStrip = true)
-        drawTiledSection(horizontal, RenderBox(0f, h - band, w, band), horizontalStrip = true)
-        drawTiledSection(vertical, RenderBox(0f, band, band, h - 2f * band), horizontalStrip = false)
-        drawTiledSection(vertical, RenderBox(w - band, band, band, h - 2f * band), horizontalStrip = false)
+        // Rodada 60 (R60-9): a seção transversal INTEIRA do trilho entalhado é mapeada na
+        // banda (downscale nítido em qualquer resolução). R68: fold espelhado — tiles
+        // ímpares usam a variante espelhada, pois o entalhe da foto é irregular (sem
+        // período exato) e o tile repetido saltava de fase na junção. R75–76: só a barroca
+        // usa este caminho; os estilos de madeira voltaram ao 1:1 espelhado (estilo
+        // anterior aprovado pelo usuário).
+        drawTiledSection(top, bands.hAltH, RenderBox(0f, 0f, w, band), horizontalStrip = true)
+        drawTiledSection(bottom, bands.hAltB, RenderBox(0f, h - band, w, band), horizontalStrip = true)
+        drawTiledSection(left, bands.vAltV, RenderBox(0f, band, band, h - 2f * band), horizontalStrip = false)
+        drawTiledSection(right, bands.vAltR, RenderBox(w - band, band, band, h - 2f * band), horizontalStrip = false)
     } else {
-        drawTiled(horizontal, RenderBox(0f, 0f, w, band))
-        drawTiled(horizontal, RenderBox(0f, h - band, w, band))
-        drawTiled(vertical, RenderBox(0f, band, band, h - 2f * band))
-        drawTiled(vertical, RenderBox(w - band, band, band, h - 2f * band))
+        drawTiled(top, RenderBox(0f, 0f, w, band))
+        drawTiled(bottom, RenderBox(0f, h - band, w, band))
+        drawTiled(left, RenderBox(0f, band, band, h - 2f * band))
+        drawTiled(right, RenderBox(w - band, band, band, h - 2f * band))
     }
 }
+
+/** Bandas de moldura + variantes espelhadas (R65) + variantes de fold (R68). */
+private data class DreamBands(
+    val h: ImageBitmap,
+    val v: ImageBitmap,
+    val hFlipV: ImageBitmap?,
+    val vFlipH: ImageBitmap?,
+    val hAltH: ImageBitmap?,
+    val hAltB: ImageBitmap?,
+    val vAltV: ImageBitmap?,
+    val vAltR: ImageBitmap?,
+)
 
 /**
  * Rodada 60: tile com a seção transversal inteira escalada para a banda (fator uniforme —
  * a proporção do motivo entalhado é preservada). `horizontalStrip` indica qual dimensão do
- * bitmap é a seção transversal (altura no strip deitado, largura no de pé).
+ * bitmap é a seção transversal (altura no strip deitado, largura no de pé). R68: `alt` é a
+ * variante espelhada desenhada nos tiles ímpares (fold contínuo para entalhe irregular).
  */
 private fun DrawScope.drawTiledSection(
     bitmap: ImageBitmap,
+    alt: ImageBitmap?,
     rect: RenderBox,
     horizontalStrip: Boolean,
 ) {
@@ -355,77 +421,75 @@ private fun DrawScope.drawTiledSection(
     val scale = span / cross
     val tileW = max(1, (bitmap.width * scale).roundToInt())
     val tileH = max(1, (bitmap.height * scale).roundToInt())
+    var row = 0
     var y = rect.y
     while (y < rect.bottom) {
+        var col = 0
         var x = rect.x
         while (x < rect.right) {
+            val odd = if (horizontalStrip) col % 2 == 1 else row % 2 == 1
             drawImage(
-                bitmap,
+                if (odd && alt != null) alt else bitmap,
                 dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
                 dstSize = IntSize(tileW, tileH),
             )
             x += tileW
+            col++
         }
         y += tileH
+        row++
     }
 }
 
-/** Sombra do passepartout sobre a obra na borda da abertura (docs/02-ux-ui.md §2). */
+/**
+ * Sombra do passepartout sobre a obra (R70 — correção do usuário): a luz do teto é
+ * bloqueada pela borda superior da abertura do passepartout e projeta um escurecimento
+ * suave para baixo SOBRE A TELA (obra), somente no eixo Y. Não é a moldura que projeta
+ * sombra sobre a tela; laterais/inferior ficam sem sombra (a luz vem de cima).
+ */
 private fun DrawScope.drawOpeningShadow(layout: RenderGeometry.Layout) {
     val o = layout.opening
     if (o.width <= 0f || o.height <= 0f) return
-    val t = 3f * layout.bandPx / RenderGeometry.BAND_PX
-    val strong = Color.Black.copy(alpha = 0.22f)
-    val fade = Color.Black.copy(alpha = 0f)
+    val t = 12f * layout.bandPx / RenderGeometry.BAND_PX
     drawRect(
-        brush = Brush.verticalGradient(listOf(strong, fade), startY = o.y, endY = o.y + t),
+        brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.20f), Color.Transparent)),
         topLeft = Offset(o.x, o.y),
         size = Size(o.width, t),
-    )
-    drawRect(
-        brush = Brush.verticalGradient(listOf(fade, strong), startY = o.bottom - t, endY = o.bottom),
-        topLeft = Offset(o.x, o.bottom - t),
-        size = Size(o.width, t),
-    )
-    drawRect(
-        brush = Brush.horizontalGradient(listOf(strong, fade), startX = o.x, endX = o.x + t),
-        topLeft = Offset(o.x, o.y),
-        size = Size(t, o.height),
-    )
-    drawRect(
-        brush = Brush.horizontalGradient(listOf(fade, strong), startX = o.right - t, endX = o.right),
-        topLeft = Offset(o.right - t, o.y),
-        size = Size(t, o.height),
     )
 }
 
-/** Sombra da moldura sobre o passepartout (bordas internas da banda). */
-private fun DrawScope.drawMatteShadow(layout: RenderGeometry.Layout) {
-    val d = layout.display
-    val t = 3f * layout.bandPx / RenderGeometry.BAND_PX
-    val strong = Color.Black.copy(alpha = 0.25f)
-    val fade = Color.Black.copy(alpha = 0f)
+/**
+ * R68 "shader" de luz do teto nos trilhos: a mesma direção da sombra do matte (luz vem de
+ * cima) — topo da moldura levemente mais claro, base levemente mais escura. Gradientes
+ * baratos (Brush) sobre as bandas; coerente com a oclusão interna do medalhão.
+ * R81: a preta PULA o overlay — o branco do topo lia como faixa acinzentada sobre o preto
+ * ("igualar com os demais lados"); a textura `brushed_black()` já carrega a luz do teto.
+ * (A chamada dupla da R81 anterior dobrava o overlay — corrigida.)
+ */
+private fun DrawScope.drawFrameLighting(
+    layout: RenderGeometry.Layout,
+    style: FrameStyle,
+) {
+    if (style == FrameStyle.PRETA) return
+    val band = layout.bandPx
+    if (band <= 0f) return
+    val w = layout.screen.width
+    val h = layout.screen.height
     drawRect(
-        brush = Brush.verticalGradient(listOf(strong, fade), startY = d.y, endY = d.y + t),
-        topLeft = Offset(d.x, d.y),
-        size = Size(d.width, t),
+        brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent)),
+        topLeft = Offset(0f, 0f),
+        size = Size(w, band),
     )
     drawRect(
-        brush = Brush.verticalGradient(listOf(fade, strong), startY = d.bottom - t, endY = d.bottom),
-        topLeft = Offset(d.x, d.bottom - t),
-        size = Size(d.width, t),
-    )
-    drawRect(
-        brush = Brush.horizontalGradient(listOf(strong, fade), startX = d.x, endX = d.x + t),
-        topLeft = Offset(d.x, d.y),
-        size = Size(t, d.height),
-    )
-    drawRect(
-        brush = Brush.horizontalGradient(listOf(fade, strong), startX = d.right - t, endX = d.right),
-        topLeft = Offset(d.right - t, d.y),
-        size = Size(t, d.height),
+        brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.10f))),
+        topLeft = Offset(0f, h - band),
+        size = Size(w, band),
     )
 }
+
+// Sombra da moldura sobre o passepartout (R65): REMOVIDA na R70 — correção do usuário:
+// "a sombra é do passepartout para a tela e não da moldura para a tela". A sombra do teto
+// agora cai sobre a obra via `drawOpeningShadow` (eixo Y); a moldura não projeta sombra.
 
 /**
  * Rodada 58 (direção A "parede de galeria"): vinheta radial na abertura — centro levemente

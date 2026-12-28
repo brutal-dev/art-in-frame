@@ -103,3 +103,133 @@ Direções candidatas para a fatia de perf (não implementadas aqui):
 ## Estado e próximo passo
 
 Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58 (parede de galeria) verificada; rodada 59 (molduras HD + cue de foco + placa + tipografia + mini swatch + hub) implementada e verificada no emulador. Pendências: reteste do usuário com controle remoto na tvbox (sensação de navegação D-pad/anel de foco); fatia de perf (release + baseline profile) aguardando aprovação; canvas Figma das rodadas 57–59 flagado pendente (MCP instável).
+## Rodada 65–66 — Barroca: audit no screensaver renderizado + assets procedurais (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback do usuário (R65):** trilhos sequenciais se invertem; cortes brutos nas quinas internas; legenda "sólido e radial" (pediu escurecimento suave com fade); sombra do matte só no eixo Y (luz do teto). **Implementado e verificado na tvbox:** espelho da banda direita/base (`bandHFlipV`/`bandVFlipH` em `TextureCache` + `drawFrameBands`); placa da legenda = gaussiano elíptico único (sem plateau/anel); `drawMatteShadow` = gradiente Y superior 12 px @0,20. Diff de pixels: banda esquerda vs espelho-da-direita **0,09** (antes 0,0 sem espelho = bug); topo vs espelho-da-base 8,47 (vs 38,87 sem espelho).
+
+**Feedback do usuário (R66):** "bug permanece no eixo Y — recortes descontinuados"; rosetas bugadas nos 4 cantos; fade nas rosetas rejeitado; pediu exibir a roseta **totalmente, sobrepondo passepartout e pintura como camada acima**.
+
+**Audit próprio no screensaver renderizado (tvbox, `r65_preview4.png`):**
+- **Costuras de tile (eixo Y/X):** a banda esquerda repete a seção 977 px a cada ~320 px — picos de descontinuidade (MAD de linha) em **y=376/696**, mediana 16,5; a banda superior repete o strip 1374 px a cada ~523 px — picos em **x≈523/1046/1569**, mediana 18,2. O strip fotográfico não é periódico → costura estrutural.
+- **Rosetas fatiadas:** o crop da foto intercepta o ornamento no bordo do bitmap (corte reto em x≈157/y≈170); o fade de borda (R65b) suavizava mas dissolve o ornamento — rejeitado pelo usuário.
+- Evidências: `logs/tvbox-debug-2026-12-28/r65_tl_zoom.png` (corte reto), métricas acima.
+
+**Correção R66 — assets procedurais (`docs/assets/frames/gen_baroque_procedural.py`):**
+- Trilho **periódico por construção** (egg-and-dart, período 120 px de design, 4 períodos por strip 960×112 em 2x) → o tile emenda sem descontinuidade; perfil de moldura mais fino ("menos invasiva").
+- **Medalhão de canto completo**: disco radial de 12 pétalas com silhueta festonada inteira dentro do bitmap (314×314 RGBA), braços do trilho na mesma fase do rail (emenda contínua), desenhado **após** o matte shadow = camada superior sobre passepartout e pintura (`DreamScene.drawBaroqueCorners` movido).
+- `gen_app_bands_hd.py` delega o bloco barroco ao procedural (strips fotográficos aposentados).
+
+**Audit pós-correção (tvbox, `r66_preview.png`):** mediana MAD da banda esquerda **1,74** (antes 16,5), superior **1,67** (antes 18,2); picos residuais = bordas do motivo (ovo), **nenhum pico nos limites de tile** (536/1016/480/960/1440); medalhões completos como camada superior, sem corte/fade; legenda com fade suave; sombra do matte Y superior presente (20%→0 em 12 px). Matriz verde (unit+ktlint+lint+jacoco+assemble).
+
+**Pendente:** aprovação do usuário; rollback = checkpoint `b7dda74` (local, não pushado).
+
+## Rodada 67–68 — Barroca: asset fotográfico com fases coerentes + fold espelhado (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Contexto:** a tentativa R66 (asset procedural egg-and-dart) foi rejeitada pelo usuário ("moldura feita no paint"; a intenção é HD ultra realista) e revertida. A sugestão seguida: asset fotográfico realista + audit próprio no screensaver renderizado.
+
+**Construção (R67, `gen_app_bands_hd.py`):** fonte CC0 Met High Baroque (2862×3256):
+- Seção transversal **comum** aos dois trilhos (216 px de fonte) → escala única da banda (band/216) para strips e canto.
+- Origem/escala idênticas entre strips e medalhão: o canto é crop de (X0=300, RT=560) 605×605 (=2.8×band a band/216); o strip superior nasce da mesma origem → pixels idênticos na junção canto↔banda; o strip vertical nasce de Y0V=RT+216 (compensação da âncora do canto em 0).
+- Medalhão **sólido e completo**: bloco do canto + proeminência acanto; a proeminência é cortada só nos bordos da tela (invisível); silhueta interna = elbow da moldura (linha limpa); camada superior após o matte shadow; **sem fade de borda** (feather 4 px só antialias da silhueta orgânica).
+- Strips de comprimento 4×330 px (unidade do motivo fundido).
+
+**Audit próprio (tvbox, `r68_preview.png`):**
+- Antes (R67 sem fold): picos de descontinuidade EXATAMENTE nos limites de tile (top x=342/684/1026/1368/1710; mediana 19,1, max 49,8) — o entalhe é irregular (autocorrelação não detecta período), logo o tile repetido saltava de fase.
+- R68 **fold espelhado** (`drawTiledSection` com variante espelhada nos tiles ímpares; `TextureCache` deriva 6 variantes em memória de uma decodificação): a junção vira dobra contínua (simetria de friso). Picos saem dos limites de tile (top agora 575/793/1477/1763 = bordas de motivo; max 34,8); zoom 4× da dobra: sem salto de fase.
+- Medalhões completos nos 4 cantos sobre passepartout/pintura (zoom `r67_tl_zoom`/mock `r67_mock`): sem corte, sem fade.
+- Matriz verde (unit+ktlint+lint+jacoco+assemble, exit 0).
+
+**Pendente:** aprovação do usuário; rollback = `b7dda74`.
+
+## Rodada 69 — quina interna orgânica + shader de realismo (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Queixa persistida:** quinas internas da moldura com recorte reto (o medalhão 605 px cortava o fluxo de entalhe interno no bordo do crop, fatiando matte/pintura com linha reta).
+
+**Correção:** medalhão ampliado para 1200×1200 px de fonte — o entalhe interno completo (fluxo pendente do elbow, ponta orgânica ~1090 px; sprays ~1370 px) termina DENTRO do crop; proeminência externa cortada só nos bordos da tela (invisível). `drawBaroqueCorners` desenha a peça a `band / RenderGeometry.BARROQUE_CROSS_PX` (216) — mesma escala/fase das bandas. Origens: canto = strips = borda externa do trilho (CL=490, RT=560; Y0V=776).
+
+**Shader de realismo (decisão + aplicação):** (1) oclusão ambiente interna assada no medalhão — anel escuro ~10 px dentro da silhueta (RGB ×(1−0.28·ring), ring = alpha−blur(alpha)) = sombra de contato que assenta o ornamento contra o passepartout; (2) luz do teto nos trilhos (`drawFrameLighting`): topo +6% branco, base −10% preto — mesma direção da sombra do matte (R65). Sem shader GL: Brush/gradientes + bake offline.
+
+**Audit (tvbox, `r69_preview.png` / zoom `r69_inner_tl.png`):** quina interna orgânica (elbow da foto, sem corte reto), medalhão como camada superior sobre matte/pintura, trilho contínuo, matriz verde (exit 0). Pendente: aprovação; rollback `b7dda74`.
+
+## Rodadas 70–72 — modelo de sombra corrigido + escala do medalhão + patina (2026-12-28, AGUARDA APROVAÇÃO)
+
+**R70 (correção do usuário):** "a sombra é do passepartout para a tela e não da moldura para a tela" → `drawMatteShadow` (moldura→matte) REMOVIDA; `drawOpeningShadow` reescrita = gradiente Y-only (teto) sobre a obra (passepartout→tela), t=12·band/56 @0.20; luz do teto nos trilhos mantida (`drawFrameLighting`: topo +6% branco, base −10% preto).
+
+**R71 (bug do stack da home):** tabs/notches creme no mini barroco. Causas e correções:
+1. Escala do medalhão arredondada independentemente do tile das bandas (`round(1200·s)` vs `round(1320·s)`) → desalinhamento de fase na junção (visível só em mini). Fix: `tileScale` derivada da escala INTEIRA do tile (`BARROQUE_STRIP_PX=1320`).
+2. Seção 216 px incluía a **linha branca de fundo** da foto no lado interno do molde → sliver creme na banda inferior/direita (adjacente ao matte nas outras bandas, invisível lá). Fix: CROSS=210 (molde real; `BARROQUE_CROSS_PX` atualizado).
+3. Flood-fill não alcançava bolsões brancos fechados pelo ornamento → tabs creme. Fix: filtro (brilho>205 + variância local<15) **restrito ao elbow** (x,y≥CROSS) — braços do medalhão permanecem sólidos (holes neles expõem fase espelhada atrás em tr/bl/br).
+
+**R72 (pedido do usuário):** "shader para aparentar oxidação do tempo" → bake no asset (`patina()` no gerador): recessos → marrom oxidado (blend 32%), relevos → clareamento/dessaturação por desgaste (16%), manchado de tempo (10%). Sem GL (tvbox fraco); testado na tvbox e aprovado como direção pelo usuário.
+
+**Audit (tvbox, `r72_preview.png` / `r72_home.png`):** patina visível (folha de ouro envelhecida, não chapada), sombra do teto sobre a obra (Y), matte limpo (sem sombra da moldura), trilho contínuo, quinas orgânicas, stack da home limpo em tamanho real. Remanescente honesto: em zoom 3× restam tabs de 1–2 px nas bordas do medalhão (defeitos da foto na dobra) — invisíveis em tamanho real. Matriz verde (exit 0). Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 74 — placa de museu na legenda + peso SemiBold (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback do usuário:** "a parte do texto descritivo das obras ainda segue sem solução" + "acredito que a leitura vai ser melhor se o texto for em negrito". Em entrevista, a direção escolhida foi **placa de museu**.
+
+**Implementação (R74):** `CaptionLayer` (DreamScene) com moldura agora desenha um **cartão ivôreo** que abraça o texto — gradiente vertical `#F6F1E4→#E7DFC9`, radius 6 de design, altura 44 (< banda 56: o entalhe aparece acima/abaixo do cartão), hairline de latão `#7A5C2E` @~45%, sombra suave (elevation 5 dp) que o assenta no relevo, tinta sépia `#2B2013` em **Lora SemiBold** (peso pedido pelo usuário), uma linha com ellipsis, largura máx 1240 de design, centrado na banda inferior. Sem moldura: scrim translúcido ≤0.6 mantido. Fade R60 mantido. Removidos: `TextureCache.plate` (bitmap radial assado R45–R65) e token `captionPlaque`; tokens novos `captionLabelBgTop/BgBottom/Ink/Edge`.
+
+**R73 (registrado, sem código):** tentativa de render no emulador `tvtest` para auditoria visual — abandonada a pedido do usuário (consumo excessivo de RAM; emulador morto, RAM liberada). Verificação segue na tvbox.
+
+**Audit (tvbox, `r74_preview.png` / `r74b_preview.png` + zoom `r74b_label_zoom.png`):** etiqueta lê como placa de galeria real (cartão claro, tinta escura em peso forte), sem mancha sobre o entalhe dourado; contraste garantido por design (tinta sépia sobre ivôreo). Matriz verde (unit + ktlint + lint + jacoco + assemble, exit 0). Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 75 — material fotográfico HD + aging por nas outras 3 molduras (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Pedido do usuário:** "o que fizemos na moldura barroca, vamos tentar fazer nas outras 3: aplicar um shader específico para o material; deixar ele em alta resolução". Emulador novamente descartado a pedido do usuário (estouro de RAM) — verificação só na TV.
+
+**Assets (`gen_app_bands_hd.py`, helpers `age`/`tone`/`bevel`):** Nogueira = trilho memling CC0 64×435 + aging nogueira antiga; Carvalho = pinho CC0 4096×96 + chanfro + aging intempérico; Preta = macro ebonizado CC BY 2.0 Auckland (sai do procedural) + aging ebonizado. Barroca inalterada (patina R72 via `age` com parâmetros do ouro). NOTICE.md atualizado.
+
+**Render (`DreamScene.drawFrameBands`):** seção inteira + fold espelhado agora em TODOS os estilos (antes só a barroca; os outros tiles 1:1 cortavam a seção e repetiam o veio sem dobra).
+
+**Audit (tvbox, `r75b_*.png` + zooms `r75b_zoomtop_*`):** preta = contas ebonizadas com desgaste prateado; carvalho = veio claro intempérico com chanfro; nogueira = veio marrom envelhecido; barroca = ouro com patina (inalterado). Navegação por estilo: RIGHT = próximo no enum (wrap); o 1º keyevent após launch é consumido (warmup DPAD_UP). Matriz verde (unit + ktlint + lint + jacoco + assemble, exit 0). Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 76 — bases anteriores + 3D na preta (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R75:** "Nogueira fica melhor no estilo anterior aplicando os shaders da nova; Carvalho segue com qualidade visual muito baixa; preta toda bugada, a anterior talvez fique melhor mas com os ajustes lá atrás." Em seguida, na preta revertida: "falta uma texturização 3d... que dê noção de material real".
+
+**Implementação:** bases revertidas ao estilo anterior aprovado (nogueira crop 80×355 + WALNUT; carvalho fatia 2400×96 sem chanfro + OAK suave; render 1:1 espelhado de volta para madeira — barroca mantém seção+fold). Preta: bake `ebonized_3d()` (heightmap ogee + egg-and-dart 96 px, normais + luz do teto + sheen verniz + AO sulco + desgaste/poeira), 2400×112.
+
+**Audit (tvbox, `r76_*.png` + `r76b_preta.png` + zooms):** preta com relevo talhado 3D legível; carvalho nítido 1:1; nogueira anterior + aging; barroca inalterada. Matriz verde. Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 77 — relevo nítido de verniz na preta (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R76:** "A preta ficou muito ruim. O que dá para melhorar na anterior?" → entrevista: direção **relevo nítido de verniz**.
+
+**Implementação:** `ebonized_3d()` reescrita — cross=56 (seção inteira da banda, sem crop/seam), perfil torneado smoothstep nítido (chanfro/bojo/sulco/bojo), egg-and-dart 96 px, luz do teto com inclinação X (o talho precisa de ombra), sheen verniz preto, AO sulco, fleck de desgaste só nas cristas, fibra. 2400×56.
+
+**Audit (tvbox, `r77b_preta.png` + `r77b_zoomtop.png`):** relevo talhado legível a 1:1; ébano com verniz (não chapado, não smear marrom). Navegação keyevent não-confiável (1 captura saiu com estilo errado; recapturada). Matriz verde. Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 78 — preta suavizada + neutralizada (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R77:** "A texturização ficou muito agressiva e o preto está puxando pro marrom."
+
+**Correção:** fleck 0.25→0.10 (quase neutro), fibra 0.05→0.02, egg-and-dart reduzido, sheen 0.35→0.22 neutro (168,166,160), albedo ébano neutro (13,13,13), poeira do sulco neutra. Média RGB medida: 25.2/25.3/25.0.
+
+**Processo:** assets regenerados sem rebuild capturaram o pacote antigo (a primeira captura da R78 saiu com o pacote velho) — rebuild do APK obrigatório antes do install.
+
+**Audit (tvbox, `r78b_preta.png` + `r78b_zoomtop.png`):** preto neutro com relevo suave. Matriz verde (assembleDebug exit 0). Pendente: aprovação; rollback `b7dda74`.
+
+## Rodada 79 — preto com efeito brush minimalista (2026-12-28, TESTE DO USUÁRIO)
+
+**Pedido:** "Pesquisando na internet, eu gostei da cor preta com efeito brush minimalista. Vamos testá-la."
+
+**Implementação:** `brushed_black()` (nova bake, substitui o relevo talhado R77/R78 na preta): preto neutro (média RGB 15.8/15.8/15.8), micro-estrias ao longo do trilho (fios por linha suavizados + microring), estrias longas pontuais, ogee suave de baixa amplitude, sheen neutro sutil; sem talho/fleck/poeira.
+
+**Audit (tvbox, `r79_preta.png` + `r79_zoomtop.png`):** banda preta limpa com brush sutil — look minimalista. Rebuild do APK antes do install (lição da R78). Matriz verde. Pendente: julgamento do usuário; rollback `b7dda74`.
+
+## Rodada 80 — preto com mais contraste + brush mais detalhado (2026-12-28, TESTE DO USUÁRIO)
+
+**Pedido:** "Teste o preto com um contraste maior e o brush com mais detalhes."
+
+**Implementação:** `brushed_black()`: difusa 0.22+1.10 (faixa medida 8–49, média neutra 22.9), sheen 0.22, ogee médio; brush: fios finos + estrias grossas ~8 px + microring + estrias longas claras/escuras.
+
+**Audit (tvbox, `r80_preta.png` + `r80_zoomtop.png`):** preto com contraste vivo e brush detalhado legível a 1:1. Matriz verde. Pendente: julgamento; rollback `b7dda74`.
+
+## Rodada 81 — topo da preta igualado aos demais lados (2026-12-28, AGUARDA APROVAÇÃO)
+
+**Feedback R80:** "É esse o ponto, o único porém é a parte superior da moldura que está acinzentada. Tente igualar com os demais lados."
+
+**Correção:** `drawFrameLighting` chamada DUAS vezes (duplicata) dobrava o overlay de teto; e o branco do topo (+6%/chamada) acinzentava o preto. Agora: chamada única + `drawFrameLighting(layout, style)` pula o overlay na PRETA (textura já carrega a luz do teto; demais estilos mantêm R68/R72).
+
+**Medição tvbox:** topo/esq/dir = 23.0/23.0/23.0 (iguais antes corrigido: topo mais alto). `r81_preta.png` + `r81_zoomtop.png`. Matriz verde. Pendente: aprovação; rollback `b7dda74`.

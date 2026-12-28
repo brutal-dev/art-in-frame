@@ -31,7 +31,14 @@ object AifColors {
     val borderSubtle = Color(0xFF2E2E2E) // divisores; track de switch desligado
     val borderControl = Color(0xFF6E6E6E) // bordas de controles (>= 3:1)
     val matte = Color(0xFFE8E0D0) // color/material/passepartout
-    val captionPlaque = Color(0x80000000) // color/overlay/caption-plaque (#000 @50%)
+
+    // R74 (RF-04): placa de museu — cartão ivôreo sobre a banda inferior da moldura, tinta
+    // escura e hairline de latão. Substitui a placa radial escura (R45–R65), que sobre o
+    // entalhe dourado lia como mancha (audit 2026-12-28).
+    val captionLabelBgTop = Color(0xFFF6F1E4) // color/overlay/caption-label (topo)
+    val captionLabelBgBottom = Color(0xFFE7DFC9) // color/overlay/caption-label (base)
+    val captionLabelInk = Color(0xFF2B2013) // tinta sépia da etiqueta (≥4,5:1 sobre ivôreo)
+    val captionLabelEdge = Color(0x737A5C2E) // hairline de latão @~45%
 }
 
 object AifFonts {
@@ -161,12 +168,14 @@ class AifTypography(
                 color = AifColors.textSecondary,
             )
 
-    /** RF-04: legenda única da obra (estilo etiqueta de museu) — Lora Regular 20 design px,
-     *  centralizada (docs/02-ux-ui.md §2 e rodadas 45–51). */
+    /** RF-04: legenda única da obra (estilo etiqueta de museu) — Lora SemiBold 24 design px,
+     *  centralizada (docs/02-ux-ui.md §2 e rodadas 45–51). R74: peso SemiBold ("negrito" a
+     *  pedido do usuário — leitura melhor a 3 m sobre a placa de museu). */
     val caption: TextStyle
         get() =
             TextStyle(
-                fontFamily = AifFonts.loraRegular,
+                fontFamily = AifFonts.loraSemibold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = sp(24f),
                 color = AifColors.textPrimary,
                 textAlign = TextAlign.Center,

@@ -9,8 +9,6 @@ import dev.brutal.artinframe.domain.FrameStyle
 import dev.brutal.artinframe.ui.components.ThumbTextures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 /**
  * Cache compartilhado de texturas/material (fatia de correção tvbox, `docs/09-audit-tvbox.md`,
@@ -18,9 +16,8 @@ import kotlin.math.sqrt
  * a home compõe três `DreamScene` e a decodificação síncrona bloqueava a main thread no SoC
  * fraco da TV box (Choreographer 45/103 frames; cold start +3,9 s).
  *
- * A placa da legenda (D2) é **assarada em software**: gradiente radial (rodada 51) rasterizado
- * num bitmap quadrado e desenhado escalado para 1240×44 — o gradiente radial sob escala Y
- * extrema não dependia de driver GPU na TV box (placa ausente no aparelho).
+ * A placa da legenda deixou de existir como bitmap assado: a R74 trocou a placa radial
+ * escura por uma placa de museu (cartão ivôreo Compose com sombra) — ver `DreamScene`.
  */
 object TextureCache {
     data class SceneTextures(
@@ -29,11 +26,23 @@ object TextureCache {
         val linen: ImageBitmap?,
         val bandH: ImageBitmap?,
         val bandV: ImageBitmap?,
+        // R65: variantes espelhadas — a moldura real é simétrica (o trilho direito é o
+        // espelho do esquerdo; a base, o espelho vertical do topo). Sem o espelho, o perfil
+        // entalhado do lado oposto ficava invertido ("trilhos sequenciais se invertem").
+        val bandHFlipV: ImageBitmap?,
+        val bandVFlipH: ImageBitmap?,
+        // R68: fold espelhado do tile — o entalhe da foto é irregular (sem período exato;
+        // autocorrelação não detecta período no trilho superior), logo o tile repetido
+        // saltava de fase na junção ("recortes descontinuados"). Tiles ímpares são o
+        // espelho do par → a junção vira dobra contínua (simetria de friso real).
+        val bandHAltH: ImageBitmap?,
+        val bandHAltB: ImageBitmap?,
+        val bandVAltV: ImageBitmap?,
+        val bandVAltR: ImageBitmap?,
     )
 
     private val sceneCache = mutableMapOf<String, SceneTextures>()
     private val thumbCache = mutableMapOf<FrameStyle, ThumbTextures>()
-    private val plateCache = mutableMapOf<Int, ImageBitmap>()
 
     /** Texturas da cena do screensaver por estilo (cacheado; decodifica fora da main thread). */
     suspend fun scene(
@@ -46,6 +55,8 @@ object TextureCache {
             val key = "$style|$matteActive|$linen"
             sceneCache.getOrPut(key) {
                 val pair = DreamTokens.frameTextures(style)
+                val hBmp = pair?.let { decodeBitmap(context, it.first) }
+                val vBmp = pair?.let { decodeBitmap(context, it.second) }
                 SceneTextures(
                     corners =
                         if (style == FrameStyle.DOURADA_BARROCA) {
@@ -55,8 +66,14 @@ object TextureCache {
                         },
                     matte = if (matteActive) decode(context, DreamTokens.MATTE_TEXTURE) else null,
                     linen = if (linen) decode(context, DreamTokens.LINEN_TEXTURE) else null,
-                    bandH = pair?.let { decode(context, it.first) },
-                    bandV = pair?.let { decode(context, it.second) },
+                    bandH = hBmp?.asImageBitmap(),
+                    bandV = vBmp?.asImageBitmap(),
+                    bandHFlipV = hBmp?.let { flip(it, horizontal = false, vertical = true).asImageBitmap() },
+                    bandVFlipH = vBmp?.let { flip(it, horizontal = true, vertical = false).asImageBitmap() },
+                    bandHAltH = hBmp?.let { flip(it, horizontal = true, vertical = false).asImageBitmap() },
+                    bandHAltB = hBmp?.let { flip(it, horizontal = true, vertical = true).asImageBitmap() },
+                    bandVAltV = vBmp?.let { flip(it, horizontal = false, vertical = true).asImageBitmap() },
+                    bandVAltR = vBmp?.let { flip(it, horizontal = true, vertical = true).asImageBitmap() },
                 )
             }
         }
@@ -76,53 +93,6 @@ object TextureCache {
             }
         }
 
-    /**
-     * Placa da legenda (RF-04, rodada 51 + rodada 59 R59-3): bitmap quadrado 620² com o
-     * gradiente radial (paradas 0→0,65 · 0,65→0,65 · 1→0) assado em software; quem desenha
-     * escala para 1240×56 px de design (falloff elíptico 360º). Cacheado por largura efetiva.
-     */
-    fun plate(
-        context: Context,
-        scale: Float,
-    ): ImageBitmap? {
-        val w = (1240f * scale).roundToInt()
-        val h = (56f * scale).roundToInt()
-        if (w <= 0 || h <= 0) return null
-        return plateCache.getOrPut(w) {
-            // R64: falloff elíptico suave assado na proporção FINAL (1240×56 de design).
-            // A versão antiga esticava um radial quadrado (620²) para 22:1 e produzia um
-            // borrão desigual ("bugado") sobre a banda. Aqui o núcleo sólido (#000 @65%)
-            // cobre o centro e o fade (smoothstep) zera na borda da elipse contida.
-            val bmp = createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val pixels = IntArray(w * h)
-            val cx = (w - 1) / 2f
-            val cy = (h - 1) / 2f
-            val hx = w / 2f
-            val hy = h / 2f
-            var i = 0
-            for (y in 0 until h) {
-                val ny = (y - cy) / hy
-                for (x in 0 until w) {
-                    val nx = (x - cx) / hx
-                    val d = sqrt(nx * nx + ny * ny)
-                    val a =
-                        when {
-                            d <= 0.65f -> 0xA6
-                            d >= 1f -> 0
-                            else -> {
-                                val t = (d - 0.65f) / 0.35f
-                                val smooth = t * t * (3f - 2f * t)
-                                (0xA6f * (1f - smooth)).toInt()
-                            }
-                        }
-                    pixels[i++] = a shl 24
-                }
-            }
-            bmp.setPixels(pixels, 0, w, 0, 0, w, h)
-            bmp.asImageBitmap()
-        }
-    }
-
     private fun decode(
         context: Context,
         resId: Int,
@@ -130,4 +100,27 @@ object TextureCache {
         android.graphics.BitmapFactory
             .decodeResource(context.resources, resId)
             .asImageBitmap()
+
+    private fun decodeBitmap(
+        context: Context,
+        resId: Int,
+    ): Bitmap = android.graphics.BitmapFactory.decodeResource(context.resources, resId)
+
+    /**
+     * Espelha um bitmap em memória (R68): `horizontal` inverte o eixo X, `vertical` o eixo Y.
+     * A moldura é simétrica (banda oposta = espelho) e o fold dos tiles irregulares usa as
+     * variantes espelhadas — decodificar uma vez e derivar em memória evita redecodificações.
+     */
+    private fun flip(
+        src: Bitmap,
+        horizontal: Boolean,
+        vertical: Boolean,
+    ): Bitmap {
+        val m = android.graphics.Matrix()
+        m.setScale(if (horizontal) -1f else 1f, if (vertical) -1f else 1f)
+        m.postTranslate(if (horizontal) src.width.toFloat() else 0f, if (vertical) src.height.toFloat() else 0f)
+        val out = createBitmap(src.width, src.height, src.config ?: Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(out).drawBitmap(src, m, null)
+        return out
+    }
 }

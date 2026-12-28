@@ -8,7 +8,8 @@ source) e não requer crédito.
 
 - Obra: "Picture frames" (amostras de molduras de madeira), Wikimedia Commons.
 - Uso nos crops: `crop-black-rail.jpg` (estilo Preta), `crop-bronze-rail.jpg`
-  (estilo Nogueira).
+  (estilo Nogueira). **R76:** não usados no produto (preta voltou ao procedural + aging;
+  nogueira usa Memling CC0) — mantidos como referência histórica.
 - Ajustes aplicados: rotação do conjunto para alinhar os trilhos, recorte, e
   atenuação de cor (toning) do brilho (sheen) na moldura preta — ajuste de cor,
   não estilização.
@@ -97,18 +98,23 @@ AR 1,25, é incompatível com RN-04).
 
 ## Uso no produto (Etapa 5, fatia F4 — `app/src/main/res/drawable-nodpi/`)
 
-- Texturas de banda geradas por `docs/assets/frames/gen_app_bands.py` (recortes e
-  redimensionamentos das fontes acima; conversão WebP — ajuste de formato/tamanho, não
-  estilização):
-  - `frame_carvalho_h.webp` / `frame_carvalho_v.webp` — fatias do veio de pinho
-    (CC0 Kurt Kaiser, creditado acima).
-  - `frame_nogueira_h.webp` / `frame_nogueira_v.webp` — crop da face do trilho esquerdo de
-    `cand-memling.jpg` (CC0 Memling, creditado acima); as bandas top/bottom usam a mesma
+- Texturas de banda geradas por `docs/assets/frames/gen_app_bands_hd.py` (R59 em diante;
+  R75 adiciona o aging por material — recortes das fontes acima, conversão WebP):
+  - `frame_carvalho_h.webp` / `frame_carvalho_v.webp` — fatia anterior do veio de pinho
+    2400×96 (CC0 Kurt Kaiser, creditado acima) + aging R76 **suave** (carvalho
+    intempérico: recessos cinza-suave, relevos claros; sem chanfro — o chanfro da R75
+    lia como qualidade baixa).
+  - `frame_nogueira_h.webp` / `frame_nogueira_v.webp` — crop anterior da face do trilho
+    esquerdo de `cand-memling.jpg` (CC0 Memling, creditado acima) 80×355 + aging R76
+    (nogueira antiga: recessos espresso, relevos mel); as bandas top/bottom usam a mesma
     região rotacionada 90° (veio ao longo da banda).
-  - `frame_baroque_base.webp` — `crop-baroque-base.jpg` (PD Bode-Museum, creditado acima)
-    como camada-base única mapeada ao anel da moldura (sem tile, continuo no canto).
-  - `frame_preta_h.webp` / `frame_preta_v.webp` — textura procedural própria do projeto
-    (`black.png`, `gen_textures.py`; sheen ebonizado): sem crédito de terceiros.
+  - `frame_preta_h.webp` / `frame_preta_v.webp` — procedural anterior do projeto
+    (`black.png`, sheen tênue) + aging R76 ebonizado (poeira nos recessos; desgaste dos
+    relevos revela a madeira). O macro `crop-black-rail.jpg` (CC BY 2.0 Auckland) foi
+    testado na R75 e rejeitado pelo usuário ("toda bugada") — fica como referência.
+  - `frame_baroque_h.webp` / `frame_baroque_v.webp` + `frame_baroque_corner_*.webp` —
+    strips fotográficos do frame High Baroque (PD Bode-Museum, creditado acima) + medalhão
+    de canto, com patina de oxidação R72.
   - `matte_texture.webp` (papel do passepartout) e `linen_texture.webp` (linho do preset
     "Tela Matte") — texturas procedurais próprias do projeto.
 
