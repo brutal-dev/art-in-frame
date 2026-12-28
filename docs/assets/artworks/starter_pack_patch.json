@@ -1,0 +1,306 @@
+[
+ {
+  "slug": "birth_venus",
+  "entry": {
+   "id": "starter-birth_venus",
+   "title": "The Birth of Venus",
+   "artist": "Sandro Botticelli",
+   "year": 1485,
+   "museum": "Uffizi, Florença",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.59,
+   "images": {
+    "720": "res:starter_birth_venus",
+    "1080": "res:starter_birth_venus"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "school_athens",
+  "entry": {
+   "id": "starter-school_athens",
+   "title": "The School of Athens",
+   "artist": "Raphael",
+   "year": 1511,
+   "museum": "Stanza della Segnatura, Vaticano",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.5,
+   "images": {
+    "720": "res:starter_school_athens",
+    "1080": "res:starter_school_athens"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "wedding_cana",
+  "entry": {
+   "id": "starter-wedding_cana",
+   "title": "Wedding Feast at Cana",
+   "artist": "Paolo Veronese",
+   "year": 1563,
+   "museum": "Louvre, Paris",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.58,
+   "images": {
+    "720": "res:starter_wedding_cana",
+    "1080": "res:starter_wedding_cana"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "rokeby",
+  "entry": {
+   "id": "starter-rokeby",
+   "title": "The Rokeby Venus",
+   "artist": "Diego Velázquez",
+   "year": 1647,
+   "museum": "National Gallery, Londres",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.46,
+   "images": {
+    "720": "res:starter_rokeby",
+    "1080": "res:starter_rokeby"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "triumph_bacchus",
+  "entry": {
+   "id": "starter-triumph_bacchus",
+   "title": "The Triumph of Bacchus",
+   "artist": "Diego Velázquez",
+   "year": 1629,
+   "museum": "Museo del Prado, Madrid",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.38,
+   "images": {
+    "720": "res:starter_triumph_bacchus",
+    "1080": "res:starter_triumph_bacchus"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "impression_sunrise",
+  "entry": {
+   "id": "starter-impression_sunrise",
+   "title": "Impression, Sunrise",
+   "artist": "Claude Monet",
+   "year": 1872,
+   "museum": "Musée Marmottan Monet, Paris",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.3,
+   "images": {
+    "720": "res:starter_impression_sunrise",
+    "1080": "res:starter_impression_sunrise"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "water_lilies",
+  "entry": {
+   "id": "starter-water_lilies",
+   "title": "Water Lilies",
+   "artist": "Claude Monet",
+   "year": 1906,
+   "museum": "Musée de l'Orangerie, Paris",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 2.06,
+   "images": {
+    "720": "res:starter_water_lilies",
+    "1080": "res:starter_water_lilies"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "creation_adam",
+  "entry": {
+   "id": "starter-creation_adam",
+   "title": "The Creation of Adam",
+   "artist": "Michelangelo",
+   "year": 1512,
+   "museum": "Capela Sistina, Vaticano",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.46,
+   "images": {
+    "720": "res:starter_creation_adam",
+    "1080": "res:starter_creation_adam"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "embarkation_sheba",
+  "entry": {
+   "id": "starter-embarkation_sheba",
+   "title": "Embarkation of the Queen of Sheba",
+   "artist": "Claude Lorrain",
+   "year": 1648,
+   "museum": "National Gallery, Londres",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.32,
+   "images": {
+    "720": "res:starter_embarkation_sheba",
+    "1080": "res:starter_embarkation_sheba"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "liberty_leading",
+  "entry": {
+   "id": "starter-liberty_leading",
+   "title": "Liberty Leading the People",
+   "artist": "Eugène Delacroix",
+   "year": 1830,
+   "museum": "Louvre, Paris",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.85,
+   "images": {
+    "720": "res:starter_liberty_leading",
+    "1080": "res:starter_liberty_leading"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "raft_medusa",
+  "entry": {
+   "id": "starter-raft_medusa",
+   "title": "The Raft of the Medusa",
+   "artist": "Théodore Géricault",
+   "year": 1819,
+   "museum": "Louvre, Paris",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.47,
+   "images": {
+    "720": "res:starter_raft_medusa",
+    "1080": "res:starter_raft_medusa"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "red_fuji",
+  "entry": {
+   "id": "starter-red_fuji",
+   "title": "Fine Wind, Clear Morning",
+   "artist": "Katsushika Hokusai",
+   "year": 1831,
+   "museum": "Ukiyo-e (várias coleções)",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.48,
+   "images": {
+    "720": "res:starter_red_fuji",
+    "1080": "res:starter_red_fuji"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "luncheon_boating",
+  "entry": {
+   "id": "starter-luncheon_boating",
+   "title": "Luncheon of the Boating Party",
+   "artist": "Pierre-Auguste Renoir",
+   "year": 1881,
+   "museum": "The Phillips Collection, Washington",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.35,
+   "images": {
+    "720": "res:starter_luncheon_boating",
+    "1080": "res:starter_luncheon_boating"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "last_supper",
+  "entry": {
+   "id": "starter-last_supper",
+   "title": "The Last Supper",
+   "artist": "Leonardo da Vinci",
+   "year": 1498,
+   "museum": "Santa Maria delle Grazie, Milão",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 2.0,
+   "images": {
+    "720": "res:starter_last_supper",
+    "1080": "res:starter_last_supper"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "syndics",
+  "entry": {
+   "id": "starter-syndics",
+   "title": "The Syndics",
+   "artist": "Rembrandt",
+   "year": 1662,
+   "museum": "Rijksmuseum, Amsterdã",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.48,
+   "images": {
+    "720": "res:starter_syndics",
+    "1080": "res:starter_syndics"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "starry_night",
+  "entry": {
+   "id": "starter-starry_night",
+   "title": "The Starry Night",
+   "artist": "Vincent van Gogh",
+   "year": 1889,
+   "museum": "MoMA, Nova York",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.34,
+   "images": {
+    "720": "res:starter_starry_night",
+    "1080": "res:starter_starry_night"
+   },
+   "source": "starter-pack"
+  }
+ }
+]

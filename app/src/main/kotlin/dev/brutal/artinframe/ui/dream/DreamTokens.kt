@@ -70,6 +70,22 @@ object DreamTokens {
             "starter_flatford" to R.drawable.starter_flatford,
             "starter_garden" to R.drawable.starter_garden,
             "starter_greatwave" to R.drawable.starter_greatwave,
+            // Rodada 62: expansão do Starter Pack ("muitas obras de todos os tipos") —
+            // 13 obras PD/CC0 via Wikimedia Commons (curadoria em docs/assets/artworks/;
+            // créditos em NOTICE.md). RN-04: somente paisagem 1,3–2,1.
+            "starter_birth_venus" to R.drawable.starter_birth_venus,
+            "starter_school_athens" to R.drawable.starter_school_athens,
+            "starter_rokeby" to R.drawable.starter_rokeby,
+            "starter_triumph_bacchus" to R.drawable.starter_triumph_bacchus,
+            "starter_impression_sunrise" to R.drawable.starter_impression_sunrise,
+            "starter_water_lilies" to R.drawable.starter_water_lilies,
+            "starter_creation_adam" to R.drawable.starter_creation_adam,
+            "starter_embarkation_sheba" to R.drawable.starter_embarkation_sheba,
+            "starter_raft_medusa" to R.drawable.starter_raft_medusa,
+            "starter_red_fuji" to R.drawable.starter_red_fuji,
+            "starter_luncheon_boating" to R.drawable.starter_luncheon_boating,
+            "starter_last_supper" to R.drawable.starter_last_supper,
+            "starter_syndics" to R.drawable.starter_syndics,
         )
 
     /**

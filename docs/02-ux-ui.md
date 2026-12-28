@@ -1,6 +1,6 @@
 # 02 — UX/UI: Art in Frame (Android TV)
 
-**Versão:** 1.57 · **Data:** 2026-12-27 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–59: v1.1–v1.57 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
+**Versão:** 1.59 · **Data:** 2026-12-28 · **Status:** **aprovada com flag *temporário*** pelo usuário (rodadas 1–62: v1.1–v1.59 — registro em §9; auditoria end-to-end na rodada 33 — §10; preta aprovada na rodada 19) — a flag existe pois ainda não iteramos para corrigir as inconsistências pendentes listadas em `docs/STATUS.md`
 **Entrada:** `docs/01-requisitos.md` **v1.2** (aprovado; revisão v1.2 pedida na Etapa 2) · **Skills:** `sdlc-ux-ui`, `sdlc-ux-ui-states`, `sdlc-ux-a11y-check`, `sdlc-ux-heuristics`
 
 ---
@@ -101,6 +101,8 @@ Tela inicial → Tela 3 → navegação D-pad (linha a linha; esquerda/direita d
 |---|---|---|
 | `color/surface/page` | #121212 | Fundo; faixa translúcida da legenda (blend ≤0.6 sobre obra) |
 | `color/surface/card` | #1E1E1E | Linhas de configuração; fundo do CTA secundário |
+| `color/surface/card-lift` | #2B2418 | Fundo elevado do foco D-pad em fills escuros (rodada 60 R60-1 — foco multi-canal visível a 3 m) |
+| `color/accent/lift` | #E3C257 | Fill elevado do foco D-pad em CTAs dourados/primários (rodada 60 R60-1) |
 | `color/text/primary` | #F5F2EC | Texto principal; legenda da obra; rótulos sobre molduras escuras |
 | `color/text/secondary` | #B9B2A4 | Hints, metadados, rodapé, rótulos de miniaturas, **ícones Iconoir** |
 | `color/accent/primary` | #D4AF37 | Foco, seleção, anel de thumb selecionado, switch ligado, CTA primário |
@@ -393,7 +395,18 @@ Self-review em loop: (1) gloss da preta lia como moldura branca na row → tonin
 - **R60-12 Legenda da obra:** tempo 10→20 s (constante de domínio, não persistida — `SettingsRepository` passa a usar o default) e **fade in/out (~600 ms de alpha)** em vez de sumir abrupto; o nó é descartado após o fade-out (semântica preservada para o teste).
 - **Limitações de verificação:** injeção de D-pad/keyevent não-confiável no emulador (§4.2) e foco inicial não reproduzível no swiftshader lento — a verificação física do foco/legendas fica para o reteste do usuário com controle remoto na tvbox.
 
-Gates reexecutados após cada rodada: todos passando (§6) — rodada 60: connected 8/0, lint 0 erros/14 avisos, JaCoCo LINE 81,5%.
+**Rodada 61 (feedback do usuário em reteste da rodada 60, 2026-12-27/28):** modelo de navegação + legibilidade das rows.
+- **R61-1 Rows legíveis ("textos quebrados"):** a altura padrão de `SettingRow` (80 px de design) não comportava título + sublabel com o padding da rodada 60 → altura padrão **80→96 px** + padding fixo 12 (título e sublabel cabem inteiros).
+- **R61-2 Foco inicial garantido:** janela de retry (60×50 ms) do `initialFocus` no primeiro `HubCard`/`SettingRow` de cada tela — o foco é estabelecido assim que a composição estabiliza (sem exigir clique para descobrir o foco).
+- **R61-3 Modelo de navegação (confirmado pelo usuário):** a aparência **muda quando a seleção do D-pad pousa** na opção (descoberta sem clique — R60-1); **um único OK abre/ativa**; **sair e voltar não pode resetar o foco para a primeira opção** — reset ao primeiro item ao reentrar na tela é **erro de UX**. Parâmetros `restoreId` mantidos na API dos componentes mas **inertes** (`focusRestoreOrder` não resolvido no Compose 1.13.1); persistência de foco em reentrada **pendente** (ver `docs/STATUS.md`).
+
+**Rodada 62 (pedido do usuário, 2026-12-28):** Starter Pack expandido — "muitas obras de todos os tipos".
+- **R62-1 Acervo 5→18 obras, 4 períodos cobertos:** o catálogo embutido só tinha Renascimento/Romantismo (Barroco e Modernismo com **zero** obras → chips desabilitados no submenu Obra). Entrada de **13 obras PD** (Curadoria: pipeline `docs/assets/artworks/gen_starter_pack.py` via Wikimedia Commons — verificação de licença PD/CC0, filtro **RN-04 paisagem 1,3–2,1**, *scoring* de título contra picks errados, throttle/backoff; revisão humana do relatório). Distribuição final: Renascimento 5, Barroco 4, Romantismo 6, Modernismo 3. Créditos com fontes nominais em `NOTICE.md` (§ Starter Pack → rodada 62).
+- **R62-2 Curadorias rejeitadas na revisão (não embutidas):** cópia de Fantin-Latour *"(after Paolo Veronese)"* (misattribuição do artista), esbozo *"Study of Bodies — Liberty Leading the People"* (não é o quadro final do Louvre) e *"Starry Night Drawing"* (desenho). **Limitação estrutural registrada:** a RN-04 (somente paisagem 1,3–2,1) exclui obras-primas cujas proporções reais são retrato/quadrada — *The Starry Night* (1,25), *The Night Watch* (quase quadrada), *The Scream*/*The Kiss* (retrato/quadrada). Incluir essas obras exigiria revisão da RN-04 na Etapa 1 (decisão futura do usuário).
+- **R62-3 Home "Acervo: N obras"** (R60-7) passa a refletir 18 (plurals pt/en/es inalterados); os 4 chips de período do submenu Obra ficam **habilitados**.
+- **Verificação:** catálogo validado por script (18 obras, AR dentro de RN-04, todas as refs `res:` com drawable, licenças PD); webp órfãos/rejeitados removidos; matriz da rodada registrada em §6.
+
+Gates reexecutados após cada rodada: todos passando (§6) — rodada 60: connected 8/0, lint 0 erros/14 avisos, JaCoCo LINE 81,5%. **Rodada 62:** connected **8/0 na tvbox (G1 — Android 14)** — a pedido do usuário, teste na TV, não no emulador; lint 0 erros/14 avisos; JaCoCo LINE **81,5%** (domain 98,6% / data 48,0%); unitários verdes; APK reinstalado na tvbox para reteste físico.
 
 ---
 

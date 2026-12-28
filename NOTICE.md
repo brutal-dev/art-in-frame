@@ -67,6 +67,34 @@ source) e não requer crédito.
 - Ajustes: redimensionamento para 1280 px de largura + conversão WebP (qualidade 80) — ajuste de formato/tamanho, não estilização.
 - Metadados (período/museu) no catálogo embutido `app/src/main/assets/starter-pack/catalog.json`; períodos da taxonomia do app (RF-14 v1.5) por era.
 
+### Rodada 62 (2026-12-28) — expansão do Starter Pack (13 obras, WebP q90 1280 px próprio)
+
+Curadoria PD via Wikimedia Commons (pipeline `docs/assets/artworks/gen_starter_pack.py`;
+verificação de licença + filtro RN-04 paisagem 1,3–2,1 + revisão humana das candidatas;
+relatório em `docs/assets/artworks/starter_pack_report.json`). Todas **domínio público por
+prazo expirado**; ajustes apenas de redimensionamento (≤1280 px de largura) e conversão
+WebP q90 — formato/tamanho, não estilização. Períodos: Renascimento 3, Barroco 4,
+Romantismo 2, Modernismo 3 (catálogo total: 18 obras nos 4 períodos).
+
+- "The Birth of Venus" (1485, Sandro Botticelli) — `starter_birth_venus.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg
+- "The School of Athens" (1511, Raphael) — `starter_school_athens.webp`. Fonte: https://commons.wikimedia.org/wiki/File:%22School_of_Athens%22_by_Raphael,_Raphael_Rooms,_Vatican_Museum_(48466167851).jpg
+- "The Creation of Adam" (1512, Michelangelo) — `starter_creation_adam.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Michelangelo_Bonarroti_-_The_Creation_of_Adam,_ceiling_(unrestored).jpg
+- "The Last Supper" (1498, Leonardo da Vinci) — `starter_last_supper.webp`. Fonte: https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg
+- "The Rokeby Venus" (1647, Diego Velázquez) — `starter_rokeby.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Diego_Vel%C3%A1squez_-_Rokeby_Venus.jpg
+- "The Triumph of Bacchus" (1629, Diego Velázquez) — `starter_triumph_bacchus.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Diego_Vel%C3%A1squez_-_The_Triumph_of_Bacchus_(Los_Borrachos,_The_Topers)_-_WGA24375.jpg
+- "The Syndics" (1662, Rembrandt) — `starter_syndics.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Rembrandt_-_De_Staalmeesters-._het_college_van_staalmeesters_(waardijns)_van_het_Amsterdamse_lakenbereidersgilde_-_Google_Art_Project.jpg
+- "Embarkation of the Queen of Sheba" (1648, Claude Lorrain) — `starter_embarkation_sheba.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Claude_Lorrain_-_Seaport_with_the_Embarkation_of_the_Queen_of_Sheba_-_WGA05002.jpg
+- "Fine Wind, Clear Morning (Red Fuji)" (c. 1831, Katsushika Hokusai) — `starter_red_fuji.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai_-_Fine_Wind,_Clear_Morning_(Gaif%C5%AB_kaisei)_-_Google_Art_Project.jpg
+- "The Raft of the Medusa" (1819, Théodore Géricault) — `starter_raft_medusa.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Th%C3%A9odore_G%C3%A9ricault_-_The_Raft_of_the_Medusa_-_WGA08630.jpg
+- "Impression, Sunrise" (1872, Claude Monet) — `starter_impression_sunrise.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Claude_Monet,_Impression,_soleil_levant,_1872.jpg
+- "Water Lilies — Reflections of Weeping Willows" (1916, Claude Monet) — `starter_water_lilies.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Water_Lilies,_Reflections_of_Weeping_Willows_(1916)_Claude_Monet_-_NMWA,_Tokyo_(W_1971).jpg
+- "Luncheon of the Boating Party" (1881, Pierre-Auguste Renoir) — `starter_luncheon_boating.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg
+
+Curadorias rejeitadas na revisão humana (não embutidas): cópia de Fantin-Latour
+*"(after Paolo Veronese)"* (misattribuição), esbozo *"Study of Bodies — Liberty Leading
+the People"* (não é o quadro final) e *"Starry Night Drawing"* (desenho; a pintura real,
+AR 1,25, é incompatível com RN-04).
+
 ## Uso no produto (Etapa 5, fatia F4 — `app/src/main/res/drawable-nodpi/`)
 
 - Texturas de banda geradas por `docs/assets/frames/gen_app_bands.py` (recortes e

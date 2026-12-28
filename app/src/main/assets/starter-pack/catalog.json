@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T00:00:00Z",
+  "generatedAt": "2026-12-28T00:00:00Z",
   "artworks": [
     {
       "id": "starter-temeraire",
@@ -79,6 +79,214 @@
       "images": {
         "720": "res:starter_greatwave",
         "1080": "res:starter_greatwave"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-birth_venus",
+      "title": "The Birth of Venus",
+      "artist": "Sandro Botticelli",
+      "year": 1485,
+      "museum": "Uffizi, Florença",
+      "period": "RENASCIMENTO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.59,
+      "images": {
+        "720": "res:starter_birth_venus",
+        "1080": "res:starter_birth_venus"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-school_athens",
+      "title": "The School of Athens",
+      "artist": "Raphael",
+      "year": 1511,
+      "museum": "Stanza della Segnatura, Vaticano",
+      "period": "RENASCIMENTO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.5,
+      "images": {
+        "720": "res:starter_school_athens",
+        "1080": "res:starter_school_athens"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-rokeby",
+      "title": "The Rokeby Venus",
+      "artist": "Diego Velázquez",
+      "year": 1647,
+      "museum": "National Gallery, Londres",
+      "period": "BARROCO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.46,
+      "images": {
+        "720": "res:starter_rokeby",
+        "1080": "res:starter_rokeby"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-triumph_bacchus",
+      "title": "The Triumph of Bacchus",
+      "artist": "Diego Velázquez",
+      "year": 1629,
+      "museum": "Museo del Prado, Madrid",
+      "period": "BARROCO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.38,
+      "images": {
+        "720": "res:starter_triumph_bacchus",
+        "1080": "res:starter_triumph_bacchus"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-impression_sunrise",
+      "title": "Impression, Sunrise",
+      "artist": "Claude Monet",
+      "year": 1872,
+      "museum": "Musée Marmottan Monet, Paris",
+      "period": "MODERNISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.3,
+      "images": {
+        "720": "res:starter_impression_sunrise",
+        "1080": "res:starter_impression_sunrise"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-water_lilies",
+      "title": "Water Lilies — Reflections of Weeping Willows",
+      "artist": "Claude Monet",
+      "year": 1916,
+      "museum": "National Museum of Western Art, Tokyo",
+      "period": "MODERNISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 2.06,
+      "images": {
+        "720": "res:starter_water_lilies",
+        "1080": "res:starter_water_lilies"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-creation_adam",
+      "title": "The Creation of Adam",
+      "artist": "Michelangelo",
+      "year": 1512,
+      "museum": "Capela Sistina, Vaticano",
+      "period": "RENASCIMENTO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.46,
+      "images": {
+        "720": "res:starter_creation_adam",
+        "1080": "res:starter_creation_adam"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-embarkation_sheba",
+      "title": "Embarkation of the Queen of Sheba",
+      "artist": "Claude Lorrain",
+      "year": 1648,
+      "museum": "National Gallery, Londres",
+      "period": "BARROCO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.32,
+      "images": {
+        "720": "res:starter_embarkation_sheba",
+        "1080": "res:starter_embarkation_sheba"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-raft_medusa",
+      "title": "The Raft of the Medusa",
+      "artist": "Théodore Géricault",
+      "year": 1819,
+      "museum": "Louvre, Paris",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.47,
+      "images": {
+        "720": "res:starter_raft_medusa",
+        "1080": "res:starter_raft_medusa"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-red_fuji",
+      "title": "Fine Wind, Clear Morning",
+      "artist": "Katsushika Hokusai",
+      "year": 1831,
+      "museum": "Ukiyo-e (várias coleções)",
+      "period": "ROMANTISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.48,
+      "images": {
+        "720": "res:starter_red_fuji",
+        "1080": "res:starter_red_fuji"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-luncheon_boating",
+      "title": "Luncheon of the Boating Party",
+      "artist": "Pierre-Auguste Renoir",
+      "year": 1881,
+      "museum": "The Phillips Collection, Washington",
+      "period": "MODERNISMO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.35,
+      "images": {
+        "720": "res:starter_luncheon_boating",
+        "1080": "res:starter_luncheon_boating"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-last_supper",
+      "title": "The Last Supper",
+      "artist": "Leonardo da Vinci",
+      "year": 1498,
+      "museum": "Santa Maria delle Grazie, Milão",
+      "period": "RENASCIMENTO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 2.0,
+      "images": {
+        "720": "res:starter_last_supper",
+        "1080": "res:starter_last_supper"
+      },
+      "source": "starter-pack"
+    },
+    {
+      "id": "starter-syndics",
+      "title": "The Syndics",
+      "artist": "Rembrandt",
+      "year": 1662,
+      "museum": "Rijksmuseum, Amsterdã",
+      "period": "BARROCO",
+      "license": "PD",
+      "attribution": "Domínio público — via Wikimedia Commons",
+      "aspectRatio": 1.48,
+      "images": {
+        "720": "res:starter_syndics",
+        "1080": "res:starter_syndics"
       },
       "source": "starter-pack"
     }
