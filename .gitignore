@@ -24,3 +24,7 @@ logs/
 
 # folha de inspecao dos assets de moldura (artefato do pipeline, nao fonte)
 docs/assets/frames/hd_inspection.png
+# artefatos de protótipo das rodadas de moldura (mocks/zooms/src do pipeline de
+# desenvolvimento; não são fonte do produto)
+docs/assets/frames/__pycache__/
+docs/assets/frames/r[6-9]*.png
