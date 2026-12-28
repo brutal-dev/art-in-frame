@@ -89,5 +89,45 @@ Settings aceitas (`dream_component` lido de volta ✅); sleep (`keyevent 26`) + 
 ## 6. Pendências
 
 - **Etapa 7 (Segurança):** revisão de dependências (RNF-07) + `dependencyCheckAnalyze` (decisão 2026-12-26).
-- **Etapa 8 (DevOps):** pipeline CI com os mesmos comandos da matriz (falha se teste falhar); `ktlintCheck`; reautomação do D-pad em runner estável; verificação em dispositivo físico (RNF-01, dream, D-pad avançado).
+- **Etapa 8 (DevOps):** pipeline CI com os mesmos comandos da matriz (falha se teste falhar); `ktlintCheck`; reautomação do D-pad em runner estável; verificação em dispositivo físico (RNF-01, dream, D-pad avançado). **Novo (2026-12-28):** job `connected` do CI falha no agendamento semanal (emulador no runner) — investigar/ajustar no runner (infra, não app).
 - Flag temporário da Etapa 2 (decisões do usuário): arte Turner da prévia 2 do stack, artefatos do herói, reload do cliente Figma.
+
+## 7. Re-QA — rodadas 57–87 (2026-12-28)
+
+**Escopo:** mudanças após o QA de 2026-12-26: navegação/foco D-pad (R59–61), `AifDialog` (R60), tipografia (R60), acervo 18 obras (R62), molduras HD + aging + placa de museu + luz/sombra (R65–81), stack da home e opções de moldura (R82–87).
+
+### 7.1 Matriz (delta sobre §2)
+
+| ID | Critério | Cobertura nesta re-QA | Nível | Arquivo/roteiro | Resultado |
+|---|---|---|---|---|---|
+| RF-05/06/07 | estilos/passepartout/crop-ajustar | geometria sem regressão (R84 mexeu só no render do mini) | unidade | `RenderGeometryTest`, `RenderSpecTest` | ✅ |
+| RF-14 | rows/submenus/ciclo + row nova "Tipo da moldura" | compose dos submenus + clique; paridade de strings nos 3 locales | componente + unidade | `ScreensTest`, `NavigationE2eTest`, `StringsI18nTest` | ✅ |
+| RF-15/RNF-11 | 3 línguas + sem hardcoded | chaves novas (`row_moldura_title`) cobertas pela paridade | unidade | `StringsI18nTest` | ✅ |
+| RF-16 | home + CTAs + stack | compose da home; stack 4 estilos verificado visualmente | componente + manual | `ScreensTest`, §7.2 | ✅ |
+| R82–87 (visuais) | stack fiel/balanceado; mini barroca sem notch/duplicação; opções = material/cor; placa de museu negrito | não automatizável (render Compose em 1080p) | manual (tvbox) | §7.2 | ✅ |
+
+### 7.2 Auditoria manual na tvbox (2026-12-28)
+
+Evidências em `logs/tvbox-debug-2026-12-28/` (gitignore): `r74b_label_zoom.png` (placa de museu + Lora SemiBold), `r76_*`/`r77b–r81_preta.png` (4 molduras fiéis; topo da preta igualado 23/23/23), `r82c_home.png` + `r82c_mini_*.png` (stack 4 estilos, madeira lê como madeira), `r83_stack_zoom.png` (pilha balanceada), `r84b_bar_tl.png` (mini barroca sem duplicação), `r87c_set_thumbs.png` (opções = somente material/cor).
+
+### 7.3 Comandos da matriz — saída real (2026-12-28)
+
+```
+./gradlew testDebugUnitTest            → 44 testes, 0 falhas/erros
+./gradlew ktlintCheck                  → ✅ (agora na matriz local; na Etapa 8 original estava adiado)
+./gradlew lintDebug                    → 0 erros (avisos = baseline pré-existente)
+./gradlew jacocoTestReport             → LINE domain 98,6% · data 48,0% · raiz (domain+data) 81,5% (meta ≥70% ✅)
+./gradlew assembleDebug                → ✅ APK debug
+./gradlew connectedDebugAndroidTest    → NÃO executado nesta re-QA: emulador proibido pelo usuário
+                                          (estouro de RAM); tvbox reservada à auditoria visual; runner
+                                          desinstala o pacote após connected (defeito 3). O job `connected`
+                                          do CI roda em tag/dispatch/agendamento (§7.4).
+```
+
+### 7.4 CI (passo 7 da skill: mesmos comandos, falha se teste falhar)
+
+`ci.yml`: cadeia `ktlint → unit → android-lint → connected (tag/dispatch/semanal) → coverage (gate LINE ≥70%) → dependency-audit (OSV) → build → publish (tag v*)`; comandos idênticos à matriz; `needs` bloqueia a cadeia se um teste falhar ✅. Observado no remoto (2026-12-28): push R82–87 **cancelado por concurrency** (push seguinte — não é falha); agendamento semanal falhou no job `connected` (emulador no runner — infra; corrigir na Etapa 8); demais jobs ✅.
+
+### 7.5 Defeitos
+
+Nenhum defeito novo aberto nesta re-QA. Conhecidos e aceitos: injeção de keyevents não-confiável (emulador/tvbox), RNF-01 limítrofe no emulador (re-medir em físico), job `connected` do runner (§7.4/pendências).
