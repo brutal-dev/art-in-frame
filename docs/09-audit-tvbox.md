@@ -1,7 +1,7 @@
 # Auditoria em dispositivo físico — TV box (defeitos relatados pelo usuário)
 
 **Data:** 2026-12-26/27 · **Skill:** `sdlc-debug` (reproduzir → delimitar → hipóteses → causa raiz → correção → teste) + auditoria de UX solicitada pelo usuário.
-**Dispositivo:** TV box **G1**, Android 14, resolução física 3840×2160 com override 1920×1080, densidade 320 (`10.0.0.195:5555`, conectado por adb a pedido do usuário).
+**Dispositivo:** TV box **G1**, Android 14, resolução física 3840×2160 com override 1920×1080, densidade 320 (conectada por adb na LAN do usuário — IP não registrado no repo, pois o repositório se tornará público).
 **APK testado:** `app-debug.apk` SHA-256 `F56EE04BCCC6D4A2AF0D085093A4FCAAC9420C72F7DB836BAD48C384986510FA` (HEAD `05b47c7`), instalado às 23:04 — exatamente o código aprovado na esteira 1–8.
 **Artefatos brutos:** `logs/tvbox-audit-2026-12-26/` (logcat completo `logcat-full.log`, screenshots `01…08*.png`, dumps uiautomator `*.xml`, `gfxinfo-*.txt`, `dream-dumpsys.txt`, `dream-settings.txt`). O diretório `logs/` fica fora do git (artefatos grandes); este documento registra as evidências relevantes inline.
 
