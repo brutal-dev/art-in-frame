@@ -3,10 +3,12 @@ package dev.brutal.artinframe.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.brutal.artinframe.R
@@ -24,16 +26,21 @@ import dev.brutal.artinframe.ui.screens.AifSurface
 import dev.brutal.artinframe.ui.screens.HomeScreen
 import dev.brutal.artinframe.ui.screens.HubScreen
 import dev.brutal.artinframe.ui.screens.SubmenuScreen
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * E2E de navegação (RF-14/RF-16, RNF-08): home → hub → submenu → voltar, replicando a
- * fiação do [MainActivity] (sem DataStore) e acionando os cabos de navegação por clique
- * (semântica). Os keyevents D-pad em si não são injetados: a injeção neste emulador é
- * não-confiável (ver `docs/06-testes.md` — tentativas documentadas) e o D-pad fica coberto
- * por roteiro manual executado (§roteiros) + reautomação na Etapa 8 (CI/runner estável).
+ * fiação do [MainActivity]. R64: os componentes de navegação trocaram clique por D-pad
+ * (focusTarget + onPreviewKeyEvent — OK ativa, esquerda/direita cicla a row); o teste
+ * injeta os keyevents via [performKeyInput] (injeção interna da árvore Compose, o mesmo
+ * caminho de dispatch de um controle real) em vez de performClick — que já não existe
+ * nos cabos de navegação. A injeção EXTERNA de keyevents (adb input) segue não-confiável
+ * (ver `docs/06-testes.md`); a interna é determinística. Miniaturas de estilo continuam
+ * com clique direto (complementa o ciclo D-pad da row).
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationE2eTest {
@@ -101,50 +108,89 @@ class NavigationE2eTest {
         }
     }
 
-    /**
-     * Navegação home → hub → voltar por clique (semântica): cobre o fio de navegação
-     * (callbacks de RF-14/RF-16) sem depender de injeção de keyevents — a injeção de D-pad
-     * neste emulador é não-confiável (3 tentativas documentadas em `docs/06-testes.md`);
-     * os keyevents D-pad em si ficam para o roteiro manual (`docs/06-testes.md` §roteiros)
-     * e reautomação na Etapa 8 (CI/runner estável) ou dispositivo físico.
-     */
-    @Test
-    fun navegacao_home_hub_voltar() {
-        rewire()
-        composeTestRule.onNodeWithText(context.getString(R.string.home_cta_settings)).performClick()
-        composeTestRule.waitUntil(5_000) {
-            runCatching {
-                composeTestRule.onNodeWithText(context.getString(R.string.card_moldura)).assertIsDisplayed()
-            }.isSuccess
+    // --- Injeção de D-pad (mesmo caminho de dispatch de um controle real) ---
+
+    /** OK (D-pad center) — os componentes ativam no KeyUp. */
+    private fun okKey(anchor: String) {
+        composeTestRule.onNodeWithText(anchor).performKeyInput {
+            keyDown(Key.DirectionCenter)
+            keyUp(Key.DirectionCenter)
         }
-        composeTestRule.onNodeWithText(context.getString(R.string.back)).performClick()
+    }
+
+    private fun downKey(anchor: String) {
+        composeTestRule.onNodeWithText(anchor).performKeyInput {
+            keyDown(Key.DirectionDown)
+            keyUp(Key.DirectionDown)
+        }
+    }
+
+    private fun rightKey(anchor: String) {
+        composeTestRule.onNodeWithText(anchor).performKeyInput {
+            keyDown(Key.DirectionRight)
+            keyUp(Key.DirectionRight)
+        }
+    }
+
+    private fun waitScreen(textRes: Int) {
         composeTestRule.waitUntil(5_000) {
             runCatching {
-                composeTestRule.onNodeWithText(context.getString(R.string.home_cta_preview)).assertIsDisplayed()
+                composeTestRule.onNodeWithText(context.getString(textRes)).assertIsDisplayed()
             }.isSuccess
         }
     }
 
-    /** Submenu: clique na miniatura altera o estilo (cabo de onUpdate) e Voltar volta ao hub. */
+    /**
+     * Navegação home → hub → voltar por D-pad: o 1º CTA recebe foco inicial (retry até
+     * o foco pousar — o mainClock auto-advance do teste roda o loop), OK abre o hub; no
+     * hub o 1º card foca e DOWN desce ao "Voltar" (único foco abaixo dos cards), OK
+     * volta à home. Cobre os cabos de RF-14/RF-16 + o mecanismo OK/KeyUp do R64.
+     */
     @Test
-    fun navegacao_submenu_estilo_e_voltar() {
+    fun navegacao_home_hub_voltar() {
+        rewire()
+        // initialFocus do CTA "Configurações" (auto-advance roda o retry até o foco pousar).
+        composeTestRule.waitForIdle()
+        okKey(context.getString(R.string.home_cta_settings))
+        waitScreen(R.string.card_moldura)
+        // Hub: initialFocus no 1º card; DOWN desce ao Voltar; OK volta à home.
+        composeTestRule.waitForIdle()
+        downKey(context.getString(R.string.card_moldura))
+        composeTestRule.waitForIdle()
+        okKey(context.getString(R.string.back))
+        waitScreen(R.string.home_cta_settings)
+    }
+
+    /**
+     * Submenu Moldura: clique na miniatura "Sem moldura" altera o estilo (cabo onUpdate,
+     * miniaturas mantêm clique direto); D-pad direita na row focada cicla o estilo
+     * (mecanismo onCycle do R64 — KeyDown); DOWN×2 + OK no Voltar volta ao hub
+     * (a tela Moldura tem 2 rows — geometria estável do protótipo).
+     */
+    @Test
+    fun navegacao_submenu_estilo_ciclo_e_voltar() {
         currentScreen = AifScreen.MOLDURA
         rewire()
-        composeTestRule.waitUntil(5_000) {
-            runCatching {
-                composeTestRule.onNodeWithText(context.getString(R.string.row_moldura_sub)).assertIsDisplayed()
-            }.isSuccess
-        }
-        // Clique na miniatura "Sem moldura" (1º estilo do ciclo).
+        waitScreen(R.string.row_moldura_sub)
+        composeTestRule.waitForIdle() // initialFocus da 1ª row (estilo).
+        // Clique na miniatura "Sem moldura" (cabo direto, complementa o ciclo D-pad).
         composeTestRule.onNodeWithText(context.getString(R.string.thumb_sem_moldura)).performClick()
         composeTestRule.runOnIdle {
-            org.junit.Assert.assertEquals(FrameStyle.SEM_MOLDURA, currentSettings.frameStyle)
+            assertEquals(FrameStyle.SEM_MOLDURA, currentSettings.frameStyle)
         }
-        composeTestRule.onNodeWithText(context.getString(R.string.back)).performClick()
-        composeTestRule.waitUntil(5_000) {
-            runCatching {
-                composeTestRule.onNodeWithText(context.getString(R.string.hub_title)).assertIsDisplayed()
-            }.isSuccess
+        // D-pad direita na row focada: cicla para o próximo estilo (KeyDown em onCycle).
+        val before = currentSettings.frameStyle
+        rightKey(context.getString(R.string.row_moldura_sub))
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle {
+            assertNotEquals(before, currentSettings.frameStyle)
         }
+        // Voltar: 2 rows na tela → DOWN DOWN ao "Voltar" + OK volta ao hub.
+        downKey(context.getString(R.string.row_moldura_sub))
+        composeTestRule.waitForIdle()
+        downKey(context.getString(R.string.row_pp_sub))
+        composeTestRule.waitForIdle()
+        okKey(context.getString(R.string.back))
+        waitScreen(R.string.hub_title)
     }
 }

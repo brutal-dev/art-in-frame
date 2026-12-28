@@ -20,18 +20,18 @@ class RenderGeometryTest {
     )
 
     @Test
-    fun `protótipo 1080p reproduz bandas 36 matte 56 abertura 1736x896 em 92 92`() {
+    fun `protótipo 1080p reproduz bandas 56 matte 56 abertura 1696x856 em 112 112`() {
         val layout = RenderGeometry.compute(1920, 1080, spec())
-        assertEquals(36f, layout.bandPx, 1e-3f)
-        assertEquals(36f, layout.display.x, 1e-3f)
-        assertEquals(36f, layout.display.y, 1e-3f)
-        assertEquals(1848f, layout.display.width, 1e-3f)
-        assertEquals(1008f, layout.display.height, 1e-3f)
+        assertEquals(56f, layout.bandPx, 1e-3f)
+        assertEquals(56f, layout.display.x, 1e-3f)
+        assertEquals(56f, layout.display.y, 1e-3f)
+        assertEquals(1808f, layout.display.width, 1e-3f)
+        assertEquals(968f, layout.display.height, 1e-3f)
         assertEquals(56f, layout.mattePx, 1e-3f)
-        assertEquals(92f, layout.opening.x, 1e-3f)
-        assertEquals(92f, layout.opening.y, 1e-3f)
-        assertEquals(1736f, layout.opening.width, 1e-3f)
-        assertEquals(896f, layout.opening.height, 1e-3f)
+        assertEquals(112f, layout.opening.x, 1e-3f)
+        assertEquals(112f, layout.opening.y, 1e-3f)
+        assertEquals(1696f, layout.opening.width, 1e-3f)
+        assertEquals(856f, layout.opening.height, 1e-3f)
         assertTrue(layout.hasFrame)
         assertTrue(layout.matteActive)
     }
@@ -39,11 +39,11 @@ class RenderGeometryTest {
     @Test
     fun `geometria escala proporcionalmente em 4K`() {
         val layout = RenderGeometry.compute(3840, 2160, spec())
-        assertEquals(72f, layout.bandPx, 1e-3f)
+        assertEquals(112f, layout.bandPx, 1e-3f)
         assertEquals(112f, layout.mattePx, 1e-3f)
-        assertEquals(184f, layout.opening.x, 1e-3f)
-        assertEquals(3472f, layout.opening.width, 1e-3f)
-        assertEquals(1792f, layout.opening.height, 1e-3f)
+        assertEquals(224f, layout.opening.x, 1e-3f)
+        assertEquals(3392f, layout.opening.width, 1e-3f)
+        assertEquals(1712f, layout.opening.height, 1e-3f)
     }
 
     @Test
@@ -72,8 +72,8 @@ class RenderGeometryTest {
         assertEquals(56f, RenderGeometry.mattePx(MatteWidthLevel.MEDIA), 1e-3f)
         assertEquals(80f, RenderGeometry.mattePx(MatteWidthLevel.GROSSA), 1e-3f)
         val layout = RenderGeometry.compute(1920, 1080, spec(width = MatteWidthLevel.GROSSA))
-        assertEquals(36f + 80f, layout.opening.x, 1e-3f)
-        assertEquals(1920f - 2f * (36f + 80f), layout.opening.width, 1e-3f)
+        assertEquals(56f + 80f, layout.opening.x, 1e-3f)
+        assertEquals(1920f - 2f * (56f + 80f), layout.opening.width, 1e-3f)
     }
 
     @Test

@@ -142,16 +142,27 @@ fun SettingRow(
     val focusRequester = remember { FocusRequester() }
     // Rodada 61: foco inicial (a primeira row recebe foco ao entrar — o 1º OK já ativa, em
     // vez de o 1º press ser consumido pelo foco-search) + restauração de posição ao voltar.
+    // R64: retry até o foco ser OBSERVADO (focused), não até requestFocus() retornar true.
     LaunchedEffect(Unit) {
         if (!initialFocus || !enabled) return@LaunchedEffect
         repeat(60) {
-            if (focusRequester.requestFocus()) return@LaunchedEffect
+            if (focused) {
+                return@LaunchedEffect
+            }
+            try {
+                focusRequester.requestFocus()
+            } catch (_: Throwable) {
+                // nó ainda não anexado (layout pendente): tenta de novo no próximo tick
+            }
             delay(50)
         }
     }
     Box(
         modifier =
             modifier
+                // R64: focusRequester ANTES do focusTarget — senão o requestFocus() não
+                // encontra o alvo e o foco inicial falha (mesmo motivo do HubCard).
+                .then(if (enabled && initialFocus) Modifier.focusRequester(focusRequester) else Modifier)
                 .fillMaxWidth()
                 .height(heightDesignPx.aif)
                 .clip(RoundedCornerShape(AifRadii.card.aif))
@@ -162,9 +173,12 @@ fun SettingRow(
                     width = 3.aif,
                     color = if (focused && enabled) AifColors.accent else Color.Transparent,
                     shape = RoundedCornerShape(AifRadii.card.aif),
-                ).then(if (enabled) Modifier.focusTarget() else Modifier)
-                .then(if (enabled && initialFocus) Modifier.focusRequester(focusRequester) else Modifier)
-                .onFocusChanged { focusState -> focused = focusState.isFocused }
+                )
+                // R64: observador único de foco ANTES do alvo (D-13r3); foco único via
+                // focusTarget (a row não tem clickable).
+                .onFocusChanged { focusState ->
+                    focused = focusState.isFocused
+                }.then(if (enabled) Modifier.focusTarget() else Modifier)
                 .onPreviewKeyEvent { event ->
                     if (enabled && onCycle != null && event.type == KeyEventType.KeyDown) {
                         when (event.key) {
@@ -216,21 +230,35 @@ fun HubCard(
     modifier: Modifier = Modifier,
     initialFocus: Boolean = false,
     restoreId: Int = -1,
+    onFocused: ((Boolean) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     // Rodada 61: foco inicial no 1º card (o 1º OK já abre) + restauração ao voltar.
+    // R64: retry até o foco ser OBSERVADO (focused), não até requestFocus() retornar true.
     LaunchedEffect(Unit) {
         if (!initialFocus) return@LaunchedEffect
         repeat(60) {
-            if (focusRequester.requestFocus()) return@LaunchedEffect
+            if (focused) {
+                return@LaunchedEffect
+            }
+            try {
+                focusRequester.requestFocus()
+            } catch (_: Throwable) {
+                // nó ainda não anexado (layout pendente): tenta de novo no próximo tick
+            }
             delay(50)
         }
     }
     Column(
         modifier =
             modifier
+                // R64: focusRequester ANTES do focusTarget — o requester procura o alvo nos
+                // modifiers internos ("down the hierarchy"); depois do alvo ele não o
+                // encontra e requestFocus() falha em silêncio (era o foco inicial do hub
+                // que não pouava). Mesma ordem do HomeCta e do tv-screen-control.
+                .then(if (initialFocus) Modifier.focusRequester(focusRequester) else Modifier)
                 // Rodada 60 (R60-1): foco D-pad visível — scale imediato (sem animação:
                 // feedback instantâneo) + fundo elevado + anel accent 3 px de design.
                 .graphicsLayer {
@@ -244,10 +272,24 @@ fun HubCard(
                     width = if (focused) 3.aif else 2.aif,
                     color = if (focused) AifColors.accent else AifColors.borderSubtle,
                     shape = RoundedCornerShape(AifRadii.card.aif),
-                ).focusTarget()
-                .then(if (initialFocus) Modifier.focusRequester(focusRequester) else Modifier)
-                .onFocusChanged { focusState -> focused = focusState.isFocused }
-                .clickable { onClick() },
+                )
+                // R64: observador único de foco ANTES do alvo; foco único via focusTarget —
+                // SEM clickable (clickable + alvo cria DOIS alvos de foco e a busca D-pad
+                // quebrava na tvbox). OK tratado no onPreviewKeyEvent abaixo.
+                .onFocusChanged { focusState ->
+                    focused = focusState.isFocused
+                    // R64: reporta ao hub qual card focou (restauração ao voltar de submenu).
+                    onFocused?.invoke(focusState.isFocused)
+                }.focusTarget()
+                .onPreviewKeyEvent { e ->
+                    when {
+                        (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
+                            onClick()
+                            true
+                        }
+                        else -> false
+                    }
+                },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -283,10 +325,20 @@ fun VoltarButton(
                     if (focused) 3.aif else 2.aif,
                     if (focused) AifColors.accent else AifColors.borderControl,
                     RoundedCornerShape(AifRadii.card.aif),
-                ).focusTarget()
+                )
+                // R64: observador único de foco ANTES do alvo; foco único via focusTarget —
+                // SEM clickable (dois alvos de foco quebram a busca D-pad). OK no onPreviewKeyEvent.
                 .onFocusChanged { focusState -> focused = focusState.isFocused }
-                .clickable { onClick() }
-                .padding(horizontal = 16.aif, vertical = 12.aif),
+                .focusTarget()
+                .onPreviewKeyEvent { e ->
+                    when {
+                        (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
+                            onClick()
+                            true
+                        }
+                        else -> false
+                    }
+                }.padding(horizontal = 16.aif, vertical = 12.aif),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.aif),
     ) {
@@ -465,18 +517,26 @@ private fun DialogButton(
     var focused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     // Focus inicial no primário (retry: requestFocus falha antes do primeiro layout).
+    // R64: retry até o foco ser OBSERVADO (focused), não até requestFocus() retornar true.
     LaunchedEffect(Unit) {
         if (!primary) return@LaunchedEffect
         repeat(60) {
-            if (focusRequester.requestFocus()) return@LaunchedEffect
+            if (focused) return@LaunchedEffect
+            try {
+                focusRequester.requestFocus()
+            } catch (_: Throwable) {
+                // nó ainda não anexado (layout pendente): tenta de novo no próximo tick
+            }
             delay(50)
         }
     }
     Box(
         Modifier
             .focusRequester(focusRequester)
-            .focusTarget()
+            // R64: observador único de foco ANTES do alvo; foco único via focusTarget —
+            // SEM clickable (dois alvos de foco quebram a busca D-pad). OK no onPreviewKeyEvent.
             .onFocusChanged { focused = it.isFocused }
+            .focusTarget()
             .graphicsLayer {
                 val s = if (focused) 1.04f else 1f
                 scaleX = s
@@ -499,8 +559,15 @@ private fun DialogButton(
                     else -> AifColors.borderControl
                 },
                 RoundedCornerShape(AifRadii.control.aif),
-            ).clickable { onClick() }
-            .padding(horizontal = 28.aif, vertical = 14.aif),
+            ).onPreviewKeyEvent { e ->
+                when {
+                    (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
+                        onClick()
+                        true
+                    }
+                    else -> false
+                }
+            }.padding(horizontal = 28.aif, vertical = 14.aif),
         contentAlignment = Alignment.Center,
     ) {
         Text(

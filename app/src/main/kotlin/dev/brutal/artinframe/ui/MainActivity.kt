@@ -65,6 +65,9 @@ class MainActivity : ComponentActivity() {
             var screen by remember { mutableStateOf(AifScreen.HOME) }
             var settings by remember { mutableStateOf(AppSettings()) }
             var dreamDialog by remember { mutableStateOf(false) }
+            // R64: índice do card do hub com foco — ao voltar de um submenu restaura o
+            // último acessado (não reseta para o 1º); na 1ª abertura vale 0 (Moldura).
+            var hubFocusIndex by remember { mutableStateOf(0) }
             // Rodada 57 (D3): redirecionamento para a ativação do screensaver do sistema.
             // Firmware sem tela de screensaver (evidência tvbox G1: DREAM_SETTINGS não resolve)
             // recebe orientação in-app com best effort de abrir as configurações.
@@ -104,7 +107,13 @@ class MainActivity : ComponentActivity() {
                                 onPreview = { screen = AifScreen.PREVIEW },
                                 onOpenDream = openDream,
                             )
-                        AifScreen.HUB -> HubScreen(onOpen = { screen = it }, onBack = { screen = AifScreen.HOME })
+                        AifScreen.HUB ->
+                            HubScreen(
+                                onOpen = { screen = it },
+                                onBack = { screen = AifScreen.HOME },
+                                focusIndex = hubFocusIndex,
+                                onFocusIndex = { hubFocusIndex = it },
+                            )
                         AifScreen.PREVIEW -> PreviewScreen(settings = settings, artworks = artworks, imageLoader = imageLoader)
                         else ->
                             SubmenuScreen(

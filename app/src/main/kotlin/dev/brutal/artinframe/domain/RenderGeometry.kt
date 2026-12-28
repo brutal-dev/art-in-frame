@@ -17,16 +17,18 @@ data class RenderBox(
  * Layout efetivo da composição do dream (RF-05…07).
  *
  * Modelo de composição (docs/02-ux-ui.md §2): a obra ocupa 100% da tela por baixo dos
- * overlays; a banda da moldura (36 px) e o passepartout ficam na borda da tela; a abertura
- * é a região visível da obra. A geometria escala pela altura da tela (design 1080p), então
- * as proporções do protótipo valem em 720p/1080p/2160p.
+ * overlays; a banda da moldura (56 px de design — R64, antes 36) e o passepartout ficam na
+ * borda da tela; a abertura é a região visível da obra. A geometria escala pela altura da
+ * tela (design 1080p), então as proporções do protótipo valem em 720p/1080p/2160p.
  */
 object RenderGeometry {
     /** Referência de design (canvas do protótipo 1920×1080). */
     const val DESIGN_HEIGHT_PX = 1080f
 
-    /** RF-05: banda da moldura na borda da tela. */
-    const val BAND_PX = 36f
+    /** RF-05: banda da moldura na borda da tela. R64: 36→56 px de design — o usuário
+     *  relatou a moldura fina demais ("dificulta a visualização dos detalhes"); banda
+     *  mais espessa dá destaque ao material e espaço para o detalhe da textura. */
+    const val BAND_PX = 56f
 
     /** RF-06: largura do passepartout por nível (decisão do usuário, 2026-12-23). */
     const val MATTE_FINA_PX = 32f

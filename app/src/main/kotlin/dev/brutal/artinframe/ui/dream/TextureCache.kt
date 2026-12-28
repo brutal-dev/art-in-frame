@@ -2,10 +2,6 @@ package dev.brutal.artinframe.ui.dream
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RadialGradient
-import android.graphics.Shader
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
@@ -14,6 +10,7 @@ import dev.brutal.artinframe.ui.components.ThumbTextures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * Cache compartilhado de texturas/material (fatia de correção tvbox, `docs/09-audit-tvbox.md`,
@@ -88,23 +85,40 @@ object TextureCache {
         context: Context,
         scale: Float,
     ): ImageBitmap? {
-        val width = (1240f * scale).roundToInt()
-        if (width <= 0) return null
-        return plateCache.getOrPut(width) {
-            val s = 620
-            val bmp = createBitmap(s, s, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bmp)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            paint.shader =
-                RadialGradient(
-                    s / 2f,
-                    s / 2f,
-                    s / 2f,
-                    intArrayOf(0xA6000000.toInt(), 0xA6000000.toInt(), 0x00000000),
-                    floatArrayOf(0f, 0.65f, 1f),
-                    Shader.TileMode.CLAMP,
-                )
-            canvas.drawRect(0f, 0f, s.toFloat(), s.toFloat(), paint)
+        val w = (1240f * scale).roundToInt()
+        val h = (56f * scale).roundToInt()
+        if (w <= 0 || h <= 0) return null
+        return plateCache.getOrPut(w) {
+            // R64: falloff elíptico suave assado na proporção FINAL (1240×56 de design).
+            // A versão antiga esticava um radial quadrado (620²) para 22:1 e produzia um
+            // borrão desigual ("bugado") sobre a banda. Aqui o núcleo sólido (#000 @65%)
+            // cobre o centro e o fade (smoothstep) zera na borda da elipse contida.
+            val bmp = createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val pixels = IntArray(w * h)
+            val cx = (w - 1) / 2f
+            val cy = (h - 1) / 2f
+            val hx = w / 2f
+            val hy = h / 2f
+            var i = 0
+            for (y in 0 until h) {
+                val ny = (y - cy) / hy
+                for (x in 0 until w) {
+                    val nx = (x - cx) / hx
+                    val d = sqrt(nx * nx + ny * ny)
+                    val a =
+                        when {
+                            d <= 0.65f -> 0xA6
+                            d >= 1f -> 0
+                            else -> {
+                                val t = (d - 0.65f) / 0.35f
+                                val smooth = t * t * (3f - 2f * t)
+                                (0xA6f * (1f - smooth)).toInt()
+                            }
+                        }
+                    pixels[i++] = a shl 24
+                }
+            }
+            bmp.setPixels(pixels, 0, w, 0, 0, w, h)
             bmp.asImageBitmap()
         }
     }

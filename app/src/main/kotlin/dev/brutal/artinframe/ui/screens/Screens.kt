@@ -36,6 +36,11 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -195,11 +200,21 @@ private fun HomeCta(
     // Rodada 59: o foco inicial pede retry — requestFocus() falha antes do layout da
     // primeira composição (o anel nunca aparecia em repouso no arranque). Rodada 60:
     // retry mais rápido (30 ms) — foco inicial sem impressão de app pesado.
+    // R64: só considera sucesso quando o foco É OBSERVADO (onFocusChanged → focused),
+    // nunca quando requestFocus() retorna true — em TV real o pedido pode ser aceito sem
+    // o foco de fato pousar (janela ainda sem foco / nó em anexação), e o anel não aparecia.
     LaunchedEffect(Unit) {
         if (!initialFocus) return@LaunchedEffect
         // Janela ampla (3 s): em SoC lento o layout pode demorar a ficar disponível.
         repeat(60) {
-            if (focusRequester.requestFocus()) return@LaunchedEffect
+            if (focused) {
+                return@LaunchedEffect
+            }
+            try {
+                focusRequester.requestFocus()
+            } catch (_: Throwable) {
+                // nó ainda não anexado (layout pendente): tenta de novo no próximo tick
+            }
             delay(50)
         }
     }
@@ -209,8 +224,12 @@ private fun HomeCta(
     Box(
         Modifier
             .focusRequester(focusRequester)
-            .focusTarget()
-            .onFocusChanged { focused = it.isFocused }
+            // R64: observador único de foco ANTES do alvo (padrão tv-screen-control D-13r3);
+            // foco único via focusTarget — SEM clickable (clickable + alvo de foco cria DOIS
+            // alvos independentes e a busca D-pad quebrava na tvbox). OK é tratado abaixo.
+            .onFocusChanged {
+                focused = it.isFocused
+            }.focusTarget()
             .graphicsLayer {
                 val s = if (focused) 1.04f else 1f
                 scaleX = s
@@ -234,8 +253,16 @@ private fun HomeCta(
                         else -> AifColors.borderControl
                     },
                 shape = RoundedCornerShape(AifRadii.card.aif),
-            ).clickable { onClick() }
-            .padding(horizontal = 40.aif),
+            ).onPreviewKeyEvent { e ->
+                // R64: OK (D-pad center / Enter) ativa no KeyUp — mesmo padrão do hub.
+                when {
+                    (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
+                        onClick()
+                        true
+                    }
+                    else -> false
+                }
+            }.padding(horizontal = 40.aif),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -283,6 +310,10 @@ private fun BoxScope.PreviewMini(
 fun HubScreen(
     onOpen: (AifScreen) -> Unit,
     onBack: () -> Unit,
+    // R64: restauração de foco — o card com foco ao entrar (focusIndex) é o último
+    // acessado; ao voltar de um submenu o hub recomõe e foca de novo esse card.
+    focusIndex: Int = 0,
+    onFocusIndex: (Int) -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
         // R59-6: marca "Art in Frame" removida das telas de configuração (ficava desproporcionada
@@ -306,32 +337,39 @@ fun HubScreen(
                         R.drawable.ic_frame,
                         stringResource(R.string.card_moldura),
                         stringResource(R.string.card_moldura_sub),
-                        initialFocus = true,
+                        initialFocus = focusIndex == 0,
                         restoreId = 100,
+                        onFocused = { if (it) onFocusIndex(0) },
                     ) { onOpen(AifScreen.MOLDURA) }
                     HubCard(
                         R.drawable.ic_monitor,
                         stringResource(R.string.card_tela),
                         stringResource(R.string.card_tela_sub),
+                        initialFocus = focusIndex == 1,
                         restoreId = 101,
+                        onFocused = { if (it) onFocusIndex(1) },
                     ) { onOpen(AifScreen.TELA) }
                     HubCard(
                         R.drawable.ic_image,
                         stringResource(R.string.card_obra),
                         stringResource(R.string.card_obra_sub),
+                        initialFocus = focusIndex == 2,
                         restoreId = 102,
+                        onFocused = { if (it) onFocusIndex(2) },
                     ) { onOpen(AifScreen.OBRA) }
                     HubCard(
                         R.drawable.ic_globe,
                         stringResource(R.string.card_sistema),
                         stringResource(R.string.card_sistema_sub),
+                        initialFocus = focusIndex == 3,
                         restoreId = 103,
+                        onFocused = { if (it) onFocusIndex(3) },
                     ) { onOpen(AifScreen.SISTEMA) }
                 }
             }
             Text(stringResource(R.string.hub_hint), style = LocalAifType.current.sublabel)
         }
-        VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 48.aif, bottom = 42.aif))
+        VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 96.aif, bottom = 42.aif))
     }
 }
 
@@ -371,7 +409,7 @@ fun SubmenuScreen(
             Spacer(Modifier.weight(1f))
             Text(stringResource(R.string.submenu_hint), style = LocalAifType.current.sublabel)
         }
-        VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 48.aif, bottom = 42.aif))
+        VoltarButton(onBack, Modifier.align(Alignment.BottomStart).padding(start = 96.aif, bottom = 42.aif))
     }
 }
 
@@ -627,15 +665,25 @@ private fun FocusableSwitch(
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
-            .focusTarget()
+            // R64: observador único de foco ANTES do alvo; foco único via focusTarget —
+            // SEM clickable (dois alvos de foco quebram a busca D-pad). OK no onPreviewKeyEvent.
             .onFocusChanged { focused = it.isFocused }
+            .focusTarget()
             .clip(RoundedCornerShape(AifRadii.control.aif))
             .border(
                 3.aif,
                 if (focused) AifColors.accent else androidx.compose.ui.graphics.Color.Transparent,
                 RoundedCornerShape(AifRadii.control.aif),
             ).padding(4.aif)
-            .clickable { onToggle() },
+            .onPreviewKeyEvent { e ->
+                when {
+                    (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
+                        onToggle()
+                        true
+                    }
+                    else -> false
+                }
+            },
     ) {
         AifSwitch(checked = checked)
     }
