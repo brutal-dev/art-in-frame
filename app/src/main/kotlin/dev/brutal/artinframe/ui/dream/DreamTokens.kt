@@ -86,6 +86,42 @@ object DreamTokens {
             "starter_luncheon_boating" to R.drawable.starter_luncheon_boating,
             "starter_last_supper" to R.drawable.starter_last_supper,
             "starter_syndics" to R.drawable.starter_syndics,
+            // Rodada 88: expansão do Starter Pack 18→36 obras ("aumente a quantidade de obras
+            // que o app exibe") — 18 obras PD/CC0 via Wikimedia Commons (curadoria em
+            // docs/assets/artworks/; créditos em NOTICE.md). RN-04: somente paisagem 1,3–2,1.
+            "starter_view_delft" to R.drawable.starter_view_delft,
+            "starter_noah_drunkenness" to R.drawable.starter_noah_drunkenness,
+            "starter_sist_eve" to R.drawable.starter_sist_eve,
+            "starter_flagellation_piero" to R.drawable.starter_flagellation_piero,
+            "starter_middelharnis" to R.drawable.starter_middelharnis,
+            "starter_snow_storm" to R.drawable.starter_snow_storm,
+            "starter_ulysses_polyphemus" to R.drawable.starter_ulysses_polyphemus,
+            "starter_second_may" to R.drawable.starter_second_may,
+            "starter_monet_regatta" to R.drawable.starter_monet_regatta,
+            "starter_friedrich_greifswald" to R.drawable.starter_friedrich_greifswald,
+            "starter_ruisdael_jewish_cemetery" to R.drawable.starter_ruisdael_jewish_cemetery,
+            "starter_friedrich_rugen" to R.drawable.starter_friedrich_rugen,
+            "starter_friedrich_abby" to R.drawable.starter_friedrich_abby,
+            "starter_vangogh_cypresses" to R.drawable.starter_vangogh_cypresses,
+            "starter_hals_regents" to R.drawable.starter_hals_regents,
+            "starter_wouwerman_landscape" to R.drawable.starter_wouwerman_landscape,
+            "starter_constable_dedham" to R.drawable.starter_constable_dedham,
+            "starter_rubens_massacre" to R.drawable.starter_rubens_massacre,
+            // Rodada 88 (3ª/4ª leva): +14 obras famosas paisagem 1,3-2,1 (total 50).
+            "starter_primavera" to R.drawable.starter_primavera,
+            "starter_ruisdael_windmill" to R.drawable.starter_ruisdael_windmill,
+            "starter_vangoyen_river" to R.drawable.starter_vangoyen_river,
+            "starter_cuyp_dortrecht" to R.drawable.starter_cuyp_dortrecht,
+            "starter_both_italian" to R.drawable.starter_both_italian,
+            "starter_fight_temeraire" to R.drawable.starter_fight_temeraire,
+            "starter_hannibal_alps" to R.drawable.starter_hannibal_alps,
+            "starter_oxbow" to R.drawable.starter_oxbow,
+            "starter_church_andes" to R.drawable.starter_church_andes,
+            "starter_great_wave" to R.drawable.starter_great_wave,
+            "starter_moulin_galette" to R.drawable.starter_moulin_galette,
+            "starter_grande_jatte" to R.drawable.starter_grande_jatte,
+            "starter_bruegel_hunters_snow" to R.drawable.starter_bruegel_hunters_snow,
+            "starter_course_empire" to R.drawable.starter_course_empire,
         )
 
     /**

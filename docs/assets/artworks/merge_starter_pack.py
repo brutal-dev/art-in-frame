@@ -14,11 +14,27 @@ CATALOG = os.path.join(ROOT, "app", "src", "main", "assets", "starter-pack", "ca
 PATCH = os.path.join(HERE, "starter_pack_patch.json")
 DRAWABLES = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 # Curadorias rejeitadas na revisão humana (misattribuição / RN-04 incompatível):
+#  R62:
 #  - starter-wedding_cana: cópia de Fantin-Latour "(after Paolo Veronese)" — artist field errado;
 #  - starter-liberty_leading: "Study of Bodies" (esbozo), não o quadro final do Louvre;
 #  - starter-starry_night: "Van Gogh Starry Night Drawing" (desenho); a pintura real (AR 1,25)
 #    é incompatível com RN-04 (paisagem 1,3–2,1).
-BAD_IDS = {"starter-wedding_cana", "starter-liberty_leading", "starter-starry_night"}
+#  R88 (rodada 88 — expansão 18→36 obras):
+#  - starter-belshazzar_feast: cópia séc. XIX "(copy after)" Rembrandt (Salford 1857) — misattribuição;
+#  - starter-seurat_bathers: crop/estudo ("bathers man seated"), não o quadro final NG3908;
+#  - starter-monet_san_giorgio: título divergente (arquivo "Church of San Giorgio", não "at Dusk");
+#  - starter-japanese_footbridge: conteúdo divergente (arquivo é abstrato, não a ponte japonesa);
+#  - starter-monet_charing: museu incerto (versões em vários museus) + conteúdo duvidoso;
+#  - starter-monet_nympheas_1906: ano incerto (c. 1915–26) + redundante com water_lilies (NMWA 1916);
+#  - starter-monet_argenteuil: museu incerto (arquivo .tif de acervo não identificado);
+#  - starter-rembrandt_mill: esboço a lápis ("Landscape With Two Mills" MET DP800601 é drawing);
+#  - starter-teniers_kermess: cópia "(after)" David Teniers II.
+BAD_IDS = {
+    "starter-wedding_cana", "starter-liberty_leading", "starter-starry_night",
+    "starter-belshazzar_feast", "starter-seurat_bathers", "starter-monet_san_giorgio",
+    "starter-japanese_footbridge", "starter-monet_charing", "starter-monet_nympheas_1906",
+    "starter-monet_argenteuil", "starter-rembrandt_mill", "starter-teniers_kermess",
+}
 
 
 def main() -> None:

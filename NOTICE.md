@@ -90,11 +90,49 @@ Romantismo 2, Modernismo 3 (catálogo total: 18 obras nos 4 períodos).
 - "Impression, Sunrise" (1872, Claude Monet) — `starter_impression_sunrise.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Claude_Monet,_Impression,_soleil_levant,_1872.jpg
 - "Water Lilies — Reflections of Weeping Willows" (1916, Claude Monet) — `starter_water_lilies.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Water_Lilies,_Reflections_of_Weeping_Willows_(1916)_Claude_Monet_-_NMWA,_Tokyo_(W_1971).jpg
 - "Luncheon of the Boating Party" (1881, Pierre-Auguste Renoir) — `starter_luncheon_boating.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg
+- "View of Delft" (1660, Johannes Vermeer) — `starter_view_delft.webp`. Fonte: https://commons.wikimedia.org/wiki/File:View%20of%20Delft%20-%20Jan%20Vermeer%20van%20Delft.png (PD).
+- "Drunkenness of Noah" (1510, Michelangelo) — `starter_noah_drunkenness.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Michelangelo%2C%20Drunkenness%20of%20Noah%2000.jpg (PD).
+- "Creation of Eve" (1510, Michelangelo) — `starter_sist_eve.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Michelangelo%2C%20Creation%20of%20Eve%2000.jpg (PD).
+- "The Flagellation of Christ" (1460, Piero della Francesca) — `starter_flagellation_piero.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Piero%20della%20Francesca%20-%20The%20Flagellation%20-%20WGA17600.jpg (PD).
+- "The Avenue at Middelharnis" (1689, Meindert Hobbema) — `starter_middelharnis.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Hobbema%20Het%20laantje%20van%20Middelharnis.jpg (PD).
+- "Snow Storm - Steam-Boat off a Harbour's Mouth" (1842, J. M. W. Turner) — `starter_snow_storm.webp`. Fonte: https://commons.wikimedia.org/wiki/File:J.M.W.%20Turner%20%E2%80%93%20Snow%20Storm%20-%20Steam-Boat%20off%20a%20Harbour%27s%20Mouth.jpg (PD).
+- "Ulysses Deriding Polyphemus" (1829, J. M. W. Turner) — `starter_ulysses_polyphemus.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Turner%20-%20Ulysses%20deriding%20Polyphemus%201829.jpg (PD).
+- "The Second of May 1808" (1814, Francisco Goya) — `starter_second_may.webp`. Fonte: https://commons.wikimedia.org/wiki/File:The%20Second%20of%20May%201808%2C%20Francisco%20de%20Goya.jpg (PD).
+- "Regatta at Argenteuil" (1872, Claude Monet) — `starter_monet_regatta.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Claude%20Monet%20-%20Regattas%20at%20Argenteuil%20-%20Google%20Art%20Project.jpg (PD).
+- "Meadows near Greifswald" (1822, Carl Friedrich) — `starter_friedrich_greifswald.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Caspar%20David%20Friedrich%20-%20Meadows%20near%20Greifswald%20-%20WGA8267.jpg (PD).
+- "The Jewish Cemetery" (1655, Jacob van Ruisdael) — `starter_ruisdael_jewish_cemetery.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Jewish%20Cemetery%20Ruisdael.jpg (PD).
+- "The Chalk Cliffs on Rügen" (1818, Carl Friedrich) — `starter_friedrich_rugen.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Kreidefelsen%20auf%20R%C3%BCgen%20%28Caspar%20David%20Friedrich%29-WUS03299.jpg (PD).
+- "Abbey in the Oakwood" (1810, Carl Friedrich) — `starter_friedrich_abby.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Caspar%20David%20Friedrich%20-%20Abtei%20im%20Eichwald%20-%20Google%20Art%20Project.jpg (PD).
+- "Wheat Field with Cypresses" (1889, Vincent van Gogh) — `starter_vangogh_cypresses.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Wheat%20Field%20with%20Cypresses%20MET%20LC-EP%201993%20132%20suppl%20CH-001.jpg (CC0).
+- "The Regents of the Oude Mannenhuis" (1664, Frans Hals) — `starter_hals_regents.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Hals%2C%20Frans%20-%20Regentessen-van-het-oudemannenhuis.jpg (PD).
+- "Two Horsemen near a Fountain" (1650, Philips Wouwerman) — `starter_wouwerman_landscape.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Wouwerman%2C%20Philips%20-%20Two%20Horsemen%20near%20a%20Fountain%20-%20Google%20Art%20Project.jpg (PD).
+- "Dedham Vale" (1810, John Constable) — `starter_constable_dedham.webp`. Fonte: https://commons.wikimedia.org/wiki/File:%27Dedham%20Vale%27%20by%20John%20Constable%2C%20Dayton.jpg (PD).
+- "The Massacre of the Innocents" (1638, Peter Paul Rubens) — `starter_rubens_massacre.webp`. Fonte: https://commons.wikimedia.org/wiki/File:The%20Massacre%20of%20the%20Innocents%20by%20Rubens%20%281638%29%20-%20Alte%20Pinakothek%20-%20Munich%20-%20Germany%202017.jpg (PD).
+- "Primavera" (1482, Sandro Botticelli) — `starter_primavera.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Sandro%20Botticelli%20-%20La%20Primavera%20-%20Google%20Art%20Project.jpg (PD).
+- "Landscape with a Windmill" (1646, Jacob van Ruisdael) — `starter_ruisdael_windmill.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Jacob%20van%20Ruisdael%20-%20Landscape%20with%20a%20Windmill%20-%201967.19%20-%20Cleveland%20Museum%20of%20Art.tiff (PD).
+- "River Landscape with Fishing Boats" (1634, Jan van Goyen) — `starter_vangoyen_river.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Jan%20van%20Goyen%20-%20River%20Landscape%20with%20Fishing%20Boats%20-%201969.55%20-%20Fogg%20Museum.jpg (PD).
+- "A Distant View of Dordrecht" (1650, Aelbert Cuyp) — `starter_cuyp_dortrecht.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Aelbert%20Cuyp%20-%20A%20Distant%20View%20of%20Dordrecht%2C%20with%20a%20Sleeping%20Herdsman%20and%20Five%20Cows%20%28%27The%20Small%20Dort%27%29%20NG%20NG%20NG962.jpg (PD).
+- "Italian Landscape with a View of a Harbor" (1650, Jan Both) — `starter_both_italian.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Italian%20Landscape%20with%20a%20View%20of%20a%20Harbor%20by%20Jan%20Both%20Rijksmuseum%20Amsterdam%20SK-A-49.jpg (PD).
+- "The Fighting Temeraire" (1839, J. M. W. Turner) — `starter_fight_temeraire.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Turner%2C%20J.%20M.%20W.%20-%20The%20Fighting%20T%C3%A9m%C3%A9raire%20tugged%20to%20her%20last%20Berth%20to%20be%20broken.jpg (PD).
+- "Snow Storm: Hannibal and his Army Crossing the Alps" (1812, J. M. W. Turner) — `starter_hannibal_alps.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Joseph%20Mallord%20William%20Turner%20-%20Snow%20Storm%2C%20Hannibal%20and%20his%20Army%20Crossing%20the%20Alps%20-%20WGA23167.jpg (PD).
+- "The Oxbow" (1836, Thomas Cole) — `starter_oxbow.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Cole%20Thomas%20The%20Oxbow%20%28The%20Connecticut%20River%20near%20Northampton%201836%29.jpg (PD).
+- "Heart of the Andes" (1859, Frederic Edwin Church) — `starter_church_andes.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Church%20Heart%20of%20the%20Andes.jpg (PD).
+- "The Great Wave off Kanagawa" (1831, Katsushika Hokusai) — `starter_great_wave.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Katsushika%20Hokusai%20-%20The%20Great%20Wave%20off%20the%20Coast%20of%20Kanagawa%20LCCN2008660568.jpg (PD).
+- "Dance at Le Moulin de la Galette" (1876, Pierre-Auguste Renoir) — `starter_moulin_galette.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Auguste%20Renoir%20-%20Dance%20at%20Le%20Moulin%20de%20la%20Galette%20-%20Google%20Art%20Project.jpg (PD).
+- "A Sunday on La Grande Jatte" (1884, Georges Seurat) — `starter_grande_jatte.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Georges%20Seurat%20-%20A%20Sunday%20on%20La%20Grande%20Jatte%20--%201884%20-%20Google%20Art%20Project.jpg (PD).
+- "The Hunters in the Snow" (1565, Pieter Bruegel the Elder) — `starter_bruegel_hunters_snow.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Pieter%20Bruegel%20the%20Elder%20-%20Hunters%20in%20the%20Snow%20%28Winter%29%20-%20Google%20Art%20Project.jpg (PD).
+- "The Course of Empire: The Consummation of the Empire" (1836, Thomas Cole) — `starter_course_empire.webp`. Fonte: https://commons.wikimedia.org/wiki/File:Cole%20Thomas%20The%20Consummation%20The%20Course%20of%20the%20Empire%201836.jpg (PD).
 
 Curadorias rejeitadas na revisão humana (não embutidas): cópia de Fantin-Latour
 *"(after Paolo Veronese)"* (misattribuição), esbozo *"Study of Bodies — Liberty Leading
 the People"* (não é o quadro final) e *"Starry Night Drawing"* (desenho; a pintura real,
-AR 1,25, é incompatível com RN-04).
+AR 1,25, é incompatível com RN-04). **Rodada 88:** cópias *"Belshazzar's Feast (copy
+after Rembrandt, Salford 1857)"* e *"Village Kermess (after Teniers)"*, esboço a lápis de
+Rembrandt (*"Landscape With Two Mills"*), crop de Seurat (*"Bathers"*) e obras com
+título/conteúdo/museu divergentes (Monet *"San Giorgio"/"Charing Cross"/"Argenteuil"/
+"Agapanthus"* e *"Japanese Footbridge"*). Hiroshige *"Sudden Shower over Shin-Ōhashi
+Bridge"* descartado: todos os arquivos PD no Commons são verticais (AR ~0,65),
+incompatível com RN-04.
 
 ## Uso no produto (Etapa 5, fatia F4 — `app/src/main/res/drawable-nodpi/`)
 

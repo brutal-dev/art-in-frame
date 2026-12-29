@@ -81,15 +81,6 @@
   "score=3"
  ],
  [
-  "view_delft",
-  "View of Delft",
-  "SKIP (sem hits)",
-  "",
-  "",
-  "",
-  ""
- ],
- [
   "rain_steam",
   "Rain, Steam and Speed",
   "SKIP (sem hits)",
@@ -205,15 +196,6 @@
   "1280x973",
   1.32,
   "score=4"
- ],
- [
-  "view_delft",
-  "View of Delft",
-  "SKIP (sem hits)",
-  "",
-  "",
-  "",
-  ""
  ],
  [
   "rain_steam",
@@ -351,15 +333,6 @@
   "score=3"
  ],
  [
-  "view_delft",
-  "View of Delft",
-  "SKIP (sem hit PD válido paisagem)",
-  "",
-  "",
-  "",
-  ""
- ],
- [
   "rain_steam",
   "Rain, Steam and Speed",
   "SKIP (sem hit PD válido paisagem)",
@@ -421,5 +394,662 @@
   "",
   "",
   ""
+ ],
+ [
+  "calling_matthew",
+  "The Calling of Saint Matthew",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "surrender_breda",
+  "The Surrender of Breda",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "view_delft",
+  "View of Delft",
+  "File:View of Delft - Jan Vermeer van Delft.png",
+  "Public domain",
+  "1280x853",
+  1.5,
+  "score=3"
+ ],
+ [
+  "rain_steam",
+  "Rain, Steam and Speed",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "third_may",
+  "The Third of May 1808",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "mont_sainte_victoire",
+  "Mont Sainte-Victoire",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "cafe_terrace",
+  "Café Terrace at Night",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "baptism_christ",
+  "The Baptism of Christ",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "annunciation_leo",
+  "The Annunciation",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "noah_drunkenness",
+  "Drunkenness of Noah",
+  "File:Michelangelo, Drunkenness of Noah 00.jpg",
+  "Public domain",
+  "1148x800",
+  1.44,
+  "score=3"
+ ],
+ [
+  "sist_separation",
+  "Separation of Light from Darkness",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "sist_eve",
+  "Creation of Eve",
+  "File:Michelangelo, Creation of Eve 00.jpg",
+  "Public domain",
+  "1101x810",
+  1.36,
+  "score=2"
+ ],
+ [
+  "sist_fall",
+  "Temptation and Fall of Adam",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "flagellation_piero",
+  "The Flagellation of Christ",
+  "File:Piero della Francesca - The Flagellation - WGA17600.jpg",
+  "Public domain",
+  "1280x932",
+  1.37,
+  "score=2"
+ ],
+ [
+  "resurrection_piero",
+  "The Resurrection of Christ",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "st_george_raphael",
+  "St. George and the Dragon",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "belshazzar_feast",
+  "Belshazzar's Feast",
+  "File:Rembrandt van Rijn (1606-1669) (copy after) - Belshazzar's Feast - 1857-10 - Salford Museum and Art Gallery.jpg",
+  "Public domain",
+  "1200x845",
+  1.42,
+  "score=3"
+ ],
+ [
+  "storm_galilee",
+  "The Storm on the Sea of Galilee",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "middelharnis",
+  "The Avenue at Middelharnis",
+  "File:Hobbema Het laantje van Middelharnis.jpg",
+  "Public domain",
+  "1280x923",
+  1.39,
+  "score=2"
+ ],
+ [
+  "steen_village_festival",
+  "The Village Festival",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "ostade_village",
+  "The Village Fiddler",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "snow_storm",
+  "Snow Storm - Steam-Boat off a Harbour's Mouth",
+  "File:J.M.W. Turner – Snow Storm - Steam-Boat off a Harbour's Mouth.jpg",
+  "Public domain",
+  "1280x962",
+  1.33,
+  "score=7"
+ ],
+ [
+  "ulysses_polyphemus",
+  "Ulysses Deriding Polyphemus",
+  "File:Turner - Ulysses deriding Polyphemus 1829.jpg",
+  "Public domain",
+  "1280x833",
+  1.54,
+  "score=4"
+ ],
+ [
+  "slave_ship",
+  "The Slave Ship",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "constable_salisbury",
+  "Salisbury Cathedral from the Meadows",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "second_may",
+  "The Second of May 1808",
+  "File:The Second of May 1808, Francisco de Goya.jpg",
+  "Public domain",
+  "1280x980",
+  1.31,
+  "score=3"
+ ],
+ [
+  "massacre_chios",
+  "The Massacre at Chios",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "sardanapalus",
+  "The Death of Sardanapalus",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "barque_dante",
+  "The Barque of Dante",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "white_horse",
+  "The White Horse",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "japanese_footbridge",
+  "The Japanese Footbridge",
+  "File:Claude Monet - The Japanese Footbridge.jpg",
+  "Public domain",
+  "1280x969",
+  1.32,
+  "score=3"
+ ],
+ [
+  "houses_parliament",
+  "Houses of Parliament",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "saint_lazare",
+  "Gare Saint-Lazare",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "pissarro_boulevard",
+  "Boulevard Montmartre",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "sisley_port_marly",
+  "Flood at Port Marly",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "seurat_bathers",
+  "Bathers at Asnières",
+  "File:Seurat bathers man seated.jpg",
+  "Public domain",
+  "790x450",
+  1.76,
+  "score=2"
+ ],
+ [
+  "vangogh_red_vineyard",
+  "The Red Vineyard",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "starry_rhone",
+  "Starry Night over the Rhône",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "monet_san_giorgio",
+  "San Giorgio Maggiore at Dusk",
+  "File:Monet, Claude - The Church of San Giorgio Maggiore, Venice - Google Art Project.jpg",
+  "Public domain",
+  "1280x900",
+  1.42,
+  "score=5"
+ ],
+ [
+  "monet_regatta",
+  "Regatta at Argenteuil",
+  "File:Claude Monet - Regattas at Argenteuil - Google Art Project.jpg",
+  "Public domain",
+  "1280x825",
+  1.55,
+  "score=5"
+ ],
+ [
+  "monet_giverny",
+  "The Artist's Garden at Giverny",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "monet_nympheas_1906",
+  "Water Lilies (Nymphéas)",
+  "File:Water Lilies (Agapanthus), by Claude Monet, Cleveland Museum of Art, 1960.81.jpg",
+  "Public domain",
+  "1280x631",
+  2.03,
+  "score=3"
+ ],
+ [
+  "monet_charing",
+  "Charing Cross Bridge",
+  "File:Monet, Claude - Charing Cross Bridge - Google Art Project.jpg",
+  "Public domain",
+  "1280x892",
+  1.43,
+  "score=6"
+ ],
+ [
+  "monet_argenteuil",
+  "View of Argenteuil",
+  "File:Monet - Chemin de halage à Argenteuil (Towpath at Argenteuil, Winter), 1875-1876.tif",
+  "Public domain",
+  "1280x759",
+  1.69,
+  "score=2"
+ ],
+ [
+  "sisley_port_vue",
+  "The Thames near Port Vue",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "rembrandt_mill",
+  "The Mill",
+  "File:Landscape With Two Mills MET DP800601.jpg",
+  "CC0",
+  "1280x816",
+  1.57,
+  "score=1"
+ ],
+ [
+  "ruisdael_haarlem",
+  "View of Haarlem",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "teniers_kermess",
+  "The Village Kermess",
+  "File:David Teniers II (after) Village Kermess.jpg",
+  "Public domain",
+  "1280x863",
+  1.48,
+  "score=3"
+ ],
+ [
+  "cuyp_river",
+  "River Landscape with Cattle",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "ruisdael_jewish_cemetery",
+  "The Jewish Cemetery",
+  "File:Jewish Cemetery Ruisdael.jpg",
+  "Public domain",
+  "1024x762",
+  1.34,
+  "score=3"
+ ],
+ [
+  "friedrich_rugen",
+  "The Chalk Cliffs on Rügen",
+  "File:Kreidefelsen auf Rügen (Caspar David Friedrich)-WUS03299.jpg",
+  "Public domain",
+  "1280x853",
+  1.5,
+  "score=2"
+ ],
+ [
+  "friedrich_abby",
+  "Abbey in the Oakwood",
+  "File:Caspar David Friedrich - Abtei im Eichwald - Google Art Project.jpg",
+  "Public domain",
+  "1280x820",
+  1.56,
+  "score=3"
+ ],
+ [
+  "vangogh_cypresses",
+  "Wheat Field with Cypresses",
+  "File:Wheat Field with Cypresses MET LC-EP 1993 132 suppl CH-001.jpg",
+  "CC0",
+  "1280x851",
+  1.5,
+  "score=3"
+ ],
+ [
+  "hals_regents",
+  "The Regents of the Oude Mannenhuis",
+  "File:Hals, Frans - Regentessen-van-het-oudemannenhuis.jpg",
+  "Public domain",
+  "1280x868",
+  1.47,
+  "score=3"
+ ],
+ [
+  "wouwerman_landscape",
+  "Two Horsemen near a Fountain",
+  "File:Wouwerman, Philips - Two Horsemen near a Fountain - Google Art Project.jpg",
+  "Public domain",
+  "1280x927",
+  1.38,
+  "score=6"
+ ],
+ [
+  "constable_dedham",
+  "Dedham Vale",
+  "File:'Dedham Vale' by John Constable, Dayton.jpg",
+  "Public domain",
+  "1280x869",
+  1.47,
+  "score=3"
+ ],
+ [
+  "rubens_massacre",
+  "The Massacre of the Innocents",
+  "File:The Massacre of the Innocents by Rubens (1638) - Alte Pinakothek - Munich - Germany 2017.jpg",
+  "Public domain",
+  "1280x852",
+  1.5,
+  "score=3"
+ ],
+ [
+  "friedrich_greifswald",
+  "Meadows near Greifswald",
+  "File:Caspar David Friedrich - Meadows near Greifswald - WGA8267.jpg",
+  "Public domain",
+  "1030x743",
+  1.39,
+  "score=4"
+ ],
+ [
+  "ruisdael_windmill",
+  "Landscape with a Windmill",
+  "File:Jacob van Ruisdael - Landscape with a Windmill - 1967.19 - Cleveland Museum of Art.tiff",
+  "Public domain",
+  "1280x923",
+  1.39,
+  "score=3"
+ ],
+ [
+  "vangoyen_river",
+  "River Landscape with Fishing Boats",
+  "File:Jan van Goyen - River Landscape with Fishing Boats - 1969.55 - Fogg Museum.jpg",
+  "Public domain",
+  "1280x869",
+  1.47,
+  "score=5"
+ ],
+ [
+  "cuyp_dortrecht",
+  "A Distant View of Dordrecht",
+  "File:Aelbert Cuyp - A Distant View of Dordrecht, with a Sleeping Herdsman and Five Cows ('The Small Dort') NG NG NG962.jpg",
+  "Public domain",
+  "800x529",
+  1.51,
+  "score=4"
+ ],
+ [
+  "both_italian",
+  "Italian Landscape with a View of a Harbor",
+  "File:Italian Landscape with a View of a Harbor by Jan Both Rijksmuseum Amsterdam SK-A-49.jpg",
+  "Public domain",
+  "1280x982",
+  1.3,
+  "score=5"
+ ],
+ [
+  "hannibal_alps",
+  "Snow Storm: Hannibal and his Army Crossing the Alps",
+  "File:Joseph Mallord William Turner - Snow Storm, Hannibal and his Army Crossing the Alps - WGA23167.jpg",
+  "Public domain",
+  "1213x750",
+  1.62,
+  "score=7"
+ ],
+ [
+  "oxbow",
+  "The Oxbow",
+  "File:Cole Thomas The Oxbow (The Connecticut River near Northampton 1836).jpg",
+  "Public domain",
+  "1280x870",
+  1.47,
+  "score=2"
+ ],
+ [
+  "church_andes",
+  "Heart of the Andes",
+  "File:Church Heart of the Andes.jpg",
+  "Public domain",
+  "1280x701",
+  1.83,
+  "score=3"
+ ],
+ [
+  "moulin_galette",
+  "Dance at Le Moulin de la Galette",
+  "File:Auguste Renoir - Dance at Le Moulin de la Galette - Google Art Project.jpg",
+  "Public domain",
+  "1280x951",
+  1.35,
+  "score=6"
+ ],
+ [
+  "grande_jatte",
+  "A Sunday on La Grande Jatte",
+  "File:Georges Seurat - A Sunday on La Grande Jatte -- 1884 - Google Art Project.jpg",
+  "Public domain",
+  "1280x852",
+  1.5,
+  "score=6"
+ ],
+ [
+  "primavera",
+  "Primavera",
+  "File:Sandro Botticelli - La Primavera - Google Art Project.jpg",
+  "Public domain",
+  "1280x850",
+  1.51,
+  "score=4"
+ ],
+ [
+  "fight_temeraire",
+  "The Fighting Temeraire",
+  "File:Turner, J. M. W. - The Fighting Téméraire tugged to her last Berth to be broken.jpg",
+  "Public domain",
+  "1280x950",
+  1.35,
+  "score=3"
+ ],
+ [
+  "great_wave",
+  "The Great Wave off Kanagawa",
+  "File:Katsushika Hokusai - The Great Wave off the Coast of Kanagawa LCCN2008660568.jpg",
+  "Public domain",
+  "1280x903",
+  1.42,
+  "score=4"
+ ],
+ [
+  "bruegel_hunters_snow",
+  "The Hunters in the Snow",
+  "File:Pieter Bruegel the Elder - Hunters in the Snow (Winter) - Google Art Project.jpg",
+  "Public domain",
+  "1280x911",
+  1.41,
+  "score=5"
+ ],
+ [
+  "hiroshige_shower",
+  "Sudden Shower over Shin-Ohashi Bridge and Atake",
+  "SKIP (sem hit PD válido paisagem)",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "course_empire",
+  "The Course of Empire: The Consummation of the Empire",
+  "File:Cole Thomas The Consummation The Course of the Empire 1836.jpg",
+  "Public domain",
+  "1280x868",
+  1.47,
+  "score=5"
  ]
 ]

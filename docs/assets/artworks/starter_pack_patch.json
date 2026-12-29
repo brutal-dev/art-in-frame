@@ -302,5 +302,784 @@
    },
    "source": "starter-pack"
   }
+ },
+ {
+  "slug": "view_delft",
+  "entry": {
+   "id": "starter-view_delft",
+   "title": "View of Delft",
+   "artist": "Johannes Vermeer",
+   "year": 1660,
+   "museum": "Mauritshuis, Haia",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.5,
+   "images": {
+    "720": "res:starter_view_delft",
+    "1080": "res:starter_view_delft"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "noah_drunkenness",
+  "entry": {
+   "id": "starter-noah_drunkenness",
+   "title": "Drunkenness of Noah",
+   "artist": "Michelangelo",
+   "year": 1510,
+   "museum": "Capela Sistina, Vaticano",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.44,
+   "images": {
+    "720": "res:starter_noah_drunkenness",
+    "1080": "res:starter_noah_drunkenness"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "sist_eve",
+  "entry": {
+   "id": "starter-sist_eve",
+   "title": "Creation of Eve",
+   "artist": "Michelangelo",
+   "year": 1510,
+   "museum": "Capela Sistina, Vaticano",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.36,
+   "images": {
+    "720": "res:starter_sist_eve",
+    "1080": "res:starter_sist_eve"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "flagellation_piero",
+  "entry": {
+   "id": "starter-flagellation_piero",
+   "title": "The Flagellation of Christ",
+   "artist": "Piero della Francesca",
+   "year": 1460,
+   "museum": "Galleria Nazionale delle Marche, Urbino",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.37,
+   "images": {
+    "720": "res:starter_flagellation_piero",
+    "1080": "res:starter_flagellation_piero"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "belshazzar_feast",
+  "entry": {
+   "id": "starter-belshazzar_feast",
+   "title": "Belshazzar's Feast",
+   "artist": "Rembrandt",
+   "year": 1635,
+   "museum": "National Gallery, Londres",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.42,
+   "images": {
+    "720": "res:starter_belshazzar_feast",
+    "1080": "res:starter_belshazzar_feast"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "middelharnis",
+  "entry": {
+   "id": "starter-middelharnis",
+   "title": "The Avenue at Middelharnis",
+   "artist": "Meindert Hobbema",
+   "year": 1689,
+   "museum": "National Gallery, Londres",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.39,
+   "images": {
+    "720": "res:starter_middelharnis",
+    "1080": "res:starter_middelharnis"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "snow_storm",
+  "entry": {
+   "id": "starter-snow_storm",
+   "title": "Snow Storm - Steam-Boat off a Harbour's Mouth",
+   "artist": "J. M. W. Turner",
+   "year": 1842,
+   "museum": "Tate, Londres",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.33,
+   "images": {
+    "720": "res:starter_snow_storm",
+    "1080": "res:starter_snow_storm"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "ulysses_polyphemus",
+  "entry": {
+   "id": "starter-ulysses_polyphemus",
+   "title": "Ulysses Deriding Polyphemus",
+   "artist": "J. M. W. Turner",
+   "year": 1829,
+   "museum": "National Gallery, Londres",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.54,
+   "images": {
+    "720": "res:starter_ulysses_polyphemus",
+    "1080": "res:starter_ulysses_polyphemus"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "second_may",
+  "entry": {
+   "id": "starter-second_may",
+   "title": "The Second of May 1808",
+   "artist": "Francisco Goya",
+   "year": 1814,
+   "museum": "Museo del Prado, Madrid",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.31,
+   "images": {
+    "720": "res:starter_second_may",
+    "1080": "res:starter_second_may"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "japanese_footbridge",
+  "entry": {
+   "id": "starter-japanese_footbridge",
+   "title": "The Japanese Footbridge",
+   "artist": "Claude Monet",
+   "year": 1920,
+   "museum": "[verificar]",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.32,
+   "images": {
+    "720": "res:starter_japanese_footbridge",
+    "1080": "res:starter_japanese_footbridge"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "seurat_bathers",
+  "entry": {
+   "id": "starter-seurat_bathers",
+   "title": "Bathers at Asnières",
+   "artist": "Georges Seurat",
+   "year": 1884,
+   "museum": "[verificar]",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.76,
+   "images": {
+    "720": "res:starter_seurat_bathers",
+    "1080": "res:starter_seurat_bathers"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "monet_san_giorgio",
+  "entry": {
+   "id": "starter-monet_san_giorgio",
+   "title": "San Giorgio Maggiore at Dusk",
+   "artist": "Claude Monet",
+   "year": 1908,
+   "museum": "[verificar]",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.42,
+   "images": {
+    "720": "res:starter_monet_san_giorgio",
+    "1080": "res:starter_monet_san_giorgio"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "monet_regatta",
+  "entry": {
+   "id": "starter-monet_regatta",
+   "title": "Regatta at Argenteuil",
+   "artist": "Claude Monet",
+   "year": 1872,
+   "museum": "Musée d'Orsay, Paris",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.55,
+   "images": {
+    "720": "res:starter_monet_regatta",
+    "1080": "res:starter_monet_regatta"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "monet_nympheas_1906",
+  "entry": {
+   "id": "starter-monet_nympheas_1906",
+   "title": "Water Lilies (Nymphéas)",
+   "artist": "Claude Monet",
+   "year": 1906,
+   "museum": "Musée de l'Orangerie, Paris",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 2.03,
+   "images": {
+    "720": "res:starter_monet_nympheas_1906",
+    "1080": "res:starter_monet_nympheas_1906"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "monet_charing",
+  "entry": {
+   "id": "starter-monet_charing",
+   "title": "Charing Cross Bridge",
+   "artist": "Claude Monet",
+   "year": 1903,
+   "museum": "[verificar]",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.43,
+   "images": {
+    "720": "res:starter_monet_charing",
+    "1080": "res:starter_monet_charing"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "monet_argenteuil",
+  "entry": {
+   "id": "starter-monet_argenteuil",
+   "title": "View of Argenteuil",
+   "artist": "Claude Monet",
+   "year": 1872,
+   "museum": "[verificar]",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.69,
+   "images": {
+    "720": "res:starter_monet_argenteuil",
+    "1080": "res:starter_monet_argenteuil"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "rembrandt_mill",
+  "entry": {
+   "id": "starter-rembrandt_mill",
+   "title": "The Mill",
+   "artist": "Rembrandt",
+   "year": 1665,
+   "museum": "[verificar]",
+   "period": "BARROCO",
+   "license": "CC0",
+   "attribution": "CC0 — via Wikimedia Commons",
+   "aspectRatio": 1.57,
+   "images": {
+    "720": "res:starter_rembrandt_mill",
+    "1080": "res:starter_rembrandt_mill"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "teniers_kermess",
+  "entry": {
+   "id": "starter-teniers_kermess",
+   "title": "The Village Kermess",
+   "artist": "David Teniers",
+   "year": 1660,
+   "museum": "[verificar]",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.48,
+   "images": {
+    "720": "res:starter_teniers_kermess",
+    "1080": "res:starter_teniers_kermess"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "ruisdael_jewish_cemetery",
+  "entry": {
+   "id": "starter-ruisdael_jewish_cemetery",
+   "title": "The Jewish Cemetery",
+   "artist": "Jacob van Ruisdael",
+   "year": 1655,
+   "museum": "Detroit Institute of Arts",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.34,
+   "images": {
+    "720": "res:starter_ruisdael_jewish_cemetery",
+    "1080": "res:starter_ruisdael_jewish_cemetery"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "friedrich_rugen",
+  "entry": {
+   "id": "starter-friedrich_rugen",
+   "title": "The Chalk Cliffs on Rügen",
+   "artist": "Carl Friedrich",
+   "year": 1818,
+   "museum": "Museum Oskar Reinhardt, Winterthur",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.5,
+   "images": {
+    "720": "res:starter_friedrich_rugen",
+    "1080": "res:starter_friedrich_rugen"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "friedrich_abby",
+  "entry": {
+   "id": "starter-friedrich_abby",
+   "title": "Abbey in the Oakwood",
+   "artist": "Carl Friedrich",
+   "year": 1810,
+   "museum": "Alte Nationalgalerie, Berlim",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.56,
+   "images": {
+    "720": "res:starter_friedrich_abby",
+    "1080": "res:starter_friedrich_abby"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "vangogh_cypresses",
+  "entry": {
+   "id": "starter-vangogh_cypresses",
+   "title": "Wheat Field with Cypresses",
+   "artist": "Vincent van Gogh",
+   "year": 1889,
+   "museum": "The Met, Nova York",
+   "period": "MODERNISMO",
+   "license": "CC0",
+   "attribution": "CC0 — via Wikimedia Commons",
+   "aspectRatio": 1.5,
+   "images": {
+    "720": "res:starter_vangogh_cypresses",
+    "1080": "res:starter_vangogh_cypresses"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "hals_regents",
+  "entry": {
+   "id": "starter-hals_regents",
+   "title": "The Regents of the Oude Mannenhuis",
+   "artist": "Frans Hals",
+   "year": 1664,
+   "museum": "Frans Hals Museum, Haarlem",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.47,
+   "images": {
+    "720": "res:starter_hals_regents",
+    "1080": "res:starter_hals_regents"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "wouwerman_landscape",
+  "entry": {
+   "id": "starter-wouwerman_landscape",
+   "title": "Two Horsemen near a Fountain",
+   "artist": "Philips Wouwerman",
+   "year": 1650,
+   "museum": "Dulwich Picture Gallery, Londres",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.38,
+   "images": {
+    "720": "res:starter_wouwerman_landscape",
+    "1080": "res:starter_wouwerman_landscape"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "constable_dedham",
+  "entry": {
+   "id": "starter-constable_dedham",
+   "title": "Dedham Vale",
+   "artist": "John Constable",
+   "year": 1810,
+   "museum": "Dayton Art Institute",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.47,
+   "images": {
+    "720": "res:starter_constable_dedham",
+    "1080": "res:starter_constable_dedham"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "rubens_massacre",
+  "entry": {
+   "id": "starter-rubens_massacre",
+   "title": "The Massacre of the Innocents",
+   "artist": "Peter Paul Rubens",
+   "year": 1638,
+   "museum": "Alte Pinakothek, Munique",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.5,
+   "images": {
+    "720": "res:starter_rubens_massacre",
+    "1080": "res:starter_rubens_massacre"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "friedrich_greifswald",
+  "entry": {
+   "id": "starter-friedrich_greifswald",
+   "title": "Meadows near Greifswald",
+   "artist": "Carl Friedrich",
+   "year": 1822,
+   "museum": "Hamburger Kunsthalle",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.39,
+   "images": {
+    "720": "res:starter_friedrich_greifswald",
+    "1080": "res:starter_friedrich_greifswald"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "ruisdael_windmill",
+  "entry": {
+   "id": "starter-ruisdael_windmill",
+   "title": "Landscape with a Windmill",
+   "artist": "Jacob van Ruisdael",
+   "year": 1646,
+   "museum": "Cleveland Museum of Art",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.39,
+   "images": {
+    "720": "res:starter_ruisdael_windmill",
+    "1080": "res:starter_ruisdael_windmill"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "vangoyen_river",
+  "entry": {
+   "id": "starter-vangoyen_river",
+   "title": "River Landscape with Fishing Boats",
+   "artist": "Jan van Goyen",
+   "year": 1634,
+   "museum": "Harvard Art Museums",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.47,
+   "images": {
+    "720": "res:starter_vangoyen_river",
+    "1080": "res:starter_vangoyen_river"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "cuyp_dortrecht",
+  "entry": {
+   "id": "starter-cuyp_dortrecht",
+   "title": "A Distant View of Dordrecht",
+   "artist": "Aelbert Cuyp",
+   "year": 1650,
+   "museum": "National Gallery, Londres",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.51,
+   "images": {
+    "720": "res:starter_cuyp_dortrecht",
+    "1080": "res:starter_cuyp_dortrecht"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "both_italian",
+  "entry": {
+   "id": "starter-both_italian",
+   "title": "Italian Landscape with a View of a Harbor",
+   "artist": "Jan Both",
+   "year": 1650,
+   "museum": "Rijksmuseum, Amsterdã",
+   "period": "BARROCO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.3,
+   "images": {
+    "720": "res:starter_both_italian",
+    "1080": "res:starter_both_italian"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "hannibal_alps",
+  "entry": {
+   "id": "starter-hannibal_alps",
+   "title": "Snow Storm: Hannibal and his Army Crossing the Alps",
+   "artist": "J. M. W. Turner",
+   "year": 1812,
+   "museum": "Tate, Londres",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.62,
+   "images": {
+    "720": "res:starter_hannibal_alps",
+    "1080": "res:starter_hannibal_alps"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "oxbow",
+  "entry": {
+   "id": "starter-oxbow",
+   "title": "The Oxbow",
+   "artist": "Thomas Cole",
+   "year": 1836,
+   "museum": "The Met, Nova York",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.47,
+   "images": {
+    "720": "res:starter_oxbow",
+    "1080": "res:starter_oxbow"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "church_andes",
+  "entry": {
+   "id": "starter-church_andes",
+   "title": "Heart of the Andes",
+   "artist": "Frederic Edwin Church",
+   "year": 1859,
+   "museum": "The Met, Nova York",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.83,
+   "images": {
+    "720": "res:starter_church_andes",
+    "1080": "res:starter_church_andes"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "moulin_galette",
+  "entry": {
+   "id": "starter-moulin_galette",
+   "title": "Dance at Le Moulin de la Galette",
+   "artist": "Pierre-Auguste Renoir",
+   "year": 1876,
+   "museum": "Musée d'Orsay, Paris",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.35,
+   "images": {
+    "720": "res:starter_moulin_galette",
+    "1080": "res:starter_moulin_galette"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "grande_jatte",
+  "entry": {
+   "id": "starter-grande_jatte",
+   "title": "A Sunday on La Grande Jatte",
+   "artist": "Georges Seurat",
+   "year": 1884,
+   "museum": "Art Institute of Chicago",
+   "period": "MODERNISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.5,
+   "images": {
+    "720": "res:starter_grande_jatte",
+    "1080": "res:starter_grande_jatte"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "primavera",
+  "entry": {
+   "id": "starter-primavera",
+   "title": "Primavera",
+   "artist": "Sandro Botticelli",
+   "year": 1482,
+   "museum": "Uffizi, Florença",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.51,
+   "images": {
+    "720": "res:starter_primavera",
+    "1080": "res:starter_primavera"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "fight_temeraire",
+  "entry": {
+   "id": "starter-fight_temeraire",
+   "title": "The Fighting Temeraire",
+   "artist": "J. M. W. Turner",
+   "year": 1839,
+   "museum": "National Gallery, Londres",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.35,
+   "images": {
+    "720": "res:starter_fight_temeraire",
+    "1080": "res:starter_fight_temeraire"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "great_wave",
+  "entry": {
+   "id": "starter-great_wave",
+   "title": "The Great Wave off Kanagawa",
+   "artist": "Katsushika Hokusai",
+   "year": 1831,
+   "museum": "Ukiyo-e (várias coleções)",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.42,
+   "images": {
+    "720": "res:starter_great_wave",
+    "1080": "res:starter_great_wave"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "bruegel_hunters_snow",
+  "entry": {
+   "id": "starter-bruegel_hunters_snow",
+   "title": "The Hunters in the Snow",
+   "artist": "Pieter Bruegel the Elder",
+   "year": 1565,
+   "museum": "Kunsthistorisches Museum, Viena",
+   "period": "RENASCIMENTO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.41,
+   "images": {
+    "720": "res:starter_bruegel_hunters_snow",
+    "1080": "res:starter_bruegel_hunters_snow"
+   },
+   "source": "starter-pack"
+  }
+ },
+ {
+  "slug": "course_empire",
+  "entry": {
+   "id": "starter-course_empire",
+   "title": "The Course of Empire: The Consummation of the Empire",
+   "artist": "Thomas Cole",
+   "year": 1836,
+   "museum": "New-York Historical Society",
+   "period": "ROMANTISMO",
+   "license": "PD",
+   "attribution": "Domínio público — via Wikimedia Commons",
+   "aspectRatio": 1.47,
+   "images": {
+    "720": "res:starter_course_empire",
+    "1080": "res:starter_course_empire"
+   },
+   "source": "starter-pack"
+  }
  }
 ]
