@@ -44,6 +44,7 @@ with museum-style captions, smooth crossfades and D-pad navigation.
 | **Resolution** | Auto (TV native, up to 4K), 720p, 1080p, 2160p. |
 | **Languages** | pt-BR, English and Español (system + manual selection). |
 | **TV-first UX** | D-pad navigation everywhere, visible focus rings, settings hub with 4 submenus (Frame, Screen, Artwork, System), home with stacked frame previews and full screensaver preview. |
+| **Offline-first (fallback)** | The screensaver runs with **no internet**: the 50-work catalog and all images ship inside the APK (`res:` assets); if a remote catalog is ever configured, fetch failure falls back to the embedded copy (RN-07); zero runtime network calls by default. |
 | **Privacy by design** | Zero personal data; minimal permissions; catalog bundled in the APK (no remote fetch by default). |
 
 ---

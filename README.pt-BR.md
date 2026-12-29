@@ -44,6 +44,7 @@ com realismo, legendas estilo museu, crossfades suaves e navegação por D-pad.
 | **Resoluções** | Automático (nativa da TV, até 4K), 720p, 1080p, 2160p. |
 | **Idiomas** | pt-BR, inglês e espanhol (sistema + seleção manual). |
 | **UX TV-first** | D-pad em tudo, anéis de foco visíveis, hub de configurações com 4 submenus (Moldura, Tela, Obra, Sistema), home com prévias empilhadas e prévia completa do screensaver. |
+| **Offline-first (fallback)** | O screensaver roda **sem internet**: o catálogo de 50 obras e todas as imagens vão dentro do APK (assets `res:`); se um catálogo remoto for configurado, falha no fetch cai na cópia embutida (RN-07); zero chamadas de rede em runtime por padrão. |
 | **Privacidade por design** | Zero dados pessoais; permissões mínimas; catálogo embutido no APK (sem fetch remoto por padrão). |
 
 ---
