@@ -21,7 +21,7 @@ Dados de teste: fábricas determinísticas (`Artwork` fake nos testes) + `assets
 | RF-01 | dream disparado pelo sistema | roteiro manual (§5.4) | manual | emulador: **não reproduzido** (§4.4); físico Etapa 8 | ⚠️ limitação |
 | RF-02 | rotação 2 min + crossfade ~1,5 s | controller com tempo injetado | unidade | `SlideshowControllerTest` | ✅ |
 | RF-03 | curadoria paisagem 1,3–2,1 PD | validação RN-02/RN-04 no repositório | unidade | `CatalogRepositoryTest` | ✅ |
-| RF-04 | legenda 10 s por obra + placa + ocultar | visível com timer ativo / oculta com cartão desligado; timer no controller | componente + unidade | `DreamSceneTest`, `SlideshowControllerTest` | ✅ |
+| RF-04 | legenda 20 s por obra (R60-12) + placa + ocultar | visível com timer ativo / oculta com cartão desligado; timer no controller | componente + unidade | `DreamSceneTest`, `SlideshowControllerTest` | ✅ |
 | RF-05 | 5 estilos de moldura | `RenderSpec.from` + geometria + thumbs | unidade + componente | `RenderSpecTest`, `RenderGeometryTest`, `ScreensTest` | ✅ |
 | RF-06 | passepartout 3 níveis | larguras px por nível na geometria | unidade | `RenderGeometryTest` | ✅ |
 | RF-07 | crop (cover) vs ajustar (contain) | `placeArtwork` por modo | unidade | `RenderGeometryTest` | ✅ |
@@ -34,6 +34,7 @@ Dados de teste: fábricas determinísticas (`Artwork` fake nos testes) + `assets
 | RF-14 | configurações D-pad + rows + ciclo | compose dos submenus + clique em thumb/chip + voltar | componente + manual | `ScreensTest`, `NavigationE2eTest` (clique); D-pad keyevents: roteiro §5.1 | ✅ (teclas: manual) |
 | RF-15 / RNF-11 | 3 línguas completas + sem hardcoded | chaves traduzíveis idênticas nos 3 locales + grep de `Text("` | unidade + manual | `StringsI18nTest`, §5.3 | ✅ |
 | RF-16 | tela inicial + CTAs + navegação | compose home + navegação home→hub→voltar | componente | `ScreensTest`, `NavigationE2eTest` | ✅ |
+| RF-16 / RN-06 | diálogo de orientação fecha sozinho após o fluxo de habilitação | política pura de auto-fecho (retorno após ON_STOP / início do dream), independentemente do caminho até as opções | unidade + físico | `DreamDialogPolicyTest`; audit tvbox rodada 91 (`09-audit-tvbox.md`) | ✅ |
 | RNF-01 | 1ª obra ≤2 s (Starter Pack/cache) | start a frio medido (`am start -W`) | manual | §5.2: `TotalTime 2373 ms` (emulador swiftshader, sem cache quente — **limítrofe**; re-medir em físico) | ⚠️ registrado |
 | RNF-02 | ≤256 MB + downsample síncrono | `dumpsys meminfo` durante slideshow | manual | §5.2: PSS 87 MB ✅ | ✅ |
 | RNF-03 | transições 100% offline | catálogo embedded nunca falha | unidade | `CatalogRepositoryTest` | ✅ |

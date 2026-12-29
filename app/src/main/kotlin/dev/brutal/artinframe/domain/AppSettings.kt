@@ -18,7 +18,13 @@ data class AppSettings(
     val dimEnabled: Boolean = true, // RF-13 ligado por padrão
     val workType: WorkTypeFilter = WorkTypeFilter.TODAS_ALEATORIO,
     val language: UiLanguage = UiLanguage.PT_BR,
+    // RF-17 (rodada 92): opt-in "Adaptar moldura ao quadro" — o conjunto emoldurado segue a
+    // proporção da obra, centralizado; a sobra é preto absoluto. Ligado, o passepartout
+    // mantém o nível configurado (independe do fillMode) e a row Preenchimento desabilita.
+    val frameAdaptToArtwork: Boolean = false,
 ) {
-    /** RF-14 v1.5: passepartout só se aplica fora do modo crop. */
-    val matteActive: Boolean get() = matteEnabled && fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT
+    /** RF-14 v1.5: passepartout só se aplica fora do modo crop; RF-17: com adaptação
+     *  ligada o passepartout segue [matteEnabled] (o fillMode fica inativo). */
+    val matteActive: Boolean
+        get() = matteEnabled && (frameAdaptToArtwork || fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT)
 }

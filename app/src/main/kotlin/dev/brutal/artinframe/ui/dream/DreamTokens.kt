@@ -17,6 +17,10 @@ object DreamTokens {
     /** color/surface/page — fundo e faixa translúcida da legenda. */
     const val PAGE = 0xFF121212
 
+    /** RF-17 (rodada 92): preto absoluto da sobra fora do conjunto emoldurado adaptado —
+     *  #000000 puro (pixels desligados em OLED; sem desgaste diferencial no painel). */
+    const val ABSOLUTE_BLACK = 0xFF000000
+
     /** color/material/passepartout — base da textura de papel do passepartout. */
     const val MATTE = 0xFFE8E0D0
 

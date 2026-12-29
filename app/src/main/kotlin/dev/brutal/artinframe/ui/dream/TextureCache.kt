@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
+import dev.brutal.artinframe.R
 import dev.brutal.artinframe.domain.FrameStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,6 +43,20 @@ object TextureCache {
 
     private val sceneCache = mutableMapOf<String, SceneTextures>()
     private val thumbCache = mutableMapOf<FrameStyle, ImageBitmap?>()
+    private val plateCache = mutableMapOf<String, ImageBitmap?>()
+
+    /**
+     * R96 (pedido do usuário): a placa de legenda lia como artificial com gradientes
+     * planos; a textura HD do aço escovado (docs/assets/gen_plate_steel.py) entra como
+     * fundo da placa, com reflexos sobrepostos no `DreamScene`. Cacheada; decodifica
+     * fora da main thread. Null = recurso ausente (a placa cai no gradiente plano).
+     */
+    suspend fun plateSteel(context: Context): ImageBitmap? =
+        withContext(Dispatchers.IO) {
+            plateCache.getOrPut("steel") {
+                runCatching { decodeBitmap(context, R.drawable.plate_steel_hd).asImageBitmap() }.getOrNull()
+            }
+        }
 
     /**
      * R87: material/cor da moldura para o swatch das opções (decisão do usuário: a prévia

@@ -66,6 +66,12 @@ object RenderGeometry {
         val opening: RenderBox,
         val hasFrame: Boolean,
         val matteActive: Boolean,
+        /**
+         * RF-17 (rodada 92): retângulo externo do conjunto emoldurado (banda + passepartout
+         * + obra). Fora da adaptação é igual a [screen]; ligado, o conjunto segue a
+         * proporção da obra, centralizado, e o espaço fora dele é preto absoluto.
+         */
+        val assembly: RenderBox,
     )
 
     fun compute(
@@ -93,6 +99,69 @@ object RenderGeometry {
             opening = opening,
             hasFrame = spec.frameStyle != FrameStyle.SEM_MOLDURA,
             matteActive = spec.matteActive,
+            assembly = screen,
+        )
+    }
+
+    /**
+     * RF-17 (rodada 92, pedido do usuário): layout adaptado — o conjunto emoldurado
+     * (banda + passepartout + obra) segue a proporção da obra, centralizado na tela e
+     * escalado para caber inteiro nela; o espaço de sobra (preto absoluto na renderização)
+     * fica fora de [Layout.assembly]. A abertura resulta na proporção exata da obra (sem
+     * corte, sem distorção — RF-05); com a proporção da obra igual à da tela, o conjunto
+     * ocupa a tela inteira.
+     *
+     * Resolução em espaço de design (altura 1080; largura = 1080 × AR da tela) e conversão
+     * para pixels de tela por [scaleFor] — bandas e passepartout mantêm a espessura de
+     * design aprovada (BAND_PX/MATTE_*) em qualquer resolução.
+     */
+    fun computeAdapted(
+        screenWidthPx: Int,
+        screenHeightPx: Int,
+        spec: RenderSpec,
+        aspectRatio: Double,
+    ): Layout {
+        val scale = scaleFor(screenHeightPx)
+        val designW = DESIGN_HEIGHT_PX * (screenWidthPx.toFloat() / screenHeightPx.toFloat())
+        val band = if (spec.frameStyle == FrameStyle.SEM_MOLDURA) 0f else BAND_PX
+        val matte = if (spec.matteActive) mattePx(spec.matteWidth) else 0f
+        val border = band + matte
+        val ar = aspectRatio.toFloat().coerceAtLeast(0.01f)
+        val availW = (designW - 2f * border).coerceAtLeast(1f)
+        val availH = (DESIGN_HEIGHT_PX - 2f * border).coerceAtLeast(1f)
+        // A abertura (proporção da obra) é limitada pela altura e pela largura disponíveis.
+        val openingH = minOf(availH, availW / ar)
+        val openingW = openingH * ar
+        val assemblyW = (openingW + 2f * border) * scale
+        val assemblyH = (openingH + 2f * border) * scale
+        val ax = (screenWidthPx - assemblyW) / 2f
+        val ay = (screenHeightPx - assemblyH) / 2f
+        val assembly = RenderBox(ax, ay, assemblyW, assemblyH)
+        val bandPx = band * scale
+        val mattePxv = matte * scale
+        val display =
+            RenderBox(
+                ax + bandPx,
+                ay + bandPx,
+                assemblyW - 2f * bandPx,
+                assemblyH - 2f * bandPx,
+            )
+        val opening =
+            RenderBox(
+                display.x + mattePxv,
+                display.y + mattePxv,
+                display.width - 2f * mattePxv,
+                display.height - 2f * mattePxv,
+            )
+        return Layout(
+            screen = RenderBox(0f, 0f, screenWidthPx.toFloat(), screenHeightPx.toFloat()),
+            bandPx = bandPx,
+            mattePx = mattePxv,
+            display = display,
+            opening = opening,
+            hasFrame = spec.frameStyle != FrameStyle.SEM_MOLDURA,
+            matteActive = spec.matteActive,
+            assembly = assembly,
         )
     }
 

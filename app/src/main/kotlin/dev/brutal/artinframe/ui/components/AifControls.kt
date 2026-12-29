@@ -129,6 +129,7 @@ fun SettingRow(
     initialFocus: Boolean = false,
     restoreId: Int = -1,
     onCycle: ((direction: Int) -> Unit)? = null,
+    onCenter: (() -> Unit)? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -174,20 +175,29 @@ fun SettingRow(
                     focused = focusState.isFocused
                 }.then(if (enabled) Modifier.focusTarget() else Modifier)
                 .onPreviewKeyEvent { event ->
-                    if (enabled && onCycle != null && event.type == KeyEventType.KeyDown) {
-                        when (event.key) {
-                            Key.DirectionLeft -> {
-                                onCycle(-1)
+                    // R96 (bug do usuário: o switch do passepartout "não funcionava" — o
+                    // alvo de foco é a row e o OK nela não fazia nada; o switch minúsculo
+                    // era o único alvo do toggle). Modelo TV do app: a row é o alvo e o
+                    // OK ativa — onCenter liga o toggle da linha; left/right ciclam os
+                    // chips quando a row tem onCycle.
+                    if (!enabled) {
+                        false
+                    } else {
+                        when {
+                            onCycle != null &&
+                                event.type == KeyEventType.KeyDown &&
+                                (event.key == Key.DirectionLeft || event.key == Key.DirectionRight) -> {
+                                onCycle(if (event.key == Key.DirectionLeft) -1 else 1)
                                 true
                             }
-                            Key.DirectionRight -> {
-                                onCycle(1)
+                            onCenter != null &&
+                                event.type == KeyEventType.KeyUp &&
+                                (event.key == Key.DirectionCenter || event.key == Key.Enter) -> {
+                                onCenter()
                                 true
                             }
                             else -> false
                         }
-                    } else {
-                        false
                     }
                 }.padding(horizontal = 24.aif),
     ) {

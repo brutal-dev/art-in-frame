@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,14 +20,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import dev.brutal.artinframe.R
 import dev.brutal.artinframe.data.CatalogRepository
 import dev.brutal.artinframe.data.ImageLoaderFactory
 import dev.brutal.artinframe.data.SettingsRepository
 import dev.brutal.artinframe.domain.AppSettings
 import dev.brutal.artinframe.domain.Artwork
+import dev.brutal.artinframe.domain.DreamDialogPolicy
 import dev.brutal.artinframe.domain.SelectionPolicy
 import dev.brutal.artinframe.domain.UiLanguage
+import dev.brutal.artinframe.dream.ArtDreamService
 import dev.brutal.artinframe.ui.components.AifDialog
 import dev.brutal.artinframe.ui.screens.AifScreen
 import dev.brutal.artinframe.ui.screens.AifSurface
@@ -78,6 +83,36 @@ class MainActivity : ComponentActivity() {
                 } else {
                     dreamDialog = true
                 }
+            }
+            // Rodada 91 (correção de bug): o diálogo de orientação fecha sozinho — (a) quando
+            // o dream nosso inicia ([ArtDreamService.dreaming]) ou (b) quando o usuário volta
+            // ao app depois de tê-lo deixado (ON_STOP → ON_RESUME, [DreamDialogPolicy]) —
+            // independentemente do caminho usado para chegar às opções (botão do diálogo,
+            // HOME do controle remoto ou hint da home). A API pública do SDK não expõe a
+            // leitura do dream selecionado (os stubs trazem apenas DreamService;
+            // IDreamManager é system-only).
+            LaunchedEffect(Unit) {
+                launch {
+                    ArtDreamService.dreaming.collect { active ->
+                        if (active) dreamDialog = false
+                    }
+                }
+            }
+            val dialogPolicy = remember { DreamDialogPolicy() }
+            val settingsResumeObserver =
+                remember {
+                    LifecycleEventObserver { _, event ->
+                        when (event) {
+                            Lifecycle.Event.ON_STOP -> dialogPolicy.onStopped()
+                            Lifecycle.Event.ON_RESUME ->
+                                if (dialogPolicy.onResumed()) dreamDialog = false
+                            else -> Unit
+                        }
+                    }
+                }
+            DisposableEffect(settingsResumeObserver) {
+                lifecycle.addObserver(settingsResumeObserver)
+                onDispose { lifecycle.removeObserver(settingsResumeObserver) }
             }
             LaunchedEffect(Unit) {
                 settingsRepo.settings.collect { settings = it }
@@ -135,7 +170,9 @@ class MainActivity : ComponentActivity() {
                             confirmText = stringResource(R.string.dream_dialog_open),
                             dismissText = stringResource(R.string.dream_dialog_close),
                             onConfirm = {
-                                dreamDialog = false
+                                // Rodada 91: NÃO fecha aqui — o diálogo permanece para o
+                                // auto-fecho no retorno ao app ([DreamDialogPolicy]) ou no
+                                // início do dream.
                                 val s = Intent(Settings.ACTION_SETTINGS)
                                 if (packageManager.queryIntentActivities(s, 0).isNotEmpty()) {
                                     startActivity(s)

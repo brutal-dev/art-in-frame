@@ -39,7 +39,7 @@ ui (Compose: home, hub, submenus, componentes) ─┐
 dream (DreamService + DreamScreen) ─────────────┼─→ domain (Kotlin puro) ←─ data (repo/cache/preferências)
 ```
 
-- **`domain`** (sem imports Android): `SlideshowController` (timers: rotação 2 min, pixel shift 30 min, escurecimento 60 min; crossfade 1,5 s), `SelectionPolicy` (filtro de tipo de obra + aleatório), `RenderSpec` (moldura, passepartout, preenchimento, preset, teto de resolução), `CaptionTimer` (10 s). Testável em JVM puro.
+- **`domain`** (sem imports Android): `SlideshowController` (timers: rotação 2 min, pixel shift 30 min, escurecimento 60 min; crossfade 1,5 s), `SelectionPolicy` (filtro de tipo de obra + aleatório), `RenderSpec` (moldura, passepartout, preenchimento, preset, teto de resolução), legenda (20 s — R60-12; timer no `SlideshowController`, `CaptionTimer` não construída — desvio F4). Testável em JVM puro.
 - **`data`**: `CatalogRepository` (JSON estático do CDN com cópia embutida no APK como fallback), `ImageRepository` (Coil: downsample ao teto de exibição, cache LRU em disco), `SettingsRepository` (DataStore).
 - **`dream`**: `ArtDreamService` (RF-01) hospeda `DreamScreen` (Compose); encerra com qualquer tecla (comportamento nativo; RN-06).
 - **`ui`**: `HomeScreen` (RF-16), hub + 4 submenus (RF-14/15), componentes com tokens `docs/02-ux-ui.md` §5.
@@ -135,7 +135,7 @@ O app **não expõe API HTTP** (cliente puro) → **OpenAPI: n/a** (motivo: não
 3. **F3** — `SlideshowController`: timers 2/30/60 min, crossfade 1,5 s, pixel shift, dim (RF-02/12/13) + testes de unidade.
 4. **F4** — `RenderSpec` + renderização de molduras/passepartout/preenchimento/presets (RF-05…08).
 5. **F5** — home + hub + submenus + i18n + foco D-pad (RF-14/15/16).
-6. **F6** — legenda (timer 10 s, placa, ocultar) + resolução adaptativa/downsample (RF-04/09).
+6. **F6** — legenda (timer 20 s — R60-12, placa, ocultar) + resolução adaptativa/downsample (RF-04/09).
 
 Etapa 4 = F1, F2, F3 (+ lógica de resolução de F6). Etapa 5 = F4, F5 (+ UI de F6).
 

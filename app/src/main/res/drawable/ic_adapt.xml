@@ -1,0 +1,21 @@
+<!-- Glyph desenhado para o projeto (row "Adaptar moldura ao quadro", RF-17), no estilo
+     ícone dos demais (traço Iconoir-like 0.75, #B9B2A4): marcas de canto (área de
+     enquadramento) + retângulo central (a obra) — leitura "ajustar ao quadro". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24.75dp"
+    android:height="24.75dp"
+    android:viewportWidth="24.75"
+    android:viewportHeight="24.75">
+    <path
+        android:pathData="M0.375,7.5V0.375H7.5M17.25,0.375H24.375V7.5M0.375,17.25V24.375H7.5M17.25,24.375H24.375V17.25"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7.375,9.375H17.375V15.375H7.375Z"
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="0.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

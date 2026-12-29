@@ -43,8 +43,8 @@ android {
         // desvios do RNF-05 aprovados pelo usuário (2026-12-23)
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -112,6 +112,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Preferências (RNF-09: cache/preferências sem banco)
     implementation("androidx.datastore:datastore-preferences:1.3.0")
+    // Rodada 91: ViewTreeLifecycleOwner/LifecycleRegistry no ArtDreamService (Compose em
+    // Service — a janela do DreamActivity não carrega ViewTreeLifecycleOwner). Declaração
+    // direta: transitivo via activity-compose não bastou para o compile classpath.
+    implementation("androidx.lifecycle:lifecycle-runtime:2.10.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")

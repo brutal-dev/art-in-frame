@@ -63,12 +63,14 @@
     <string name="tipo_barroco">Baroque</string>
     <string name="tipo_romantismo">Romanticism</string>
     <string name="tipo_modernismo">Modernism</string>
+    <string name="row_adapt_label">Adapt frame to artwork</string>
+    <string name="row_adapt_sub">The frame takes the shape of the artwork, without cropping it; whatever is left of the screen stays black</string>
     <string name="row_fill_label">Fill</string>
     <string name="row_fill_sub">How the artwork fits the screen</string>
     <string name="fill_crop">Fill screen (crop)</string>
     <string name="fill_ajustar">Fit with passepartout</string>
     <string name="row_cartao_label">Info caption</string>
-    <string name="row_cartao_sub">Hides after 10 s per artwork</string>
+    <string name="row_cartao_sub">Hides after 20 s per artwork</string>
     <string name="cartao_ocultar">Hide permanently</string>
 
     <string name="sub_sistema_title">System</string>
@@ -82,8 +84,9 @@
     <string name="sobre_credit">Developed by @brutal-dev</string>
     <!-- Rodada 57 (D3): redirect to the system screensaver activation. -->
     <string name="home_cta_dream">Activate screensaver</string>
+    <string name="home_dream_active">Screensaver on</string>
     <string name="dream_dialog_title">Activate screensaver</string>
-    <string name="dream_dialog_message">This device does not expose the screensaver picker by default action. In system Settings look for Screen Saver or Sleep screen — Art in Frame appears in that list. The in-app preview works without activating the screensaver.</string>
+    <string name="dream_dialog_message">Open System settings &gt; Screen saver and select Art in Frame in the list. This dialog closes itself once Art in Frame becomes the TV\'s default screensaver.</string>
     <string name="dream_dialog_open">Open settings</string>
     <string name="dream_dialog_close">Close</string>
 </resources>

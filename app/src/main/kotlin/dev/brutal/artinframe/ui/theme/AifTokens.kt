@@ -35,10 +35,22 @@ object AifColors {
     // R74 (RF-04): placa de museu — cartão ivôreo sobre a banda inferior da moldura, tinta
     // escura e hairline de latão. Substitui a placa radial escura (R45–R65), que sobre o
     // entalhe dourado lia como mancha (audit 2026-12-28).
-    val captionLabelBgTop = Color(0xFFF6F1E4) // color/overlay/caption-label (topo)
-    val captionLabelBgBottom = Color(0xFFE7DFC9) // color/overlay/caption-label (base)
-    val captionLabelInk = Color(0xFF2B2013) // tinta sépia da etiqueta (≥4,5:1 sobre ivôreo)
-    val captionLabelEdge = Color(0x737A5C2E) // hairline de latão @~45%
+    // Rodada 93/95 (pedido do usuário): plaquinha metálica de museu — legenda com
+    // aparência de placa de AÇO PRATEADO escovado (gradiente vertical + brilho
+    // anisotrópico + chanfro + hairline de aço + parafusos; texto gravado). R93 usou
+    // latão dourado; a R95 trocou para o aspecto prateado pedido. Contratos: tinta
+    // ≥4,5:1 sobre TODOS os stops da placa (medido por script, docs/02-ux-ui.md).
+    val captionPlaqueTop = Color(0xFFD8DADC) // aço escovado (topo)
+    val captionPlaqueMid = Color(0xFFC6C9CC) // aço escovado (meio)
+    val captionPlaqueBottom = Color(0xFFB4B8BC) // aço escovado (base)
+    val captionPlaqueSheen = Color(0x2EFFFFFF) // brilho anisotrópico @~18%
+    val captionPlaqueEdgeTop = Color(0x8CF4F6F8) // chanfro: realce superior @~55%
+    val captionPlaqueEdgeBottom = Color(0xB35A6066) // chanfro: sombra de base @~70%
+    val captionPlaqueHair = Color(0xFF6E747A) // hairline externa (aço escuro)
+    val captionScrewCenter = Color(0xFFE8EAEC) // parafuso (centro)
+    val captionScrewEdge = Color(0xFF6E747A) // parafuso (borda)
+    val captionInk = Color(0xFF23282C) // tinta gravada (grafite escuro)
+    val captionInkEmboss = Color(0x80F5F7F8) // emboss da gravação @~50%
 }
 
 object AifFonts {
@@ -96,7 +108,8 @@ class AifTypography(
             TextStyle(
                 fontFamily = AifFonts.cinzel,
                 fontWeight = FontWeight.Bold,
-                fontSize = sp(40f),
+                // R96 (pedido do usuário): título da home maior (40 → 52 design px).
+                fontSize = sp(52f),
                 color = AifColors.textPrimary,
             )
     val screenTitle: TextStyle

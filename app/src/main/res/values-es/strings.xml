@@ -64,12 +64,14 @@
     <string name="tipo_barroco">Barroco</string>
     <string name="tipo_romantismo">Romanticismo</string>
     <string name="tipo_modernismo">Modernismo</string>
+    <string name="row_adapt_label">Adaptar el marco al cuadro</string>
+    <string name="row_adapt_sub">El marco adopta la forma del cuadro, sin recortar la obra; lo que sobre de la pantalla queda en negro</string>
     <string name="row_fill_label">Ajuste</string>
     <string name="row_fill_sub">Cómo encaja la obra en la pantalla</string>
     <string name="fill_crop">Llenar pantalla (crop)</string>
     <string name="fill_ajustar">Ajustar con pasepartout</string>
     <string name="row_cartao_label">Tarjeta informativa</string>
-    <string name="row_cartao_sub">Desaparece tras 10 s por obra</string>
+    <string name="row_cartao_sub">Desaparece tras 20 s por obra</string>
     <string name="cartao_ocultar">Ocultar permanentemente</string>
 
     <string name="sub_sistema_title">Sistema</string>
@@ -83,8 +85,9 @@
     <string name="sobre_credit">Desarrollado por @brutal-dev</string>
     <!-- Rodada 57 (D3): redirección a la activación del screensaver del sistema. -->
     <string name="home_cta_dream">Activar screensaver</string>
+    <string name="home_dream_active">Screensaver activo</string>
     <string name="dream_dialog_title">Activar screensaver</string>
-    <string name="dream_dialog_message">Este dispositivo no expone el selector de screensaver por acción estándar. En Ajustes del sistema busque Protector de pantalla o Pantalla de descanso — Art in Frame aparece en esa lista. La vista previa in-app funciona sin activar el screensaver.</string>
+    <string name="dream_dialog_message">Abra Ajustes del sistema &gt; Protector de pantalla y seleccione Art in Frame en la lista. Este diálogo se cierra solo cuando Art in Frame sea el protector de pantalla predeterminado de la TV.</string>
     <string name="dream_dialog_open">Abrir configuración</string>
     <string name="dream_dialog_close">Cerrar</string>
 </resources>

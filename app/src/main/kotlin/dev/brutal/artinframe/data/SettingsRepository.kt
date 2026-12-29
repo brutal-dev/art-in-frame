@@ -37,6 +37,7 @@ private object Keys {
     val DIM_ENABLED = booleanPreferencesKey("dim_enabled")
     val WORK_TYPE = stringPreferencesKey("work_type")
     val LANGUAGE = stringPreferencesKey("language")
+    val FRAME_ADAPT = booleanPreferencesKey("frame_adapt_to_artwork")
 }
 
 class SettingsRepository(
@@ -61,6 +62,7 @@ class SettingsRepository(
             prefs[Keys.DIM_ENABLED] = next.dimEnabled
             prefs[Keys.WORK_TYPE] = next.workType.name
             prefs[Keys.LANGUAGE] = next.language.name
+            prefs[Keys.FRAME_ADAPT] = next.frameAdaptToArtwork
         }
     }
 }
@@ -94,5 +96,6 @@ private fun Preferences.toSettings(): AppSettings {
         language =
             this[Keys.LANGUAGE]?.let { runCatching { UiLanguage.valueOf(it) }.getOrNull() }
                 ?: defaults.language,
+        frameAdaptToArtwork = this[Keys.FRAME_ADAPT] ?: defaults.frameAdaptToArtwork,
     )
 }

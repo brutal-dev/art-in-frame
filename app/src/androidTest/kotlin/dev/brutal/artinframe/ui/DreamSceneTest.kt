@@ -12,8 +12,10 @@ import dev.brutal.artinframe.domain.ImageUrls
 import dev.brutal.artinframe.domain.License
 import dev.brutal.artinframe.domain.Period
 import dev.brutal.artinframe.domain.SlideshowState
+import dev.brutal.artinframe.dream.ArtDreamContent
 import dev.brutal.artinframe.ui.dream.DreamScene
 import dev.brutal.artinframe.ui.screens.AifSurface
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,5 +80,33 @@ class DreamSceneTest {
             }
         }
         composeTestRule.onNodeWithText(caption).assertDoesNotExist()
+    }
+
+    /**
+     * Rodada 91 (bug do usuário): o dream compõe [ArtDreamContent] — a legenda não pode
+     * estourar a placa de museu (44 px de design). Em telas cuja altura em dp difere de
+     * 1080 (densidade > mdpi — ex.: tvbox 1080p @ density 320), tipografia sem a escala de
+     * design dobra em relação à geometria e o texto não cabe na placa/moldura. O teste
+     * reproduz o caminho de produção do dream (sem AifSurface externo).
+     */
+    @Test
+    fun legenda_dream_cabe_na_placa() {
+        val imageLoader = ImageLoaderFactory.create(context)
+        val metrics = context.resources.displayMetrics
+        val scale = (metrics.heightPixels / metrics.density) / 1080f
+        val plateHeightPx = 44f * scale * metrics.density
+        composeTestRule.setContent {
+            ArtDreamContent(
+                settings = AppSettings(),
+                slide = SlideshowState(captionVisible = true),
+                artworks = listOf(obra()),
+                imageLoader = imageLoader,
+            )
+        }
+        val bounds = composeTestRule.onNodeWithText(caption).fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "legenda (${bounds.height}px) deve caber na placa (${plateHeightPx}px)",
+            bounds.height <= plateHeightPx,
+        )
     }
 }

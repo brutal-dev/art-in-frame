@@ -1,6 +1,8 @@
 package dev.brutal.artinframe.ui.screens
 
+import android.content.Context
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +50,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import coil3.ImageLoader
 import dev.brutal.artinframe.R
 import dev.brutal.artinframe.domain.AppSettings
@@ -154,38 +160,82 @@ fun HomeScreen(
     onPreview: () -> Unit,
     onOpenDream: () -> Unit,
 ) {
+    // R96 (audit heurístico H1): o estado do screensaver é lido no arranque e reavaliado
+    // a cada ON_RESUME (o usuário pode habilitar nas configurações do sistema e voltar).
+    val context = LocalContext.current
+    var dreamActive by remember { mutableStateOf(dreamEnabled(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    dreamActive = dreamEnabled(context)
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     Box(Modifier.fillMaxSize().background(AifColors.page)) {
+        // R96 revisão 4 (decisão do usuário): componente 1 (textos+botões) alinhado ao
+        // componente 2 (pilha de obras) por centros — a pilha ocupa y≈230–849 (centro
+        // ≈540 = centro da tela); a coluna passa a ser centrada verticalmente no mesmo
+        // centro, em vez do topo fixo em 410.
         Column(
             Modifier
-                .align(Alignment.TopStart)
-                .offset(96.aif, 410.aif),
-            verticalArrangement = Arrangement.spacedBy(40.aif),
+                .align(Alignment.CenterStart)
+                .offset(x = 96.aif),
+            verticalArrangement = Arrangement.spacedBy(72.aif),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.aif)) {
+            // R96 (pedido do usuário, revisão 3): o vão título→parágrafo media 98 px contra
+            // 71 px do parágrafo→botões; o título passa a ter vão próprio de 45 px para
+            // igualar visualmente os dois vãos (72 px estrutural do bloco→botões mantém-se).
+            Column(verticalArrangement = Arrangement.spacedBy(45.aif)) {
                 Text(stringResource(R.string.app_name), style = LocalAifType.current.brand)
-                Text(stringResource(R.string.home_tagline), style = LocalAifType.current.tagline)
-                Text(
-                    stringResource(
-                        R.string.home_summary,
-                        stringResource(frameStyleLabel(settings.frameStyle)),
-                        stringResource(presetLabel(settings.preset)),
-                        stringResource(resolutionLabel(settings.resolutionMode)),
-                    ),
-                    style = LocalAifType.current.sublabel,
-                )
-                // Rodada 60 (R60-10): tamanho do acervo — info específica (a home estava
-                // genérica demais; feedback do usuário). Plurals cobrem 1/many nos 3 locales.
-                Text(
-                    pluralStringResource(R.plurals.home_acervo, artworks.size, artworks.size),
-                    style = LocalAifType.current.sublabel,
-                )
-                Text(stringResource(R.string.home_hint_enable), style = LocalAifType.current.sublabel)
+                Column(verticalArrangement = Arrangement.spacedBy(12.aif)) {
+                    Text(stringResource(R.string.home_tagline), style = LocalAifType.current.tagline)
+                    Text(
+                        stringResource(
+                            R.string.home_summary,
+                            stringResource(frameStyleLabel(settings.frameStyle)),
+                            stringResource(presetLabel(settings.preset)),
+                            stringResource(resolutionLabel(settings.resolutionMode)),
+                        ),
+                        style = LocalAifType.current.sublabel,
+                    )
+                    // Rodada 60 (R60-10): tamanho do acervo — info específica (a home estava
+                    // genérica demais; feedback do usuário). Plurals cobrem 1/many nos 3 locales.
+                    Text(
+                        pluralStringResource(R.plurals.home_acervo, artworks.size, artworks.size),
+                        style = LocalAifType.current.sublabel,
+                    )
+                    // R96 (audit final): com o screensaver ativo o CTA já comunica o
+                    // estado ("Screensaver ativo"); a dica de habilitação seria
+                    // informação obsoleta — some quando ativo.
+                    if (!dreamActive) {
+                        Text(stringResource(R.string.home_hint_enable), style = LocalAifType.current.sublabel)
+                    }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(24.aif)) {
                 HomeCta(stringResource(R.string.home_cta_settings), primary = true, initialFocus = true) { onOpenSettings() }
                 HomeCta(stringResource(R.string.home_cta_preview), primary = false) { onPreview() }
-                // Rodada 57 (D3): redirecionamento acionável para a ativação do screensaver.
-                HomeCta(stringResource(R.string.home_cta_dream), primary = false) { onOpenDream() }
+                // R96 (audit heurístico H1/H5 + pedido do usuário): com o screensaver já
+                // habilitado para o app, o CTA "Ativar screensaver" vira estado informativo
+                // ("Screensaver ativo") — o botão igual sempre presente ocultava o status.
+                if (dreamActive) {
+                    Box(
+                        Modifier.height(70.aif),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(R.string.home_dream_active),
+                            style = LocalAifType.current.sublabel.copy(color = AifColors.accentSubtleText),
+                        )
+                    }
+                } else {
+                    // Rodada 57 (D3): redirecionamento acionável para a ativação do screensaver.
+                    HomeCta(stringResource(R.string.home_cta_dream), primary = false) { onOpenDream() }
+                }
             }
         }
         // Stack de prévias empilhadas (rodadas 40–41): mini DreamScene 460×259 por estilo.
@@ -373,13 +423,17 @@ private fun FrameThumb(
                 }
             }
             if (selected) {
+                // R96 (pedido do usuário): stroke preto em volta do círculo de seleção —
+                // sobre o swatch barroco (fundo dourado) o círculo accent fundia com o
+                // material e o check ficava difícil de enxergar.
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 2.aif, end = 8.aif)
                         .size(24.aif)
                         .clip(CircleShape)
-                        .background(AifColors.accent),
+                        .background(AifColors.accent)
+                        .border(2.aif, Color.Black, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -562,6 +616,23 @@ private fun SubmenuRows(
                 }
             }
             val widths = MatteWidthLevel.entries
+            // R96 revisão (feedback do usuário): as setas do D-pad selecionam as opções da
+            // row, INCLUSIVE o liga/desliga (o switch minúsculo nunca era alcançado pelas
+            // setas); com o passepartout desativado, a única opção selecionável é "ligar"
+            // (chips de largura desabilitados). OK ativa a opção selecionada.
+            val ppOn = settings.matteEnabled
+            val ppCount = if (ppOn) widths.size + 1 else 1
+            var ppSel by remember(ppOn) { mutableStateOf(0) }
+            // R96 revisão 6 (auditoria UI-UX via token sheet §5): o anel da opção
+            // selecionada do D-pad usa `accent/primary` — o token de foco/seleção/anel do
+            // conjunto (§5); branco (`text/primary`) é exclusivo de texto primário.
+            // Gate A medido: 7,93:1 sobre card e 7,41:1 sobre subtle-bg (≥3:1).
+            val optionRing =
+                Modifier.border(
+                    2.aif,
+                    AifColors.accent,
+                    RoundedCornerShape(AifRadii.control.aif),
+                )
             SettingRow(
                 iconRes = R.drawable.ic_border_bl,
                 title = stringResource(R.string.row_pp_label),
@@ -570,24 +641,64 @@ private fun SubmenuRows(
                 heightDesignPx = 112,
                 // RF-14 v1.5: com preenchimento = crop o passepartout fica desabilitado.
                 enabled = settings.fillMode == FillMode.AJUSTAR_COM_PASSEPARTOUT,
-                onCycle = { dir ->
-                    onUpdate(settings.copy(matteWidth = widths[cycle(widths.indexOf(settings.matteWidth), widths.size, dir)]))
+                onCycle = { dir -> ppSel = ((ppSel + dir) % ppCount + ppCount) % ppCount },
+                onCenter = {
+                    when {
+                        !ppOn -> onUpdate(settings.copy(matteEnabled = true))
+                        ppSel < widths.size -> onUpdate(settings.copy(matteWidth = widths[ppSel]))
+                        else -> onUpdate(settings.copy(matteEnabled = false))
+                    }
                 },
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.aif),
                 ) {
-                    widths.forEach { level ->
-                        AifChip(
-                            text = stringResource(matteLabel(level)),
-                            selected = settings.matteWidth == level,
-                            modifier = Modifier.clickable { onUpdate(settings.copy(matteWidth = level)) },
-                        )
+                    widths.forEachIndexed { i, level ->
+                        Box(
+                            Modifier.then(if (ppOn && ppSel == i) optionRing else Modifier).padding(2.aif),
+                        ) {
+                            AifChip(
+                                text = stringResource(matteLabel(level)),
+                                selected = settings.matteWidth == level,
+                                enabled = ppOn,
+                                modifier =
+                                    Modifier.clickable(enabled = ppOn) {
+                                        onUpdate(settings.copy(matteWidth = level))
+                                    },
+                            )
+                        }
                     }
-                    FocusableSwitch(checked = settings.matteEnabled) { onUpdate(settings.copy(matteEnabled = !settings.matteEnabled)) }
+                    Box(
+                        Modifier.then(if (ppSel == if (ppOn) widths.size else 0) optionRing else Modifier).padding(2.aif),
+                    ) {
+                        AifSwitch(checked = ppOn)
+                    }
                     Text(
-                        stringResource(if (settings.matteEnabled) R.string.switch_on else R.string.switch_off),
+                        stringResource(if (ppOn) R.string.switch_on else R.string.switch_off),
+                        style = LocalAifType.current.nav,
+                    )
+                }
+            }
+            // RF-17 (rodada 92): "Adaptar moldura ao quadro" — opt-in; ligado, o conjunto
+            // emoldurado segue a proporção da obra (sobra em preto absoluto) e a row
+            // "Preenchimento" desabilita (com a abertura na proporção da obra, crop e
+            // ajuste coincidem — padrão de desabilitado da RF-14 v1.5).
+            // R96 (decisão do usuário): a row vive no submenu Moldura (junto do tipo e do
+            // passepartout) — ela moldura o conjunto.
+            SettingRow(
+                // R95: ícone próprio (marcas de canto + obra central) — o ic_frame
+                // repetia o glyph da row "Moldura".
+                iconRes = R.drawable.ic_adapt,
+                title = stringResource(R.string.row_adapt_label),
+                sublabel = stringResource(R.string.row_adapt_sub),
+                restoreId = 202,
+                onCenter = { onUpdate(settings.copy(frameAdaptToArtwork = !settings.frameAdaptToArtwork)) },
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
+                    AifSwitch(checked = settings.frameAdaptToArtwork)
+                    Text(
+                        stringResource(if (settings.frameAdaptToArtwork) R.string.switch_on else R.string.switch_off),
                         style = LocalAifType.current.nav,
                     )
                 }
@@ -626,9 +737,10 @@ private fun SubmenuRows(
                 title = stringResource(R.string.row_dim_label),
                 sublabel = stringResource(R.string.row_dim_sub),
                 restoreId = 302,
+                onCenter = { onUpdate(settings.copy(dimEnabled = !settings.dimEnabled)) },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
-                    FocusableSwitch(checked = settings.dimEnabled) { onUpdate(settings.copy(dimEnabled = !settings.dimEnabled)) }
+                    AifSwitch(checked = settings.dimEnabled)
                     Text(
                         stringResource(if (settings.dimEnabled) R.string.switch_on else R.string.switch_off),
                         style = LocalAifType.current.nav,
@@ -672,9 +784,14 @@ private fun SubmenuRows(
                 title = stringResource(R.string.row_fill_label),
                 sublabel = stringResource(R.string.row_fill_sub),
                 restoreId = 401,
+                enabled = !settings.frameAdaptToArtwork,
                 onCycle = { dir -> onUpdate(settings.copy(fillMode = fills[cycle(fills.indexOf(settings.fillMode), fills.size, dir)])) },
             ) {
-                ChipStrip(fills.map { stringResource(fillLabel(it)) }, fills.indexOf(settings.fillMode)) { i ->
+                ChipStrip(
+                    labels = fills.map { stringResource(fillLabel(it)) },
+                    selected = if (settings.frameAdaptToArtwork) -1 else fills.indexOf(settings.fillMode),
+                    enabledFlags = fills.map { !settings.frameAdaptToArtwork },
+                ) { i ->
                     onUpdate(settings.copy(fillMode = fills[i]))
                 }
             }
@@ -683,6 +800,7 @@ private fun SubmenuRows(
                 title = stringResource(R.string.row_cartao_label),
                 sublabel = stringResource(R.string.row_cartao_sub),
                 restoreId = 402,
+                onCenter = { onUpdate(settings.copy(captionVisible = !settings.captionVisible)) },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.aif)) {
                     AifChip(
@@ -690,9 +808,7 @@ private fun SubmenuRows(
                         selected = !settings.captionVisible,
                         modifier = Modifier.clickable { onUpdate(settings.copy(captionVisible = false)) },
                     )
-                    FocusableSwitch(
-                        checked = settings.captionVisible,
-                    ) { onUpdate(settings.copy(captionVisible = !settings.captionVisible)) }
+                    AifSwitch(checked = settings.captionVisible)
                     Text(
                         stringResource(if (settings.captionVisible) R.string.switch_on else R.string.switch_off),
                         style = LocalAifType.current.nav,
@@ -766,39 +882,6 @@ private fun ChipStrip(
     }
 }
 
-/** Switch com focus próprio (up/down sai da row; Enter/click alterna) + anel de foco. */
-@Composable
-private fun FocusableSwitch(
-    checked: Boolean,
-    onToggle: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    Box(
-        Modifier
-            // R64: observador único de foco ANTES do alvo; foco único via focusTarget —
-            // SEM clickable (dois alvos de foco quebram a busca D-pad). OK no onPreviewKeyEvent.
-            .onFocusChanged { focused = it.isFocused }
-            .focusTarget()
-            .clip(RoundedCornerShape(AifRadii.control.aif))
-            .border(
-                3.aif,
-                if (focused) AifColors.accent else androidx.compose.ui.graphics.Color.Transparent,
-                RoundedCornerShape(AifRadii.control.aif),
-            ).padding(4.aif)
-            .onPreviewKeyEvent { e ->
-                when {
-                    (e.key == Key.DirectionCenter || e.key == Key.Enter) && e.type == KeyEventType.KeyUp -> {
-                        onToggle()
-                        true
-                    }
-                    else -> false
-                }
-            },
-    ) {
-        AifSwitch(checked = checked)
-    }
-}
-
 /** Preview in-app do screensaver (RF-16 "Pré-visualizar"): composição real com a configuração atual. */
 @Composable
 fun PreviewScreen(
@@ -818,3 +901,20 @@ fun PreviewScreen(
     }
     DreamScene(settings = settings, slide = slide, artworks = artworks, imageLoader = imageLoader)
 }
+
+/**
+ * R96 (audit heurístico H1/H5 + pedido do usuário): o screensaver está habilitado para o
+ * componente deste app? A escolha do daydream é gravada em settings secure; o AOSP usa
+ * `dream_components`, mas firmware DroidLogic (evidência tvbox G1, R96) grava em
+ * `screensaver_components` — leio as duas chaves. Fallback silencioso (false) mantém o
+ * CTA de ativação se a leitura falhar (RN-07: sem erro visível ao usuário).
+ */
+private fun dreamEnabled(context: Context): Boolean =
+    runCatching {
+        val cr = context.contentResolver
+        val comps =
+            Settings.Secure.getString(cr, "screensaver_components")
+                ?: Settings.Secure.getString(cr, "dream_components")
+        val enabled = Settings.Secure.getString(cr, "screensaver_enabled") != "0"
+        comps?.contains(context.packageName) == true && enabled
+    }.getOrDefault(false)

@@ -15,6 +15,8 @@ data class RenderSpec(
     val matteWidth: MatteWidthLevel,
     val fillMode: FillMode,
     val preset: Preset,
+    /** RF-17 (rodada 92): "Adaptar moldura ao quadro" ligado (conjunto segue a obra). */
+    val frameAdapt: Boolean,
 ) {
     companion object {
         fun from(settings: AppSettings): RenderSpec =
@@ -24,6 +26,7 @@ data class RenderSpec(
                 matteWidth = settings.matteWidth,
                 fillMode = settings.fillMode,
                 preset = settings.preset,
+                frameAdapt = settings.frameAdaptToArtwork,
             )
     }
 }

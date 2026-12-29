@@ -22,7 +22,7 @@ data class SlideshowState(
 
 /**
  * RF-02 (rotação 2 min + crossfade 1,5 s), RF-12 (pixel shift 30 min), RF-13 (dim 60 min),
- * RF-04 (legenda 10 s). Kotlin puro: o tempo é injetado via [update] (testável sem relógio real);
+ * RF-04 (legenda 20 s — R60-12). Kotlin puro: o tempo é injetado via [update] (testável sem relógio real);
  * o glue Android (Etapa 5) chama [update] num loop de coroutines com o elapsed do dream.
  *
  * Crossfade sem flash branco: a UI faz blend Alpha entre a obra antiga (alpha = 1 - progress)
