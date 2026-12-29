@@ -240,7 +240,7 @@ Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58
 
 **Correção:** `miniatureFrame` no `DreamScene` + `drawTiledApproved()` (miniatura fiel do look 1:1 aprovado: seção recortada às BAND_PX linhas, escalada por k=band/BAND_PX); stack da home passa a ter os 4 estilos aprovados (preta adicionada). Tela cheia inalterada.
 
-**Audit (tvbox, `r82c_home.png` + `r82c_mini_*.png`):** nogueira lê como nogueira, carvalho como carvalho, barroca ouro com medalhões, preta preta; o "notch" do mini barroca era oclusão do cartão carvalho (design do empilhamento). Matriz verde. Pendente: aprovação.
+**Audit (tvbox, `r82c_home.png` + `r82c_mini_*.png`):** nogueira lê como nogueira, carvalho como carvalho, barroca ouro com medalhões, preta preta; o "notch" do mini barroca era oclusão do cartão carvalho (design do empilhamento). Matriz verde. ✅ Aprovado (commit das rodadas 82-87, 2026-12-28).
 
 ## Rodada 83 — mini barroca limpo + pilha rebalanceada (2026-12-28, AGUARDA APROVAÇÃO)
 
@@ -248,7 +248,7 @@ Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58
 
 **Correções:** (1) zoom 10× na borda direita do mini barroca: o notch era o medalhão de canto (76 px sobre banda 13 px) expondo matte em degrau — `drawBaroqueCorners` pulado quando `miniatureFrame` (detalhe é do herói em tela cheia); bandas contínuas de ouro. (2) pilha colava na borda direita (~10 px) e caía abaixo da coluna; geometria nova: passo H 90 / V 120, início (1094,230) — margem direita ≈100 px, cascata centrada.
 
-**Audit (tvbox, `r83_home.png` + `r83_home_half.png` + `r83_stack_zoom.png`):** barroca limpo; 4 estilos fiéis; pilha balanceada em relação à coluna esquerda. Matriz verde. Pendente: aprovação.
+**Audit (tvbox, `r83_home.png` + `r83_home_half.png` + `r83_stack_zoom.png`):** barroca limpo; 4 estilos fiéis; pilha balanceada em relação à coluna esquerda. Matriz verde. ✅ Aprovado (commit das rodadas 82-87, 2026-12-28).
 
 ## Rodada 84 — duplicação de banda no mini barroca corrigida (2026-12-28, AGUARDA APROVAÇÃO)
 
@@ -258,7 +258,7 @@ Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58
 
 **Correção:** cross-dim cobre a banda inteira (`ceil(span)`: mini 14, tela cheia 56 idêntico ao aprovado); mesmo cuidado no `drawTiledApproved` (lacuna 0,4 px). Tela cheia `band=56` exata nunca ocorria o problema.
 
-**Audit (tvbox):** probe banda 13 px → matte ivôreo 13 px → obra; zoom `r84b_bar_tl.png` canto limpo. Matriz verde. Pendente: aprovação.
+**Audit (tvbox):** probe banda 13 px → matte ivôreo 13 px → obra; zoom `r84b_bar_tl.png` canto limpo. Matriz verde. ✅ Aprovado (commit das rodadas 82-87, 2026-12-28).
 
 ## Rodada 86 — opções = zoom do canto + row "Tipo da moldura" (2026-12-28, AGUARDA APROVAÇÃO)
 
@@ -266,7 +266,7 @@ Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58
 
 **Implementação:** `frameZoom` novo parâmetro do `DreamScene` (banda/matte ×F; padrão 1 = geometria aprovada); swatch usa `frameZoom=4` (trilhos pequenos no width, ~100% do height + matte + pedaço da obra, mesmo código da home). Overflow+clip via Box abandonado (`size` coagido; janela centralizada). Strings `row_moldura_title` nos 3 locales.
 
-**Audit (tvbox, `r87_settings.png` + `r87_row_title.png`):** 5 swatches em zoom do canto (barroca com friso de ouro visível); row "Tipo da moldura". Matriz verde. Pendente: aprovação.
+**Audit (tvbox, `r87_settings.png` + `r87_row_title.png`):** 5 swatches em zoom do canto (barroca com friso de ouro visível); row "Tipo da moldura". Matriz verde. ✅ Aprovado (commit das rodadas 82-87, 2026-12-28).
 
 ## Rodada 87 — opções de Moldura = SOMENTE material/cor (2026-12-28, AGUARDA APROVAÇÃO)
 
@@ -274,4 +274,32 @@ Defeitos D1+D2+D3 corrigidos e verificados em dispositivo (rodada 57); rodada 58
 
 **Implementação:** swatch das opções = tile 1:1 do material da moldura (sem obra; "sem moldura" = matte ivôreo); `frameZoom` removido do `DreamScene` (geometria aprovada R84); `FrameThumb` sem artwork/imageLoader; `TextureCache.thumbHorizontal` cacheado. Prévia da tela inteira segue na home; row "Tipo da moldura" mantida (R86).
 
-**Audit (tvbox, `r87c_set_thumbs.png`):** 5 swatches de material distinguíveis (ivôreo, preta brush, carvalho, nogueira, barroca ouro). Matriz verde. Pendente: aprovação.
+**Audit (tvbox, `r87c_set_thumbs.png`):** 5 swatches de material distinguíveis (ivôreo, preta brush, carvalho, nogueira, barroca ouro). Matriz verde. ✅ Aprovado (commit das rodadas 82-87, 2026-12-28).
+
+## Rodada 88 — acervo 18→50 obras (2026-12-28/29, AGUARDA APROVAÇÃO)
+
+**Pedido do usuário:** "Faltou fazermos as mudanças para aumentarmos a quantidade de obras que o app exibe." + 2 entrevistas: alvo ~50–60 obras, **tudo embutido no APK** (4.000+ inviáveis: ~1,2 GB); **RN-04 mantido estrito** (paisagem 1,3–2,1); obras mais famosas em paisagem.
+
+**Curadoria:** 4 levas via Wikimedia Commons (42+16+12+2 candidatos); filtros PD/CC0 + RN-04 + scoring + marcadores de cópia corrigidos; `DIRECT_TITLES` para os slugs cujo search rate-limitou; revisão humana + contact sheet visual + metadados (título/museu/ano/AR) verificados um a um. **32 obras novas → total 50; 10 rejeitadas** (9 cópias/esboço/crop/divergências + Hiroshige "Sudden Shower" vertical AR ~0,65 — `NOTICE.md` + `BAD_IDS`). Taxonomia: "Great Wave" → ROMANTISMO. Wiring: catalog.json (50) + DreamTokens (32 linhas) + NOTICE (32 créditos).
+
+**Audit (tvbox, `r88_50_home.png`):** home exibe **"Acervo: 50 obras"**; stack fiel (4 estilos); catálogo carrega sem crash. Nota de estado do dispositivo: após `install -r`, a task do app pode ficar zumbi (`am start` entrega a intent ao "top-most instance" sem iniciar o processo); launch fiable via `monkey -p dev.brutal.artinframe -c android.intent.category.LAUNCHER 1`. Matriz verde (44 unitários 0 falhas; lint 0 erros; assembleDebug). ✅ Aprovado pelo usuário (2026-12-29); commitado.
+
+## Rodada 89 — "Protetor de Tela" não lista o app (2026-12-29, AGUARDA APROVAÇÃO)
+
+**Feedback do usuário:** "Art in Frame não aparece como opção selecionável em 'Protetor de Tela'" (Configurações do sistema da box); a tela lista outros apps, mas não o nosso.
+
+**Evidências do diagnóstico (`sdlc-debug`):** `dumpsys package dev.brutal.artinframe` + `cmd package query-services -a android.service.dreams.DREAM_SERVICE` → `ArtDreamService` resolvido e **único** dream service do dispositivo; `pm resolve-activity` de `android.settings.DREAM_SETTINGS` e `android.settings.DAYDREAM_SETTINGS` → "No activity found" (firmware SDMC G1/Android 14 sem tela de screensaver do sistema); a tela vendor "Protetor de Tela" lista outros apps → não consulta o framework de dreams (consultaria só o nosso); `settings list secure/system/global | grep dream` → vazio. Conclusão: limitação do firmware (lista vendor não aceita apps de terceiros + sem picker do sistema); o registro do app está correto e aparecerá em TVs com seletor do sistema.
+
+**Correção (copy apenas):** `dream_dialog_message` novo em pt-BR/en/es do diálogo D3 (rodada 57), exibido quando `DREAM_SETTINGS` não resolve.
+
+**Audit (tvbox, `r89_dialog.png`):** CTA "Ativar screensaver" → diálogo com orientação precisa + botões "Abrir configurações"/"Fechar" com anel de foco; home atrás com "Acervo: 50 obras". Matriz verde. ✅ Aprovado pelo usuário (2026-12-29); commitado. **Correção posterior (rodada 90):** a hipótese "lista vendor-only" desta rodada foi refutada — causa raiz real foi a action errada do DreamService no manifest (ver rodada 90 abaixo); copy do diálogo e hint da home reescritos na rodada 90.
+
+## Rodada 90 — causa raiz: action errada do DreamService no manifest (2026-12-29, AGUARDA APROVAÇÃO)
+
+**2º feedback do usuário:** "O app segue sem aparecer na opção de Proteção de Tela. Verifique." Reabriu a investigação com reprodução direta: o picker é `com.android.tv.settings/.device.display.daydream.DaydreamActivity` (atividade interna, sem intent filter — por isso ausente da resolver table); aberta via `am start`, a lista mostrava "Desativar tela / Pano de fundo / Cores / Jellyfin" — Art in Frame ausente.
+
+**Causa raiz confirmada por evidência:** o AndroidManifest declarava a action errada do dream service: `android.service.dreams.DREAM_SERVICE` (maiúsculas com underscore). A constante real é `DreamService.SERVICE_INTERFACE` = `android.service.dreams.DreamService`. Evidência: `dumpsys package` mostra Jellyfin e `com.android.dreams.basic/.Colors` (que aparecem no picker) com a action correta e o nosso com a errada; a anomalia "espelhada" entre `cmd package query-services` (devolvia só o nosso) e o picker (devolvia só os outros) é explicada por elas consultarem actions diferentes. Teste de reboot (autorizado pelo usuário) não alterou a lista → exclusão persistente, não cache obsoleto. Hipóteses descartadas nesta investigação: lista vendor-only (R89), cache de boot, permissão/exported (corretos), `Category DEFAULT` (jellyfin/Colors têm, mas não é o bloqueio — a action é).
+
+**Correção:** manifest → action `android.service.dreams.DreamService` + `<category android:name="android.intent.category.DEFAULT"/>` (convenção dos dreams que funcionam); copy do diálogo D3 e hint da home reescritos nos 3 locales (removidas alegações refutadas da R89: "lista vendor-only" e "reboot atualiza a lista"); hint da home passa a citar "Proteção de tela / Tela de descanso".
+
+**Audit (tvbox):** `cmd package query-services -a android.service.dreams.DreamService` devolve 4 dream services incluindo o nosso; picker (`r90b_list.png` + `uiautomator dump`) lista **Art in Frame**; end-to-end: dream abriu em tela cheia renderizando o acervo ("Jardim das Delícias" com moldura PRETA + matte, `r90_now.png` — RN-06 nativo funcionando); seleção restaurada ao valor original do usuário ("Pano de fundo"); novo hint da home renderizado (`r90_main.png`). Matriz verde. ✅ Aprovado pelo usuário (2026-12-29); commitado.
