@@ -84,7 +84,7 @@
     <!-- Rodada 57 (D3): redirección a la activación del screensaver del sistema. -->
     <string name="home_cta_dream">Activar screensaver</string>
     <string name="dream_dialog_title">Activar screensaver</string>
-    <string name="dream_dialog_message">Este dispositivo no expone la pantalla de screensaver del sistema. En muchos dispositivos se activa en Configuración &gt; Device &gt; Screen Saver (pantalla de descanso). Toque en Abrir configuración para buscar esa opción en su dispositivo.</string>
+    <string name="dream_dialog_message">Este dispositivo no expone el selector de screensaver por acción estándar. En Ajustes del sistema busque Protector de pantalla o Pantalla de descanso — Art in Frame aparece en esa lista. La vista previa in-app funciona sin activar el screensaver.</string>
     <string name="dream_dialog_open">Abrir configuración</string>
     <string name="dream_dialog_close">Cerrar</string>
 </resources>

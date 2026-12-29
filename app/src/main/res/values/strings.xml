@@ -12,7 +12,7 @@
         <item quantity="one">Acervo: %d obra</item>
         <item quantity="other">Acervo: %d obras</item>
     </plurals>
-    <string name="home_hint_enable">Habilite o app em Configurações do sistema &gt; Tela de descanso (screensaver)</string>
+    <string name="home_hint_enable">Habilite o app em Configurações do sistema &gt; Proteção de tela / Tela de descanso (screensaver)</string>
     <string name="home_cta_settings">Configurações</string>
     <string name="home_cta_preview">Pré-visualizar screensaver</string>
 
@@ -94,7 +94,7 @@
     <!-- Rodada 57 (D3): redirecionamento para a ativação do screensaver no sistema. -->
     <string name="home_cta_dream">Ativar screensaver</string>
     <string name="dream_dialog_title">Ativar screensaver</string>
-    <string name="dream_dialog_message">Este aparelho não expõe a tela de screensaver do sistema. Em muitos dispositivos você ativa em Configurações &gt; Device &gt; Screen Saver (ou Tela de descanso). Toque em Abrir configurações para procurar essa opção no seu aparelho.</string>
+    <string name="dream_dialog_message">Este aparelho não expõe o seletor de screensaver por ação padrão. Nas Configurações do sistema procure por Proteção de tela ou Tela de descanso — o Art in Frame aparece na lista. A pré-visualização in-app funciona sem ativar o screensaver.</string>
     <string name="dream_dialog_open">Abrir configurações</string>
     <string name="dream_dialog_close">Fechar</string>
 </resources>

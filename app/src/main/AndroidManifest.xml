@@ -34,13 +34,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ArtInFrame">
 
-        <!-- RF-01: DreamService selecionável como screensaver do sistema -->
+        <!-- RF-01: DreamService selecionável como screensaver do sistema.
+             Rodada 90: a action correta é a constante DreamService.SERVICE_INTERFACE
+             ("android.service.dreams.DreamService"); a forma com underscores
+             ("DREAM_SERVICE") não resolve em nenhuma consulta real de dreams — foi a
+             causa de o app não aparecer no picker "Proteção de tela" da tvbox (evidência:
+             dumpsys package mostra Jellyfin/Colors com a action correta; o nosso com a errada). -->
         <service
             android:name=".dream.ArtDreamService"
             android:exported="true"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
-                <action android:name="android.service.dreams.DREAM_SERVICE" />
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
 
