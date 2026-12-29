@@ -48,11 +48,27 @@ com realismo, legendas estilo museu, crossfades suaves e navegação por D-pad.
 
 ---
 
-## Requisitos
+## Instale na sua TV Android
 
-- JDK 17+
-- Android SDK (compileSdk 37)
-- Aparelho ou emulador Android TV (API 24+)
+O app não está na Play Store — faça sideload. O caminho mais fácil sem cabos é
+pelo **LocalSend** (compartilhamento local de arquivos open source pela sua
+rede Wi-Fi/LAN, sem internet):
+
+1. Instale o **LocalSend** na TV/box (o APK Android está em
+   [localsend.org](https://localsend.org); se a TV ainda não tiver seletor de
+   arquivos, faça o bootstrap uma vez pelo caminho USB abaixo).
+2. No PC/phone que baixou o `app-release.apk` do
+   [Release v1.0.0](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0),
+   abra o LocalSend e envie o arquivo para a TV.
+3. Na TV, abra o `app-release.apk` recebido (gerenciador de arquivos ou
+   notificação de download) e permita "instalar apps desconhecidos" para ele.
+4. Habilite como screensaver do sistema: **Configurações → Protetor de tela
+   (Dreams) → Art in Frame**. A home mostra "Screensaver ativo" quando
+   selecionado.
+
+Caminhos alternativos: **pendrive USB** (copie o APK e abra com o gerenciador
+de arquivos da TV) ou **adb na rede local** (`adb connect <ip-da-tv>:5555` e
+depois `adb install -r app-release.apk`).
 
 ## Build e execução
 

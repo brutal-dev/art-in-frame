@@ -48,6 +48,26 @@ with museum-style captions, smooth crossfades and D-pad navigation.
 
 ---
 
+## Install on your Android TV
+
+The app is not on the Play Store — sideload it. The easiest cable-free path is
+**LocalSend** (open-source local file sharing over your Wi-Fi/LAN, no internet):
+
+1. Install **LocalSend** on the TV/box (its Android APK lives on
+   [localsend.org](https://localsend.org); if the TV has no file picker yet,
+   bootstrap it once via the USB path below).
+2. On the PC/phone that downloaded `app-release.apk` from
+   [Release v1.0.0](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0),
+   open LocalSend and send the file to the TV.
+3. On the TV, open the received `app-release.apk` (file manager or the
+   download notification) and allow "install unknown apps" for it.
+4. Enable it as the system screensaver: **Settings → Screensaver (Dreams) →
+   Art in Frame**. The home shows "Screensaver active" once selected.
+
+Alternative paths: **USB pendrive** (copy the APK, open with the TV's file
+manager) or **adb over the local network** (`adb connect <tv-ip>:5555`, then
+`adb install -r app-release.apk`).
+
 ## Requirements
 
 - JDK 17+
