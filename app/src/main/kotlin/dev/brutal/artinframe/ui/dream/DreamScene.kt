@@ -190,6 +190,7 @@ fun DreamScene(
             imageLoader = imageLoader,
             colorFilter = colorFilter,
             fillMode = if (adapt) FillMode.AJUSTAR_COM_PASSEPARTOUT else spec.fillMode,
+            adapt = adapt,
             coverArtwork = coverArtwork,
         )
 
@@ -619,40 +620,67 @@ private fun DrawScope.drawTiledSection(
     horizontalStrip: Boolean,
 ) {
     val cross = if (horizontalStrip) bitmap.height.toFloat() else bitmap.width.toFloat()
-    val span = if (horizontalStrip) rect.height else rect.width
-    if (cross <= 0f || span <= 0f) return
-    val scale = span / cross
-    val tileW = max(1, (bitmap.width * scale).roundToInt())
-    val tileH = max(1, (bitmap.height * scale).roundToInt())
+    val crossSpan = if (horizontalStrip) rect.height else rect.width
+    val along = if (horizontalStrip) bitmap.width.toFloat() else bitmap.height.toFloat()
+    if (cross <= 0f || crossSpan <= 0f || along <= 0f) return
+    val scale = crossSpan / cross
+    val tileAlong = max(1, (along * scale).roundToInt())
     // R84: a dimensão da seção (cross) cobre a banda INTEIRA (ceil) — com round-down o
     // tile ficava 13 px numa banda de 13,4 e o loop desenhava uma SEGUNDA linha/coluna
     // invadindo o passepartout ("topo e lado esquerdo duplicados" no mini barroco, R83).
     // Em tela cheia (banda 56 exata) o comportamento é idêntico ao aprovado.
-    val dstCross = ceil(span).toInt()
+    val dstCross = ceil(crossSpan).toInt()
     // R95: clip ao retângulo da banda — o último tile de cada eixo não é clipado pelo
     // laço (desenha o tile inteiro); na composição adaptada a sobra preta revelava a
-    // protrusão no lado direito ("corte da moldura", foto do usuário). Fora da
-    // adaptação a protrusão caía fora da tela (invisível), então o look aprovado
-    // em tela cheia não muda.
+    // protrusão no lado direito ("corte da moldura", foto do usuário).
+    // Rodada 98 (assimetria reportada pelo usuário em 16:9): o fold é ANCORADO no eixo
+    // de simetria do trilho — os tiles irradiam do centro do trilho para as duas bordas
+    // (lado 0 = rumo ao início, lado 1 = rumo ao fim). O lado além do centro usa as
+    // variantes espelhadas com paridade trocada (flip(flip(x)) == x: alt espelha base e
+    // base espelha alt), logo juntas, rosetas protuberantes e o fold central ficam
+    // espelhados no eixo. Antes o tileamento partia da borda do trilho: enquanto o
+    // comprimento do trilho não fosse múltiplo inteiro do tile (16:9: 1920 px = 5,454
+    // tiles) as juntas caíam assimétricas em torno do centro.
+    val railSpan = if (horizontalStrip) rect.width else rect.height
+    val start = if (horizontalStrip) rect.x else rect.y
+    val center = start + railSpan / 2f
+    val tMax = ceil(railSpan / 2f / tileAlong).toInt()
     clipRect(rect.x, rect.y, rect.right, rect.bottom) {
-        var row = 0
-        var y = rect.y
-        while (y < rect.bottom) {
-            var col = 0
-            var x = rect.x
-            while (x < rect.right) {
-                val odd = if (horizontalStrip) col % 2 == 1 else row % 2 == 1
+        var crossPos = if (horizontalStrip) rect.y else rect.x
+        val crossEnd = if (horizontalStrip) rect.bottom else rect.right
+        while (crossPos < crossEnd) {
+            val size = if (horizontalStrip) IntSize(tileAlong, dstCross) else IntSize(dstCross, tileAlong)
+            for (t in 0 until tMax) {
+                // lado 0: tiles do centro rumo ao início; paridade normal do fold.
+                val pos0 = center - (t + 1) * tileAlong
+                val off0 =
+                    if (horizontalStrip) {
+                        IntOffset(pos0.roundToInt(), crossPos.roundToInt())
+                    } else {
+                        IntOffset(crossPos.roundToInt(), pos0.roundToInt())
+                    }
                 drawImage(
-                    if (odd && alt != null) alt else bitmap,
-                    dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
-                    dstSize =
-                        if (horizontalStrip) IntSize(tileW, dstCross) else IntSize(dstCross, tileH),
+                    if (t % 2 == 1 && alt != null) alt else bitmap,
+                    dstOffset = off0,
+                    dstSize = size,
                 )
-                x += if (horizontalStrip) tileW else dstCross
-                col++
+                // lado 1: tiles do centro rumo ao fim — conteúdo espelhado (paridade
+                // trocada: alt espelha base e base espelha alt), mantendo o fold
+                // contínuo e a simetria no eixo do trilho.
+                val pos1 = center + t * tileAlong
+                val off1 =
+                    if (horizontalStrip) {
+                        IntOffset(pos1.roundToInt(), crossPos.roundToInt())
+                    } else {
+                        IntOffset(crossPos.roundToInt(), pos1.roundToInt())
+                    }
+                drawImage(
+                    if (t % 2 == 0 && alt != null) alt else bitmap,
+                    dstOffset = off1,
+                    dstSize = size,
+                )
             }
-            y += if (horizontalStrip) dstCross else tileH
-            row++
+            crossPos += dstCross
         }
     }
 }
@@ -724,6 +752,7 @@ private fun ArtworkLayer(
     imageLoader: ImageLoader,
     colorFilter: ColorFilter?,
     fillMode: FillMode,
+    adapt: Boolean,
     coverArtwork: Boolean,
 ) {
     if (artworks.isEmpty()) return
@@ -767,11 +796,14 @@ private fun ArtworkLayer(
                     }
                 },
     ) {
+        // RF-12 × RF-17 (rodada 97): o pixel shift é pausado na composição adaptada —
+        // ver SlideshowState.effectivePixelShift.
+        val (shiftDx, shiftDy) = slide.effectivePixelShift(adapt)
         Box(
             modifier =
                 Modifier.offset(
-                    px(slide.pixelShiftDx * scale),
-                    px(slide.pixelShiftDy * scale),
+                    px(shiftDx * scale),
+                    px(shiftDy * scale),
                 ),
         ) {
             if (margin > 0f) {

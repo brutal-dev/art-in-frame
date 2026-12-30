@@ -109,6 +109,22 @@ class SlideshowControllerTest {
         assertEquals(1f, c.state.dimFactor, 1e-6f)
     }
 
+    /**
+     * Round 97 (user-reported bug): the RF-12 pixel shift is paused while the RF-17
+     * adapted composition is on — otherwise the shifted artwork exposes the gallery-wall
+     * edge at the opening border ("left side badly cut / black background"). Outside
+     * adaptation the shift keeps its approved cycle values.
+     */
+    @Test
+    fun pixel_shift_paused_while_frame_adaptation_is_on() {
+        val horizontal = SlideshowState(pixelShiftDx = 3, pixelShiftDy = 0)
+        assertEquals(0 to 0, horizontal.effectivePixelShift(adaptActive = true))
+        assertEquals(3 to 0, horizontal.effectivePixelShift(adaptActive = false))
+        val vertical = SlideshowState(pixelShiftDx = 0, pixelShiftDy = -3)
+        assertEquals(0 to 0, vertical.effectivePixelShift(adaptActive = true))
+        assertEquals(0 to -3, vertical.effectivePixelShift(adaptActive = false))
+    }
+
     @Test
     fun catalogo_vazio_nao_rotaciona() {
         val c = controller(count = 0)

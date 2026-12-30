@@ -18,7 +18,17 @@ data class SlideshowState(
     val captionVisible: Boolean = false,
     /** Índice da obra nova durante o crossfade (RF-02); igual a [index] fora da transição. */
     val targetIndex: Int = index,
-)
+) {
+    /**
+     * RF-12 × RF-17 (rodada 97, bug reportado pelo usuário): na composição adaptada a
+     * abertura é o retângulo exato da obra, logo o pixel shift de ±3 px expõe a borda da
+     * parede da galeria na faixa que o deslocamento deixa para trás ("lado esquerdo mal
+     * cortado / fundo preto"; evidência `logs/tvbox-debug-2026-12-30/adapt-current.png`).
+     * O shift é pausado enquanto a adaptação está ligada (decisão do usuário, 2026-12-30);
+     * fora da adaptação segue o ciclo aprovado do RF-12.
+     */
+    fun effectivePixelShift(adaptActive: Boolean): Pair<Int, Int> = if (adaptActive) 0 to 0 else pixelShiftDx to pixelShiftDy
+}
 
 /**
  * RF-02 (rotação 2 min + crossfade 1,5 s), RF-12 (pixel shift 30 min), RF-13 (dim 60 min),
