@@ -43,8 +43,8 @@ android {
         // desvios do RNF-05 aprovados pelo usuário (2026-12-23)
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
