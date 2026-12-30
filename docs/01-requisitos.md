@@ -1,248 +1,248 @@
-# 01 — Requisitos: Art in Frame
+# 01 — Requirements: Art in Frame
 
-**Versão:** 1.10 · **Data:** 2026-12-29 · **Status:** ✅ Aprovado pelo usuário até **v1.8** (revisões v1.9–v1.10 **pendentes de aprovação** — rodadas 91–92)
-**Revisão:** v1.1 corrige o idioma da interface — cobre **pt-BR, inglês e español** (antes constava "somente inglês"). **v1.2 (2026-12-22, pedido do usuário na Etapa 2):** RF-04 reescrito (legenda discreta estilo etiqueta de museu, sem cobrir a obra); RF-14 ajustado (configurações acessadas via tela inicial); novo **RF-16 — Tela inicial (hub de entrada)**. **v1.3 (2026-12-22, pedido do usuário na rodada 30):** RF-14 ampliado com **seletor de tipo de obra** (seleção única; padrão "Todas (aleatório)"; períodos principais: Renascimento, Barroco, Romantismo e Paisagem do século XIX). **v1.4 (2026-12-22, rodada 32):** RF-14 — período **Modernismo** adicionado à lista de tipos de obra; **controle visível de voltar** exigido em hub e submenus (botão inferior esquerdo). **v1.5 (2026-12-22, rodada 34, auditoria):** RF-14 — "Paisagem do século XIX" **removido** da lista de períodos (taxonomia não-paralela: assunto/século misturado a movimentos; decidida pelo usuário na auditoria §10); **regra de dependência**: com modo de preenchimento = "Preencher tela (crop)", a row de passepartout fica **desabilitada**. **v1.6 (2026-12-22, rodada 53, pedido do usuário):** RF-14 — row **"Sobre"** no tema Sistema com **créditos de desenvolvimento** ("Desenvolvido por @brutal-dev"). **v1.7 (2026-12-23, Etapa 4):** RNF-05 — API mínima **21 → 24** (desvios aprovados pelo usuário: `tv-material` 1.1.0 exige minSdk 23; `coil-compose-android` 3.7.0 exige minSdk 24; ADR-0005 revisado). **v1.8 (2026-12-25, bug F5):** RF-14 — período do tipo de obra sem obras no acervo atual: chip desabilitado + filtro efetivo cai em "Todas (aleatório)" (nunca abertura vazia; direção aprovada pelo usuário). **v1.9 (2026-12-29, rodada 91, pedido do usuário):** RF-04 — temporizador da legenda 10 → **20 s** por obra (o código já vinha em 20 s desde R60-12; labels de config e docs alinhados nesta rodada). **v1.10 (2026-12-29, rodada 92, pedido do usuário):** novo **RF-17 — Adaptar moldura ao quadro**: switch opt-in no submenu Obra; o conjunto emoldurado (banda + passepartout + obra) passa a seguir a proporção da obra, centralizado na tela, com o espaço de sobra em **preto absoluto**; "Preenchimento" desabilitado no modo adaptado (padrão RF-14 v1.5); passepartout mantém o nível configurado; decisões de interface do usuário (entrevista 2026-12-29).
-
----
-
-## 1. Visão Geral
-
-**Art in Frame** é um aplicativo open source de descanso de tela (*screensaver* / daydream) para **Android TV e Google TV**, projetado para transformar a televisão em uma tela de galeria de arte física: pinturas em modo paisagem de acervos de domínio público dos maiores museus do mundo, emolduradas digitalmente com passepartout e processadas com textura física e calibração de cor ("efeito canvas").
-
-- **Plataforma:** Android TV / Google TV (API 21+)
-- **Core feature:** screensaver nativo via `DreamService`
-- **Modelo:** **open source, 100% gratuito** — sem compras in-app, sem anúncios, sem rastreamento. *O modelo freemium/pagos foi removido do escopo por decisão do usuário (2026-12-22).*
-- **Idioma:** interface multilíngue em **pt-BR, inglês e español** — padrão: segue o idioma do sistema da TV se suportado (fallback: inglês), com seleção manual nas configurações
-- **Navegação:** D-Pad do controle remoto (Leanback UI ou Jetpack Compose for TV — decisão na Etapa 3)
-
-## 2. Usuários e Contexto
-
-| Perfil | Descrição |
-|---|---|
-| Espectadores / donos de TV | Pessoas com Android TV ou Google TV que querem um descanso de tela com aparência de galeria de arte física |
-| Comunidade open source | Usuários que instalam via APK/sideload, auditam o código e contribuem com o projeto |
-
-**Contexto de uso:** a TV está ociosa; o app roda como screensaver do sistema, exibindo obras emolduradas em rotação. Qualquer botão do controle encerra o screensaver; a tela de configurações é acessada ao abrir o app pelo launcher.
-
-## 3. Escopo
-
-### 3.1 Dentro do escopo (MVP)
-
-1. Screensaver nativo via `DreamService`, selecionável nas configurações de screensaver do sistema.
-2. Exibição de obras horizontais curadas (proporção 1.3:1–2.1:1) de acervos de domínio público (Art Institute of Chicago, The Met, Rijksmuseum).
-3. Rotação de obras a cada 2 minutos com crossfade suave.
-4. Cartão informativo discreto (título, artista, ano, museu) com temporizador e opção de ocultação permanente.
-5. 5 estilos de moldura digital + passepartout ajustável + modos de preenchimento (crop inteligente / ajuste sem cortes).
-6. 4 presets de cor / efeito canvas (Original, Tela Matte, Luz Quente, Alto Contraste).
-7. Resolução adaptativa: 720p, 1080p, 2160p e Automático (nativa da TV, teto 4K).
-8. Resiliência offline com fallback de 3 camadas (Starter Pack embutido → cache LRU em disco → fluxo de decisão sem internet).
-9. Proteção contra burn-in: pixel shifting (30 min), transições suaves, escurecimento gradual (60 min, configurável).
-10. Tela inicial (hub) e tela de configurações navegáveis por D-Pad, com persistência das preferências.
-11. Interface multilíngue (pt-BR, inglês, español): detecção do idioma do sistema + seleção manual nas configurações; fallback para inglês.
-
-### 3.2 Fora do escopo (MVP)
-
-| Item | Motivo |
-|---|---|
-| Compras in-app, freemium, molduras/curadorias/presets premium, qualquer monetização | Decisão do usuário (2026-12-22): app open source, tudo gratuito |
-| Idiomas além de pt-BR, inglês e espanhol (ex.: francês, alemão) | Escopo de idiomas fixado em 3 (decisão do usuário, 2026-12-22) |
-| Contas de usuário, sincronização em nuvem, upload de obras pelo usuário | Não existe no MVP |
-| Obras verticais ou quadradas | Curadoria estritamente paisagem |
-| Anúncios, analytics, telemetria | App open source sem rastreamento |
-| Interatividade durante o screensaver (além de encerrá-lo com botão) | Comportamento nativo do `DreamService` |
-| Outras plataformas (celular, desktop, iOS) | Foco Android TV |
-| Escurecimento gradual em timer próprio de "tempo até escurecer" maior que 60 min | Fixado em 60 min (configurável on/off) |
-
-## 4. Requisitos Funcionais (RF)
-
-> Formato: ID · descrição · prioridade (**Obrigatório** / **Importante** / **Desejável**) · critérios de aceite no formato Dado / Quando / Então.
-
-### RF-01 — Screensaver nativo via `DreamService` · Obrigatório
-O app deve expor um `DreamService` selecionável como screensaver do sistema nas plataformas Android TV / Google TV suportadas.
-
-- **Dado** o app instalado, **quando** o usuário acessa as configurações de screensaver/daydream do sistema, **então** "Art in Frame" aparece na lista e pode ser selecionado.
-- **Dado** "Art in Frame" selecionado como screensaver, **quando** a TV entra em ociosidade (regras do sistema), **então** o screensaver inicia exibindo uma obra de arte emoldurada.
-- **Dado** o screensaver ativo, **quando** o usuário pressiona qualquer botão do controle, **então** o screensaver é encerrado e o sistema retorna à tela anterior; o app permanece ativo até nova interação.
-
-### RF-02 — Rotação de obras a cada 2 minutos · Obrigatório
-Com o screensaver ativo, o app deve transicionar para a próxima obra a cada 2 minutos de exibição contínua, usando crossfade suave (fade-out/fade-in), sem flashes de luz branca.
-
-- **Dado** o screensaver exibindo uma obra, **quando** decorrem 2 minutos de exibição contínua, **então** a próxima obra é exibida via crossfade, sem quadro intermediário de luz branca.
-- **Dado** a rede indisponível ou com falha/timeout, **quando** a transição de 2 minutos ocorrer, **então** a próxima obra vem do cache local ou do Starter Pack, sem interromper o slideshow nem a moldura.
-- **Dado** o app recém-iniciado como screensaver, **quando** a primeira obra é carregada, **então** o slideshow inicia normalmente (o cronômetro de 2 minutos conta a partir da exibição da obra).
-
-### RF-03 — Curadoria estritamente paisagem de acervos de domínio público · Obrigatório
-O app deve exibir apenas obras horizontais (largura > altura, proporção entre 1.3:1 e 2.1:1) provenientes de acervos de domínio público (Art Institute of Chicago, The Met, Rijksmuseum).
-
-- **Dado** o catálogo de obras, **quando** uma obra possui proporção fora do intervalo 1.3–2.1 ou é vertical/quadrada, **então** ela é excluída do slideshow.
-- **Dado** uma obra exibida, **quando** seu metadado é consultado, **então** ele consta de fonte declarada como domínio público/CC0 do acervo de origem.
-- **Dado** o catálogo, **quando** a resolução da imagem é escolhida, **então** apenas resoluções disponíveis no acervo de origem até o teto configurado são solicitadas.
-
-### RF-04 — Legenda discreta da obra (estilo etiqueta de museu) · Importante
-O app deve exibir uma legenda discreta com título, artista, ano e museu da obra, **sem cobrir a pintura**: nos modos com moldura, a legenda é uma única linha posicionada sobre a faixa da moldura; no modo "Sem moldura", usa uma faixa translúcida sobre a obra. Com temporizador para desaparecer e opção de ocultação permanente nas configurações.
-
-- **Dado** a legenda habilitada (padrão) e um modo com moldura, **quando** uma obra é exibida, **então** o título, artista, ano e museu aparecem em uma única linha sobre a faixa da moldura, sem recobrir a área da pintura.
-- **Dado** o modo "Sem moldura", **quando** uma obra é exibida, **então** a legenda usa uma faixa translúcida sobre a obra (opacidade ≤ 0.6), mantendo a pintura legível por trás.
-- **Dado** a legenda visível, **quando** transcorre o temporizador padrão de 20 s por obra (Q2; R60-12/v1.9), **então** a legenda desaparece até a próxima obra.
-- **Dado** a opção "ocultar permanentemente" ativa nas configurações, **quando** qualquer obra for exibida, **então** a legenda não é mostrada.
-- **Dado** o estado escurecido gradual (RF-13), **quando** a legenda é exibida, **então** mantém contraste ≥ 4.5:1 com seu fundo efetivo.
-
-> Nota: os valores dos metadados (título, artista, ano, museu) são os fornecidos pela fonte do acervo; apenas os rótulos da interface são localizados (RF-15).
-
-### RF-05 — Molduras digitais (5 estilos) · Obrigatório
-O app deve oferecer 5 estilos de moldura sobrepostos à imagem (9-patch `.9.png` ou WebP transparente com sombreado interno): Sem Moldura, Preta Minimalista, Madeira Clara, Madeira Escura e Dourada Clássica.
-
-- **Dado** a tela de configurações, **quando** o usuário seleciona um estilo de moldura, **então** a seleção é persistida e aplicada ao screensaver (preview visível na tela de configurações).
-- **Dado** uma moldura selecionada, **quando** uma obra é exibida, **então** a moldura é renderizada sobre a imagem com sombreado interno, sem distorcer a proporção da obra.
-- **Dado** o estilo "Sem Moldura", **quando** uma obra é exibida, **então** a imagem preenche a área de exibição sem moldura (combina com RF-07).
-
-### RF-06 — Passepartout (margem interna) · Importante
-O app deve oferecer opção de passepartout (margem bege/off-white texturizada) com largura ajustável, conferindo aspecto de museu e evitando cortes em obras com proporções menores.
-
-- **Dado** a opção de passepartout habilitada, **quando** uma obra é exibida, **então** uma margem texturizada bege/off-white aparece entre a imagem e a moldura.
-- **Dado** o passepartout habilitado, **quando** o usuário ajusta a largura na tela de configurações, **então** a margem é atualizada e persistida.
-- **Dado** o passepartout desabilitado, **quando** uma obra é exibida, **então** não há margem interna (apenas moldura, se selecionada).
-
-### RF-07 — Modos de preenchimento da tela · Obrigatório
-O app deve oferecer dois modos de preenchimento: **Preencher Tela (crop inteligente)** e **Ajustar com Passepartout (sem cortes)**.
-
-- **Dado** o modo "Preencher Tela", **quando** uma obra com proporção diferente da tela é exibida, **então** a imagem é cortada de forma inteligente (centrando o foco da composição) para preencher a tela, sem barras pretas.
-- **Dado** o modo "Ajustar com Passepartout", **quando** uma obra é exibida, **então** a obra aparece inteira, sem cortes, com a margem de passepartout preenchendo o espaço excedente.
-
-### RF-08 — Presets de cor e efeito canvas · Importante
-O app deve oferecer 4 presets aplicados em tempo real via `ColorMatrixColorFilter` + overlay sutil de textura: **Original (Museu)**, **Tela Matte (Canvas)**, **Luz Quente / Modo Noturno** e **Alto Contraste / Galeria**.
-
-- **Dado** a tela de configurações, **quando** o usuário seleciona um preset, **então** a seleção é persistida e aplicada ao screensaver.
-- **Dado** o preset "Tela Matte", **quando** aplicado, **então** o contraste é suavizado, o pico de brilho levemente reduzido, o tom levemente aquecido (~5000K) e uma micro-textura de linho/tecido é sobreposta à imagem.
-- **Dado** o preset "Luz Quente / Modo Noturno", **quando** aplicado, **então** a luz azul e o brilho são acentuadamente reduzidos para ambientes escuros.
-- **Dado** o preset "Alto Contraste / Galeria", **quando** aplicado, **então** saturação e nitidez são otimizadas para salas muito iluminadas.
-- **Dado** o preset "Original", **quando** aplicado, **então** a imagem é exibida com fidelidade máxima à foto oficial do acervo (sem filtro de cor nem textura).
-
-### RF-09 — Resolução adaptativa · Importante
-O app deve oferecer modos de resolução: HD (720p), Full HD (1080p), 4K (2160p) e **Automático** (padrão), onde Automático usa a resolução nativa do display com teto de 2160p, sem medição de banda de rede.
-
-- **Dado** o modo "Automático", **quando** o screensaver inicia em uma TV 4K, **então** as obras são solicitadas/exibidas em até 2160p; em TV 1080p, até 1080p; em TV 720p, até 720p.
-- **Dado** o usuário força 720p, **quando** o screensaver executa, **então** apenas resoluções até 720p são solicitadas (economia de dados/banda).
-- **Dado** o acervo não disponibiliza a resolução solicitada, **quando** o download ocorre, **então** a maior resolução disponível abaixo do teto é usada, sem erro visível ao usuário.
-
-### RF-10 — Fallback offline em 3 camadas · Obrigatório
-O app nunca deve exibir tela preta ou erro de conexão. O fluxo de decisão sem internet é: (1) Starter Pack embutido, (2) cache local LRU em disco (150–500 MB), (3) transição silenciosa para obras disponíveis localmente sem interromper o slideshow ou a moldura.
-
-- **Dado** a internet indisponível (ou requisição com timeout/falha), **quando** o slideshow precisa de uma obra, **então** o app transiciona para obras do cache local ou do Starter Pack, mantendo moldura e transições.
-- **Dado** uma obra já baixada em sessão anterior e presente no cache LRU, **quando** ela for selecionada, **então** é servida do cache sem acesso à rede.
-- **Dado** o cache exceder o limite configurado (150–500 MB), **quando** novas obras forem baixadas, **então** as obras menos recentemente usadas são removidas (política LRU).
-
-### RF-11 — Starter Pack embutido · Obrigatório
-O APK deve incluir 5 a 8 obras-primas de domínio público em WebP otimizado (em `res/drawable-nodpi/` ou `assets/`), utilizáveis mesmo na primeira instalação sem internet.
-
-- **Dado** primeira instalação sem internet, **quando** o screensaver inicia, **então** ao menos uma obra do Starter Pack é exibida, sem erro ou tela preta.
-- **Dado** o Starter Pack, **quando** as obras são selecionadas, **então** todas são horizontais (RF-03), de domínio público/CC0 e atribuídas conforme os termos da fonte (RN-02).
-
-### RF-12 — Pixel shifting contra burn-in · Importante
-A cada 30 minutos de execução contínua, o app deve deslocar a imagem exibida de forma imperceptível (2–4 px na horizontal e/ou vertical), ciclando entre posições, sem interromper a obra.
-
-- **Dado** o screensaver em execução contínua por 30 minutos, **quando** o ciclo ocorre, **então** a imagem é deslocada 2–4 px, de forma imperceptível, mantendo a obra e a moldura visíveis.
-- **Dado** vários ciclos consecutivos, **quando** as posições se repetem, **então** o deslocamento cicla entre um conjunto de posições (não acumula deslocamento indefinidamente fora da tela).
-
-### RF-13 — Escurecimento gradual após 60 minutos · Importante
-Com a opção ligada (padrão), após 60 minutos de execução contínua do screensaver sem interação, o app deve escurecer gradualmente a imagem até ~50% de brilho ao longo de 2–3 minutos. Qualquer pressionamento de botão encerra o screensaver normalmente; a próxima execução inicia com brilho normal.
-
-- **Dado** a opção ligada (padrão) e 60 minutos de execução contínua sem interação, **quando** o timer dispara, **então** o brilho desce gradualmente até ~50% em 2–3 minutos.
-- **Dado** a opção desligada nas configurações, **quando** o screensaver executa por qualquer duração, **então** o brilho permanece constante.
-- **Dado** o escurecimento ocorrido, **quando** o usuário pressiona qualquer botão, **então** o screensaver encerra; na próxima execução o brilho reinicia em 100% (ciclo zerado).
-
-### RF-14 — Tela de configurações (D-Pad) · Obrigatório
-O app deve prover uma tela de configurações acessada **a partir da tela inicial (RF-16)**, navegável por D-Pad do controle remoto, cobrindo: seletor de moldura, preset de cor, modo de preenchimento, passepartout (on/off + largura; **desabilitado quando o modo de preenchimento for "Preencher tela (crop)"**), resolução, cartão informativo (temporizador + ocultar permanentemente), escurecimento gradual (on/off), **adaptar moldura ao quadro (switch on/off, RF-17)**, **seletor de tipo de obra** (seleção única: "Todas (aleatório)" como padrão + períodos principais — Renascimento, Barroco, Romantismo, Modernismo; **período sem obras no acervo atual: chip desabilitado e filtro cai em "Todas (aleatório)" — nunca abertura vazia, RN-07**), **seletor de idioma** (pt-BR / inglês / español), **row "Sobre" com créditos de desenvolvimento** (tema Sistema) e **controle visível de voltar** (botão inferior esquerdo, em hub e submenus).
-
-- **Dado** o usuário abre o app pelo launcher e aciona "Configurações" na tela inicial (RF-16), **quando** a tela de configurações carrega, **então** todas as opções acima estão presentes e navegáveis por D-Pad, com estado de foco visível.
-- **Dado** o usuário altera qualquer configuração, **quando** sai da tela, **então** a alteração é persistida e aplicada na próxima execução do screensaver.
-- **Dado** o usuário pressiona "voltar/sair", **quando** não há mais pilha de navegação, **então** o app fecha sem alterar nada pendente.
-- **Dado** o período selecionado não tem obras no acervo atual (ex.: "Barroco" no Starter Pack, que só cobre Renascimento + Romantismo), **quando** o screensaver ou a prévia roda, **então** o filtro cai em "Todas (aleatório)" (rede de segurança RN-07: nunca abertura vazia) e, na tela de configurações, o chip do período vazio aparece **desabilitado** (não selecionável; estado visual padrão de desabilitado).
-
-### RF-15 — Interface multilíngue: pt-BR, inglês e español · Obrigatório
-Todos os textos da interface (configurações, cartões, mensagens, descrições de presets) devem estar disponíveis em **português (pt-BR), inglês e espanhol**. O idioma padrão segue o idioma do sistema da TV quando um dos três suportados (fallback: inglês); o usuário pode escolher o idioma manualmente nas configurações.
-
-- **Dado** o idioma do sistema da TV é um dos três suportados e o usuário nunca escolheu idioma manualmente, **quando** o app é exibido, **então** a interface aparece nesse idioma.
-- **Dado** o idioma do sistema não é suportado (ex.: francês), **quando** o app é exibido sem escolha manual, **então** a interface aparece em inglês (fallback).
-- **Dado** o usuário seleciona um idioma manualmente nas configurações, **quando** a escolha é persistida, **então** a interface passa a usar o idioma escolhido, independentemente do idioma do sistema.
-- **Dado** qualquer tela ou elemento do app, **quando** exibido, **então** todo o texto visível está no idioma ativo (valores de metadados das obras seguem a fonte do acervo — RN-05).
-
-### RF-16 — Tela inicial (hub de entrada) · Obrigatório
-O app deve prover uma tela inicial acessada pelo launcher, **antes da tela de configurações (RF-14)**, navegável por D-Pad, contendo: identidade do app (nome + tagline), resumo da configuração atual, ação primária "Configurações", ação secundária "Pré-visualizar screensaver" (dispara o `DreamService` imediatamente) e dica de habilitação nas configurações de tela de descanso do sistema.
-
-- **Dado** o usuário abre o app pelo launcher, **quando** o app carrega, **então** a tela inicial é exibida (não a tela de configurações), com foco inicial na ação primária "Configurações".
-- **Dado** a tela inicial, **quando** o usuário aciona "Configurações", **então** a tela de configurações (RF-14) é exibida.
-- **Dado** a tela inicial, **quando** o usuário aciona "Pré-visualizar screensaver", **então** o `DreamService` inicia imediatamente com a composição da RF-01.
-- **Dado** a tela inicial, **quando** exibida, **então** mostra o resumo da configuração atual (moldura, preset, resolução) e a dica de habilitação como tela de descanso do sistema.
-- **Dado** a tela inicial, **quando** navegada por D-Pad, **então** todas as ações são alcançáveis com foco visível e ordem direcional coerente.
-
-### RF-17 — Adaptar moldura ao quadro · Importante
-O app deve prover uma opção **opt-in** (switch na row "Adaptar moldura ao quadro" do submenu Obra, RF-14): quando ligada, o conjunto emoldurado (banda da moldura + passepartout + obra) passa a seguir a **proporção da obra**, centralizado na tela e escalado para caber inteiro nela; o espaço de sobra ao redor do conjunto é preenchido em **preto absoluto (#000000)** — como uma pintura pendurada em parede preta. A obra aparece **inteira, sem corte e sem distorção** (RF-05).
-
-- **Dado** a adaptação ligada e a proporção da obra diferente da proporção da tela, **quando** o screensaver ou a prévia roda, **então** o conjunto emoldurado mantém a proporção da obra, centralizado na tela, e a área de sobra é preenchida em preto absoluto (pillarbox ou letterbox conforme o caso).
-- **Dado** a adaptação ligada e a proporção da obra igual à proporção da abertura **disponível** (tela menos banda e passepartout), **quando** a abertura roda, **então** o conjunto ocupa a tela inteira (sem sobra). Como as espessuras de banda/passepartout são fixas (aprovações R64/R74), a sobra surge nos eixos não limitantes: laterais para obras mais estreitas que a abertura disponível, topo/base para obras mais largas.
-- **Dado** a adaptação ligada, **quando** a tela de configurações é exibida, **então** a row "Preenchimento" aparece **desabilitada** (com a abertura na proporção da obra, crop e ajuste coincidem — padrão de desabilitado da RF-14 v1.5) e reativa ao desligar a adaptação.
-- **Dado** a adaptação ligada e estilo "Sem moldura", **quando** a abertura roda, **então** o conjunto é passepartout + obra (banda = 0) e o passepartout mantém o nível configurado (decisão do usuário, rodada 92).
-- **Dado** a adaptação ligada e o escurecimento gradual (RF-13) ativo, **quando** o diming corre, **então** ele escurece apenas a área da obra; o preto absoluto de sobra não é afetado.
-
-## 5. Requisitos Não Funcionais (RNF)
-
-| ID | Requisito | Medição |
-|---|---|---|
-| RNF-01 | Desempenho de início: primeira obra totalmente visível | ≤ 2 s a partir de Starter Pack/cache; ≤ 5 s (P95) a partir da rede |
-| RNF-02 | Estabilidade de memória: sem OOM/ANR durante o slideshow; imagens decodificadas com downsample para a resolução de exibição (nunca decodificar o original acima do teto de 2160p) | Footprint do processo ≤ 256 MB RSS durante o slideshow; zero crashes por OOM em teste em TV 1080p |
-| RNF-03 | Disponibilidade offline: 100% das transições do slideshow成功 sem internet | Nenhuma tela preta ou mensagem de erro de conexão exibida ao usuário com rede desligada |
-| RNF-04 | Proteção de painel: redução de luminância pelo escurecimento gradual | ≥ 40% de redução de luminância em ≤ 3 minutos após o timer de 60 min (opção ligada) |
-| RNF-05 | Compatibilidade: instalável e funcional em Android TV / Google TV a partir da API **24** (**v1.7**, 2026-12-23: desvio do API 21 aprovado pelo usuário — `androidx.tv:tv-material:1.1.0` exige minSdk 23 e `coil-compose-android:3.7.0` exige minSdk 24; ADR-0005 revisado); `DreamService` reconhecido pelo sistema nas versões suportadas | Smoke test de instalação + screensaver em emulador API 24 e em dispositivo físico mais recente disponível |
-| RNF-06 | Segurança: nenhum segredo no repositório (chaves de API de serviços, como Rijksmuseum, injetadas em build time via configuração/CI, nunca commitadas); permissões mínimas (somente o necessário para rede e cache) | Varredura estática do repositório sem credenciais; `AndroidManifest.xml` sem permissões além das justificadas |
-| RNF-07 | Privacidade: zero coleta de dados pessoais — sem analytics, sem anúncios, sem contas; único tráfego de rede é para as fontes de arte/metadados | Nenhum SDK de terceiros coletor de dados no app; revisão de dependências na Etapa 7 (segurança) |
-| RNF-08 | Acessibilidade e usabilidade TV: todas as telas navegáveis por D-Pad com foco visível; textos do cartão informativo e das configurações com contraste ≥ 4.5:1 (WCAG 2.2 AA) | Auditoria de contraste na Etapa 2 (Gates A/A2) e revisão na Etapa 5 |
-| RNF-09 | Cache: disco persistente de 150–500 MB com evicção LRU; carregamento de imagens nunca na thread principal | Limite configurável respeitado em teste de estresse; zero ANR por I/O em thread principal |
-| RNF-10 | Transições suaves: crossfade entre obras sem flashes de luz branca | Duração do crossfade ~1,5 s (⚠ Q3); nenhum quadro intermediário com luminância acima das imagens de origem |
-| RNF-11 | Internacionalização: todas as strings da UI externalizadas em recursos de string (nenhuma string hardcoded); 3 línguas completas (pt-BR, en, es) | Revisão estática sem strings hardcoded; cobertura de tradução de 100% das chaves nos 3 arquivos de locale |
-
-## 6. Regras de Negócio (RN)
-
-| ID | Regra |
-|---|---|
-| RN-01 | O app é open source e 100% gratuito: não há compras in-app, anúncios, planos ou recursos pagos. (Freemium removido do escopo por decisão do usuário em 2026-12-22.) |
-| RN-02 | Somente obras de domínio público/CC0 de acervos oficiais (Art Institute of Chicago, The Met, Rijksmuseum) entram no catálogo; atribuição/créditos preservados conforme os termos de cada fonte (o cartão informativo já exibe museu e artista). |
-| RN-03 | Intervalos fixos do MVP: troca de obra a cada 2 minutos; pixel shifting a cada 30 minutos; escurecimento gradual após 60 minutos de execução contínua (opção on/off). |
-| RN-04 | Curadoria estritamente paisagem: largura > altura e proporção entre 1.3:1 e 2.1:1. |
-| RN-05 | Idioma da interface: pt-BR, inglês e espanhol no MVP; padrão = idioma do sistema da TV se suportado (fallback inglês), com seleção manual nas configurações. Valores de metadados das obras (título, artista, museu) são os fornecidos pela fonte do acervo; apenas os rótulos da UI são localizados. |
-| RN-06 | O screensaver permanece ativo até o usuário pressionar qualquer botão; não há encerramento automático por timer (o escurecimento gradual não encerra o screensaver, apenas reduz o brilho). |
-| RN-07 | O app nunca exibe tela preta ou erro de conexão ao usuário: falhas de rede são sempre resolvidas pelas camadas de fallback (RF-10, RF-11). |
-
-## 7. Dados Pessoais (LGPD)
-
-- **O app não coleta, armazena ou transmite dados pessoais.** Não há contas de usuário, cadastro, analytics, telemetria ou anúncios.
-- A permissão de rede (`INTERNET`) é usada exclusivamente para obter obras e metadados dos acervos.
-- Não há processamento de dados de pagamento (compras removidas do escopo — RN-01).
-- Chaves de API de terceiros (ex.: Rijksmuseum) são credenciais de serviço, não dados pessoais, e não podem ser commitadas no repositório (RNF-06).
-- Se analytics/crash reporting for adicionado em versão futura, exigirá aviso ao usuário e minimização/anonimização (fora do MVP).
-
-## 8. Premissas
-
-| ID | Premissa |
-|---|---|
-| P1 | O MVP segue a nota de engenharia do escopo: script de pré-curadoria offline gera um catálogo JSON estático hospedado em CDN (ex.: Cloudflare R2 / GitHub Pages) com apenas obras horizontais verificadas, reduzindo latência e consumo de API na TV. Decisão final (catálogo estático vs. integração direta às APIs) na Etapa 3 (Arquitetura). |
-| P2 | As 5–8 obras do Starter Pack são selecionadas pela equipe de desenvolvimento a partir de acervos CC0, em WebP otimizado. |
-| P3 | O temporizador do cartão informativo é de 20 s por obra por padrão (Q2; R60-12/v1.9). |
-| P4 | Dispositivos-alvo: Android TV / Google TV (API 21+); desenvolvimento com Android Studio, emulador e/ou TV física. Leanback UI vs. Compose for TV é decisão da Etapa 3. |
-| P5 | A duração do crossfade é de ~1,5 s (⚠ Q3). |
-| P6 | Distribuição: APK sideload e/ou loja de apps aberta (definir na Etapa 8 — DevOps); não há exigência de Google Play Billing (RN-01). |
-
-## 9. Dúvidas em Aberto (⚠)
-
-> Nenhuma dúvida abaixo bloqueia itens obrigatórios. Q2 e Q3 foram confirmadas pelo usuário (2026-12-22).
-
-| ID | Dúvida | Situação |
-|---|---|---|
-| Q1 | Qual a licença open source do código? | **Em aberto (não bloqueante)** — decidir antes da publicação (Etapa 8). Candidatas: MIT ou Apache-2.0. As obras das fontes permanecem CC0/domínio público, independentemente da licença do código. |
-| Q2 | Temporizador padrão do cartão informativo | ✅ Confirmada: 10 s por obra; **atualizado para 20 s** no código (R60-12) — docs/labels alinhados na rodada 91 (v1.9) |
-| Q3 | Duração do crossfade entre obras | ✅ Confirmada: ~1,5 s (RNF-10) |
-| Q4 | Estratégia de catálogo no MVP: JSON estático em CDN (recomendado pela nota de engenharia) vs. integração direta às 3 APIs | Decisão na Etapa 3 (Arquitetura), com base em P1 |
+**Version:** 1.10 · **Date:** 2026-12-29 · **Status:** ✅ Approved by the user up to **v1.8** (revisions v1.9–v1.10 **pending approval** — rounds 91–92)
+**Revision:** v1.1 fixes the interface language — covers **pt-BR, English and Spanish** (previously it said "English only"). **v1.2 (2026-12-22, user request in Stage 2):** RF-04 rewritten (discrete museum-label-style caption, without covering the artwork); RF-14 adjusted (settings accessed via the home screen); new **RF-16 — Home screen (entry hub)**. **v1.3 (2026-12-22, user request in round 30):** RF-14 extended with an **artwork type selector** (single selection; default "All (random)"; main periods: Renaissance, Baroque, Romanticism and 19th-century Landscape). **v1.4 (2026-12-22, round 32):** RF-14 — **Modernism** period added to the artwork type list; **visible back control** required in hub and submenus (bottom-left button). **v1.5 (2026-12-22, round 34, audit):** RF-14 — "19th-century Landscape" **removed** from the period list (non-parallel taxonomy: subject/century mixed with movements; decided by the user in the §10 audit); **dependency rule**: with fill mode = "Fill screen (crop)", the passe-partout row is **disabled**. **v1.6 (2026-12-22, round 53, user request):** RF-14 — **"About"** row in the System theme with **development credits** ("Developed by @brutal-dev"). **v1.7 (2026-12-23, Stage 4):** RNF-05 — minimum API **21 → 24** (deviations approved by the user: `tv-material` 1.1.0 requires minSdk 23; `coil-compose-android` 3.7.0 requires minSdk 24; ADR-0005 revised). **v1.8 (2026-12-25, F5 bug):** RF-14 — artwork type period with no works in the current collection: chip disabled + effective filter falls back to "All (random)" (never an empty opening; direction approved by the user). **v1.9 (2026-12-29, round 91, user request):** RF-04 — caption timer 10 → **20 s** per artwork (the code already ran at 20 s since R60-12; config labels and docs aligned in this round). **v1.10 (2026-12-29, round 92, user request):** new **RF-17 — Adapt frame to artwork**: opt-in switch in the Artwork submenu; the framed set (band + passe-partout + artwork) now follows the artwork's aspect ratio, centered on the screen, with the leftover space in **absolute black**; "Fill" disabled in adapted mode (RF-14 v1.5 pattern); passe-partout keeps the configured level; user interface decisions (interview 2026-12-29).
 
 ---
 
-*Documento gerado na Etapa 1 da esteira SDLC (skill `sdlc-requisitos`). Etapa 1 aprovada em 2026-12-22. Próxima etapa: Etapa 2 — UX/UI + protótipo.*
+## 1. Overview
+
+**Art in Frame** is an open-source screensaver (daydream) app for **Android TV and Google TV**, designed to turn the television into a physical art gallery canvas: landscape-mode paintings from public-domain collections of the world's greatest museums, digitally framed with passe-partout and processed with physical texture and color calibration ("canvas effect").
+
+- **Platform:** Android TV / Google TV (API 21+)
+- **Core feature:** native screensaver via `DreamService`
+- **Model:** **open source, 100% free** — no in-app purchases, no ads, no tracking. *The freemium/paid model was removed from scope by user decision (2026-12-22).*
+- **Language:** multilingual interface in **pt-BR, English and Spanish** — default: follows the TV system language if supported (fallback: English), with manual selection in settings
+- **Navigation:** remote-control D-Pad (Leanback UI or Jetpack Compose for TV — decision in Stage 3)
+
+## 2. Users and Context
+
+| Profile | Description |
+|---|---|
+| Viewers / TV owners | People with Android TV or Google TV who want a screensaver with a physical art gallery look |
+| Open-source community | Users who install via APK/sideload, audit the code and contribute to the project |
+
+**Usage context:** the TV is idle; the app runs as the system screensaver, displaying framed artworks in rotation. Any remote-control button ends the screensaver; the settings screen is accessed by opening the app from the launcher.
+
+## 3. Scope
+
+### 3.1 In scope (MVP)
+
+1. Native screensaver via `DreamService`, selectable in the system screensaver settings.
+2. Display of curated horizontal artworks (aspect ratio 1.3:1–2.1:1) from public-domain collections (Art Institute of Chicago, The Met, Rijksmuseum).
+3. Artwork rotation every 2 minutes with smooth crossfade.
+4. Discrete info card (title, artist, year, museum) with timer and permanent-hide option.
+5. 5 digital frame styles + adjustable passe-partout + fill modes (smart crop / fit without cuts).
+6. 4 color presets / canvas effect (Original, Matte Screen, Warm Light, High Contrast).
+7. Adaptive resolution: 720p, 1080p, 2160p and Automatic (TV native, 4K ceiling).
+8. Offline resilience with 3-layer fallback (embedded Starter Pack → LRU disk cache → decision flow without internet).
+9. Burn-in protection: pixel shifting (30 min), smooth transitions, gradual dimming (60 min, configurable).
+10. Home screen (hub) and settings screen navigable by D-Pad, with preference persistence.
+11. Multilingual interface (pt-BR, English, Spanish): system language detection + manual selection in settings; fallback to English.
+
+### 3.2 Out of scope (MVP)
+
+| Item | Reason |
+|---|---|
+| In-app purchases, freemium, premium frames/curations/presets, any monetization | User decision (2026-12-22): open-source app, everything free |
+| Languages beyond pt-BR, English and Spanish (e.g.: French, German) | Language scope fixed at 3 (user decision, 2026-12-22) |
+| User accounts, cloud sync, artwork upload by the user | Does not exist in the MVP |
+| Vertical or square artworks | Curation strictly landscape |
+| Ads, analytics, telemetry | Open-source app without tracking |
+| Interactivity during the screensaver (beyond ending it with a button) | Native `DreamService` behavior |
+| Other platforms (mobile, desktop, iOS) | Android TV focus |
+| Gradual dimming with its own "time until dim" timer longer than 60 min | Fixed at 60 min (on/off configurable) |
+
+## 4. Functional Requirements (RF)
+
+> Format: ID · description · priority (**Mandatory** / **Important** / **Desirable**) · acceptance criteria in Given / When / Then format.
+
+### RF-01 — Native screensaver via `DreamService` · Mandatory
+The app must expose a `DreamService` selectable as the system screensaver on supported Android TV / Google TV platforms.
+
+- **Given** the app installed, **when** the user accesses the system screensaver/daydream settings, **then** "Art in Frame" appears in the list and can be selected.
+- **Given** "Art in Frame" selected as the screensaver, **when** the TV becomes idle (system rules), **then** the screensaver starts displaying a framed artwork.
+- **Given** the screensaver active, **when** the user presses any remote-control button, **then** the screensaver is ended and the system returns to the previous screen; the app stays active until the next interaction.
+
+### RF-02 — Artwork rotation every 2 minutes · Mandatory
+With the screensaver active, the app must transition to the next artwork every 2 minutes of continuous display, using a smooth crossfade (fade-out/fade-in), without white-light flashes.
+
+- **Given** the screensaver displaying an artwork, **when** 2 minutes of continuous display elapse, **then** the next artwork is displayed via crossfade, without an intermediate white-light frame.
+- **Given** the network unavailable or failing/timing out, **when** the 2-minute transition occurs, **then** the next artwork comes from the local cache or the Starter Pack, without interrupting the slideshow or the frame.
+- **Given** the app just started as screensaver, **when** the first artwork is loaded, **then** the slideshow starts normally (the 2-minute timer counts from the artwork display).
+
+### RF-03 — Curation strictly landscape from public-domain collections · Mandatory
+The app must display only horizontal artworks (width > height, aspect ratio between 1.3:1 and 2.1:1) coming from public-domain collections (Art Institute of Chicago, The Met, Rijksmuseum).
+
+- **Given** the artwork catalog, **when** an artwork has an aspect ratio outside the 1.3–2.1 range or is vertical/square, **then** it is excluded from the slideshow.
+- **Given** a displayed artwork, **when** its metadata is queried, **then** it includes a declared source as public domain/CC0 of the origin collection.
+- **Given** the catalog, **when** the image resolution is chosen, **then** only resolutions available in the origin collection up to the configured ceiling are requested.
+
+### RF-04 — Discrete artwork caption (museum-label style) · Important
+The app must display a discrete caption with the artwork's title, artist, year and museum, **without covering the painting**: in framed modes, the caption is a single line positioned over the frame band; in "No frame" mode, it uses a translucent band over the artwork. With a timer to disappear and a permanent-hide option in settings.
+
+- **Given** the caption enabled (default) and a framed mode, **when** an artwork is displayed, **then** title, artist, year and museum appear in a single line over the frame band, without covering the painting area.
+- **Given** the "No frame" mode, **when** an artwork is displayed, **then** the caption uses a translucent band over the artwork (opacity ≤ 0.6), keeping the painting readable behind.
+- **Given** the caption visible, **when** the default 20 s per-artwork timer elapses (Q2; R60-12/v1.9), **then** the caption disappears until the next artwork.
+- **Given** the "hide permanently" option active in settings, **when** any artwork is displayed, **then** the caption is not shown.
+- **Given** the gradual dimming state (RF-13), **when** the caption is displayed, **then** it keeps contrast ≥ 4.5:1 with its effective background.
+
+> Note: metadata values (title, artist, year, museum) are those provided by the collection source; only interface labels are localized (RF-15).
+
+### RF-05 — Digital frames (5 styles) · Mandatory
+The app must offer 5 frame styles overlaid on the image (9-patch `.9.png` or transparent WebP with inner shading): No Frame, Minimalist Black, Light Wood, Dark Wood and Classic Gold.
+
+- **Given** the settings screen, **when** the user selects a frame style, **then** the selection is persisted and applied to the screensaver (preview visible on the settings screen).
+- **Given** a selected frame, **when** an artwork is displayed, **then** the frame is rendered over the image with inner shading, without distorting the artwork's aspect ratio.
+- **Given** the "No Frame" style, **when** an artwork is displayed, **then** the image fills the display area without a frame (combines with RF-07).
+
+### RF-06 — Passe-partout (inner mat) · Important
+The app must offer a passe-partout option (textured beige/off-white mat) with adjustable width, giving a museum look and avoiding cuts on artworks with smaller proportions.
+
+- **Given** the passe-partout option enabled, **when** an artwork is displayed, **then** a textured beige/off-white mat appears between the image and the frame.
+- **Given** the passe-partout enabled, **when** the user adjusts the width on the settings screen, **then** the mat is updated and persisted.
+- **Given** the passe-partout disabled, **when** an artwork is displayed, **then** there is no inner mat (frame only, if selected).
+
+### RF-07 — Screen fill modes · Mandatory
+The app must offer two fill modes: **Fill Screen (smart crop)** and **Fit with Passe-partout (no cuts)**.
+
+- **Given** the "Fill Screen" mode, **when** an artwork with a different aspect ratio than the screen is displayed, **then** the image is smartly cropped (centering the composition focus) to fill the screen, without black bars.
+- **Given** the "Fit with Passe-partout" mode, **when** an artwork is displayed, **then** the artwork appears whole, without cuts, with the passe-partout mat filling the excess space.
+
+### RF-08 — Color presets and canvas effect · Important
+The app must offer 4 presets applied in real time via `ColorMatrixColorFilter` + subtle texture overlay: **Original (Museum)**, **Matte Screen (Canvas)**, **Warm Light / Night Mode** and **High Contrast / Gallery**.
+
+- **Given** the settings screen, **when** the user selects a preset, **then** the selection is persisted and applied to the screensaver.
+- **Given** the "Matte Screen" preset, **when** applied, **then** contrast is softened, the brightness peak slightly reduced, the tone slightly warmed (~5000K) and a micro linen/fabric texture is overlaid on the image.
+- **Given** the "Warm Light / Night Mode" preset, **when** applied, **then** blue light and brightness are markedly reduced for dark environments.
+- **Given** the "High Contrast / Gallery" preset, **when** applied, **then** saturation and sharpness are optimized for very lit rooms.
+- **Given** the "Original" preset, **when** applied, **then** the image is displayed with maximum fidelity to the collection's official photo (no color filter nor texture).
+
+### RF-09 — Adaptive resolution · Important
+The app must offer resolution modes: HD (720p), Full HD (1080p), 4K (2160p) and **Automatic** (default), where Automatic uses the display's native resolution with a 2160p ceiling, without network bandwidth measurement.
+
+- **Given** the "Automatic" mode, **when** the screensaver starts on a 4K TV, **then** artworks are requested/displayed at up to 2160p; on a 1080p TV, up to 1080p; on a 720p TV, up to 720p.
+- **Given** the user forces 720p, **when** the screensaver runs, **then** only resolutions up to 720p are requested (data/bandwidth savings).
+- **Given** the collection does not provide the requested resolution, **when** the download occurs, **then** the largest available resolution below the ceiling is used, without a visible error to the user.
+
+### RF-10 — 3-layer offline fallback · Mandatory
+The app must never display a black screen or connection error. The decision flow without internet is: (1) embedded Starter Pack, (2) local LRU disk cache (150–500 MB), (3) silent transition to locally available artworks without interrupting the slideshow or the frame.
+
+- **Given** the internet unavailable (or a request timing out/failing), **when** the slideshow needs an artwork, **then** the app transitions to artworks from the local cache or the Starter Pack, keeping frame and transitions.
+- **Given** an artwork already downloaded in a previous session and present in the LRU cache, **when** it is selected, **then** it is served from the cache without network access.
+- **Given** the cache exceeding the configured limit (150–500 MB), **when** new artworks are downloaded, **then** the least recently used artworks are removed (LRU policy).
+
+### RF-11 — Embedded Starter Pack · Mandatory
+The APK must include 5 to 8 public-domain masterpieces in optimized WebP (in `res/drawable-nodpi/` or `assets/`), usable even on first install without internet.
+
+- **Given** first install without internet, **when** the screensaver starts, **then** at least one Starter Pack artwork is displayed, without error or black screen.
+- **Given** the Starter Pack, **when** the artworks are selected, **then** all are horizontal (RF-03), public domain/CC0 and attributed per the source terms (RN-02).
+
+### RF-12 — Pixel shifting against burn-in · Important
+Every 30 minutes of continuous running, the app must imperceptibly shift the displayed image (2–4 px horizontally and/or vertically), cycling between positions, without interrupting the artwork.
+
+- **Given** the screensaver running continuously for 30 minutes, **when** the cycle occurs, **then** the image is shifted 2–4 px, imperceptibly, keeping the artwork and frame visible.
+- **Given** several consecutive cycles, **when** the positions repeat, **then** the shift cycles among a set of positions (it does not accumulate displacement indefinitely off-screen).
+
+### RF-13 — Gradual dimming after 60 minutes · Important
+With the option on (default), after 60 minutes of continuous screensaver running without interaction, the app must gradually dim the image to ~50% brightness over 2–3 minutes. Any button press ends the screensaver normally; the next run starts with normal brightness.
+
+- **Given** the option on (default) and 60 minutes of continuous running without interaction, **when** the timer fires, **then** brightness drops gradually to ~50% over 2–3 minutes.
+- **Given** the option off in settings, **when** the screensaver runs for any duration, **then** brightness remains constant.
+- **Given** dimming occurred, **when** the user presses any button, **then** the screensaver ends; on the next run brightness restarts at 100% (cycle reset).
+
+### RF-14 — Settings screen (D-Pad) · Mandatory
+The app must provide a settings screen accessed **from the home screen (RF-16)**, navigable by remote-control D-Pad, covering: frame selector, color preset, fill mode, passe-partout (on/off + width; **disabled when the fill mode is "Fill screen (crop)"**), resolution, info card (timer + hide permanently), gradual dimming (on/off), **adapt frame to artwork (on/off switch, RF-17)**, **artwork type selector** (single selection: "All (random)" as default + main periods — Renaissance, Baroque, Romanticism, Modernism; **period with no works in the current collection: chip disabled and filter falls back to "All (random)" — never an empty opening, RN-07**), **language selector** (pt-BR / English / Spanish), **"About" row with development credits** (System theme) and **visible back control** (bottom-left button, in hub and submenus).
+
+- **Given** the user opens the app from the launcher and triggers "Settings" on the home screen (RF-16), **when** the settings screen loads, **then** all options above are present and navigable by D-Pad, with visible focus state.
+- **Given** the user changes any setting, **when** they leave the screen, **then** the change is persisted and applied on the next screensaver run.
+- **Given** the user presses "back/exit", **when** there is no more navigation stack, **then** the app closes without altering anything pending.
+- **Given** the selected period has no works in the current collection (e.g.: "Baroque" in the Starter Pack, which only covers Renaissance + Romanticism), **when** the screensaver or the preview runs, **then** the filter falls back to "All (random)" (RN-07 safety net: never an empty opening) and, on the settings screen, the empty period chip appears **disabled** (not selectable; standard disabled visual state).
+
+### RF-15 — Multilingual interface: pt-BR, English and Spanish · Mandatory
+All interface texts (settings, cards, messages, preset descriptions) must be available in **Portuguese (pt-BR), English and Spanish**. The default language follows the TV system language when one of the three is supported (fallback: English); the user can choose the language manually in settings.
+
+- **Given** the TV system language is one of the three supported and the user never chose a language manually, **when** the app is displayed, **then** the interface appears in that language.
+- **Given** the system language is not supported (e.g.: French), **when** the app is displayed without a manual choice, **then** the interface appears in English (fallback).
+- **Given** the user selects a language manually in settings, **when** the choice is persisted, **then** the interface uses the chosen language, regardless of the system language.
+- **Given** any app screen or element, **when** displayed, **then** all visible text is in the active language (artwork metadata values follow the collection source — RN-05).
+
+### RF-16 — Home screen (entry hub) · Mandatory
+The app must provide a home screen accessed from the launcher, **before the settings screen (RF-14)**, navigable by D-Pad, containing: app identity (name + tagline), current configuration summary, primary action "Settings", secondary action "Preview screensaver" (triggers the `DreamService` immediately) and a hint about enabling it in the system screen-saver settings.
+
+- **Given** the user opens the app from the launcher, **when** the app loads, **then** the home screen is displayed (not the settings screen), with initial focus on the primary action "Settings".
+- **Given** the home screen, **when** the user triggers "Settings", **then** the settings screen (RF-14) is displayed.
+- **Given** the home screen, **when** the user triggers "Preview screensaver", **then** the `DreamService` starts immediately with the RF-01 composition.
+- **Given** the home screen, **when** displayed, **then** it shows the current configuration summary (frame, preset, resolution) and the hint about enabling it as the system screen saver.
+- **Given** the home screen, **when** navigated by D-Pad, **then** all actions are reachable with visible focus and coherent directional order.
+
+### RF-17 — Adapt frame to artwork · Important
+The app must provide an **opt-in** option (switch on the "Adapt frame to artwork" row of the Artwork submenu, RF-14): when on, the framed set (frame band + passe-partout + artwork) follows the **artwork's aspect ratio**, centered on the screen and scaled to fit entirely in it; the leftover space around the set is filled with **absolute black (#000000)** — like a painting hanging on a black wall. The artwork appears **whole, without cropping and without distortion** (RF-05).
+
+- **Given** adaptation on and the artwork's aspect ratio different from the screen's, **when** the screensaver or the preview runs, **then** the framed set keeps the artwork's aspect ratio, centered on the screen, and the leftover area is filled with absolute black (pillarbox or letterbox as appropriate).
+- **Given** adaptation on and the artwork's aspect ratio equal to the **available** opening's ratio (screen minus band and passe-partout), **when** the opening runs, **then** the set occupies the whole screen (no leftover). Since band/passe-partout thicknesses are fixed (R64/R74 approvals), leftover appears on the non-limiting axes: sides for artworks narrower than the available opening, top/bottom for wider ones.
+- **Given** adaptation on, **when** the settings screen is displayed, **then** the "Fill" row appears **disabled** (with the opening at the artwork's ratio, crop and fit coincide — RF-14 v1.5 disabled pattern) and reactivates when adaptation is turned off.
+- **Given** adaptation on and "No frame" style, **when** the opening runs, **then** the set is passe-partout + artwork (band = 0) and the passe-partout keeps the configured level (user decision, round 92).
+- **Given** adaptation on and gradual dimming (RF-13) active, **when** dimming runs, **then** it dims only the artwork area; the absolute black leftover is not affected.
+
+## 5. Non-Functional Requirements (RNF)
+
+| ID | Requirement | Measurement |
+|---|---|---|
+| RNF-01 | Startup performance: first artwork fully visible | ≤ 2 s from Starter Pack/cache; ≤ 5 s (P95) from the network |
+| RNF-02 | Memory stability: no OOM/ANR during the slideshow; images decoded with downsample to the display resolution (never decode the original above the 2160p ceiling) | Process footprint ≤ 256 MB RSS during the slideshow; zero OOM crashes in a 1080p TV test |
+| RNF-03 | Offline availability: 100% of slideshow transitions succeed without internet | No black screen or connection error message shown to the user with the network off |
+| RNF-04 | Panel protection: luminance reduction via gradual dimming | ≥ 40% luminance reduction in ≤ 3 minutes after the 60-min timer (option on) |
+| RNF-05 | Compatibility: installable and functional on Android TV / Google TV from API **24** onward (**v1.7**, 2026-12-23: deviation from API 21 approved by the user — `androidx.tv:tv-material:1.1.0` requires minSdk 23 and `coil-compose-android:3.7.0` requires minSdk 24; ADR-0005 revised); `DreamService` recognized by the system on supported versions | Install + screensaver smoke test on an API 24 emulator and on the newest available physical device |
+| RNF-06 | Security: no secrets in the repository (service API keys, like Rijksmuseum's, injected at build time via configuration/CI, never committed); minimal permissions (only what is necessary for network and cache) | Static repository scan without credentials; `AndroidManifest.xml` without permissions beyond the justified ones |
+| RNF-07 | Privacy: zero personal data collection — no analytics, no ads, no accounts; the only network traffic is to art/metadata sources | No third-party data-collecting SDK in the app; dependency review in Stage 7 (security) |
+| RNF-08 | TV accessibility and usability: all screens navigable by D-Pad with visible focus; info-card and settings texts with contrast ≥ 4.5:1 (WCAG 2.2 AA) | Contrast audit in Stage 2 (Gates A/A2) and review in Stage 5 |
+| RNF-09 | Cache: persistent 150–500 MB disk with LRU eviction; image loading never on the main thread | Configurable limit respected in a stress test; zero ANR from main-thread I/O |
+| RNF-10 | Smooth transitions: crossfade between artworks without white-light flashes | Crossfade duration ~1.5 s (⚠ Q3); no intermediate frame with luminance above the source images |
+| RNF-11 | Internationalization: all UI strings externalized in string resources (no hardcoded string); 3 complete languages (pt-BR, en, es) | Static review without hardcoded strings; 100% translation coverage of keys across the 3 locale files |
+
+## 6. Business Rules (RN)
+
+| ID | Rule |
+|---|---|
+| RN-01 | The app is open source and 100% free: there are no in-app purchases, ads, plans or paid features. (Freemium removed from scope by user decision on 2026-12-22.) |
+| RN-02 | Only public-domain/CC0 artworks from official collections (Art Institute of Chicago, The Met, Rijksmuseum) enter the catalog; attribution/credits preserved per each source's terms (the info card already displays museum and artist). |
+| RN-03 | Fixed MVP intervals: artwork swap every 2 minutes; pixel shifting every 30 minutes; gradual dimming after 60 minutes of continuous running (on/off option). |
+| RN-04 | Curation strictly landscape: width > height and aspect ratio between 1.3:1 and 2.1:1. |
+| RN-05 | Interface language: pt-BR, English and Spanish in the MVP; default = TV system language if supported (English fallback), with manual selection in settings. Artwork metadata values (title, artist, museum) are those provided by the collection source; only UI labels are localized. |
+| RN-06 | The screensaver stays active until the user presses any button; there is no automatic timer-based ending (gradual dimming does not end the screensaver, it only reduces brightness). |
+| RN-07 | The app never shows a black screen or connection error to the user: network failures are always resolved by the fallback layers (RF-10, RF-11). |
+
+## 7. Personal Data (LGPD)
+
+- **The app does not collect, store or transmit personal data.** There are no user accounts, registration, analytics, telemetry or ads.
+- The network permission (`INTERNET`) is used exclusively to fetch artworks and metadata from the collections.
+- There is no payment data processing (purchases removed from scope — RN-01).
+- Third-party API keys (e.g.: Rijksmuseum) are service credentials, not personal data, and must not be committed to the repository (RNF-06).
+- If analytics/crash reporting is added in a future version, it will require user notice and minimization/anonymization (out of MVP).
+
+## 8. Assumptions
+
+| ID | Assumption |
+|---|---|
+| P1 | The MVP follows the scope engineering note: an offline pre-curation script generates a static JSON catalog hosted on a CDN (e.g.: Cloudflare R2 / GitHub Pages) with only verified horizontal artworks, reducing latency and API consumption on the TV. Final decision (static catalog vs. direct API integration) in Stage 3 (Architecture). |
+| P2 | The 5–8 Starter Pack artworks are selected by the development team from CC0 collections, in optimized WebP. |
+| P3 | The info card timer is 20 s per artwork by default (Q2; R60-12/v1.9). |
+| P4 | Target devices: Android TV / Google TV (API 21+); development with Android Studio, emulator and/or physical TV. Leanback UI vs. Compose for TV is a Stage 3 decision. |
+| P5 | The crossfade duration is ~1.5 s (⚠ Q3). |
+| P6 | Distribution: APK sideload and/or open app store (define in Stage 8 — DevOps); there is no Google Play Billing requirement (RN-01). |
+
+## 9. Open Questions (⚠)
+
+> No question below blocks mandatory items. Q2 and Q3 were confirmed by the user (2026-12-22).
+
+| ID | Question | Status |
+|---|---|---|
+| Q1 | What is the code's open-source license? | **Open (non-blocking)** — decide before publication (Stage 8). Candidates: MIT or Apache-2.0. The artworks from the sources remain CC0/public domain, regardless of the code license. |
+| Q2 | Info card default timer | ✅ Confirmed: 10 s per artwork; **updated to 20 s** in code (R60-12) — docs/labels aligned in round 91 (v1.9) |
+| Q3 | Crossfade duration between artworks | ✅ Confirmed: ~1.5 s (RNF-10) |
+| Q4 | MVP catalog strategy: static JSON on CDN (recommended by the engineering note) vs. direct integration with the 3 APIs | Decision in Stage 3 (Architecture), based on P1 |
+
+---
+
+*Document generated in Stage 1 of the SDLC pipeline (skill `sdlc-requisitos`). Stage 1 approved on 2026-12-22. Next stage: Stage 2 — UX/UI + prototype.*

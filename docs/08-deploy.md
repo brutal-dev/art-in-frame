@@ -1,104 +1,104 @@
-# Etapa 8 — Deploy (DevOps)
+# Stage 8 — Deploy (DevOps)
 
-**Data:** 2026-12-26 · **Skill:** `sdlc-devops` · **Entradas:** `docs/03-arquitetura.md`, `docs/06-testes.md` (matriz §3), `docs/07-seguranca.md`, perfil `sdlc-arquitetura/stacks/android-tv.md` §"Distribuição".
+**Date:** 2026-12-26 · **Skill:** `sdlc-devops` · **Inputs:** `docs/03-arquitetura.md`, `docs/06-testes.md` (matrix §3), `docs/07-seguranca.md`, profile `sdlc-arquitetura/stacks/android-tv.md` §"Distribution".
 
-**Natureza:** cliente Android TV puro (open source, sem servidor). "Deploy" aqui = **publicação do artefato** (GitHub Release); não há servidor próprio para deployar. **Atualização 2026-12-28:** o pipeline CI foi **removido do projeto e a esteira de CI/CD foi declarada NÃO aplicável por decisão do usuário** ("Deixe o CI fora desse projeto, não é necessário") — a publicação passa a ser **manual** (§3) e o gate de qualidade é a matriz local de testes (§1 / `docs/06-testes.md` §7.3). Regra da skill: **nenhuma ação de produção/deploy sem confirmação do usuário** — por isso nenhum Release foi criado nesta etapa (pendência §6).
+**Nature:** pure Android TV client (open source, no server). "Deploy" here = **artifact publication** (GitHub Release); there is no own server to deploy. **Update 2026-12-28:** the CI pipeline was **removed from the project and the CI/CD track was declared NOT applicable by user decision** ("leave CI out of this project, it's not needed") — publication becomes **manual** (§3) and the quality gate is the local test matrix (§1 / `docs/06-testes.md` §7.3). Skill rule: **no production/deploy action without user confirmation** — that's why no Release was created in this stage (pending §6).
 
 ---
 
 ## 1. Pipeline (`.github/workflows/ci.yml`)
 
-> **Removido em 2026-12-28 (decisão do usuário):** o workflow não existe mais; a tabela abaixo é registro histórico do pipeline que existiu até então. Gate atual = matriz local (`testDebugUnitTest`, `ktlintCheck`, `lintDebug`, `jacocoTestReport`, `assembleDebug`).
+> **Removed on 2026-12-28 (user decision):** the workflow no longer exists; the table below is a historical record of the pipeline that existed until then. Current gate = local matrix (`testDebugUnitTest`, `ktlintCheck`, `lintDebug`, `jacocoTestReport`, `assembleDebug`).
 
-Ordem da matriz (`docs/06-testes.md` §3), com falha em qualquer etapa bloqueando as seguintes (`needs`):
+Matrix order (`docs/06-testes.md` §3), with failure at any step blocking the following ones (`needs`):
 
-| # | Job | Comando | Quando roda |
+| # | Job | Command | When it runs |
 |---|---|---|---|
 | 1 | `ktlint` | `./gradlew ktlintCheck` | push/PR/tag |
 | 2 | `unit` | `./gradlew testDebugUnitTest` | push/PR/tag |
 | 3 | `android-lint` | `./gradlew lintDebug` | push/PR/tag |
-| 4 | `connected` | `./gradlew connectedDebugAndroidTest` (emulador TV 1080p API 30, `ReactiveCircus/android-emulator-runner@v2`) | **tag / dispatch / agendamento semanal** (não em push/PR — orçamento de minutos; KVM só em runners maiores) |
-| 5 | `coverage` | `./gradlew jacocoTestReport` + **gate LINE domain+data ≥ 70%** | push/PR/tag |
-| 6 | `dependency-audit` | `python3 scripts/osv-audit.py` (OSV; substitui dependency-check sem chave NVD — `docs/07-seguranca.md` F-03) | push/PR/tag |
-| 7 | `build` | `assembleDebug` + `bundleRelease` (assinado **se** segredos de chave presentes; senão não assinado) + upload de artefatos (retenção 14 dias) | push/PR/tag |
-| 8 | `publish` | GitHub Release com APK+AAB via `gh release create` | **apenas tag `v*`** |
+| 4 | `connected` | `./gradlew connectedDebugAndroidTest` (TV emulator 1080p API 30, `ReactiveCircus/android-emulator-runner@v2`) | **tag / dispatch / weekly schedule** (not on push/PR — minutes budget; KVM only on larger runners) |
+| 5 | `coverage` | `./gradlew jacocoTestReport` + **LINE gate domain+data ≥ 70%** | push/PR/tag |
+| 6 | `dependency-audit` | `python3 scripts/osv-audit.py` (OSV; replaces dependency-check without NVD key — `docs/07-seguranca.md` F-03) | push/PR/tag |
+| 7 | `build` | `assembleDebug` + `bundleRelease` (signed **if** key secrets present; otherwise unsigned) + artifact upload (14-day retention) | push/PR/tag |
+| 8 | `publish` | GitHub Release with APK+AAB via `gh release create` | **tag `v*` only** |
 
-- Java 17 (Temurin), cache Gradle (`gradle/actions/setup-gradle@v5`), checkout `@v6`.
-- `concurrency` cancela execuções obsoletas do mesmo ref.
-- Permissões mínimas: `contents: read` por padrão; `contents: write` só no job `publish`.
+- Java 17 (Temurin), Gradle cache (`gradle/actions/setup-gradle@v5`), checkout `@v6`.
+- `concurrency` cancels obsolete runs of the same ref.
+- Minimal permissions: `contents: read` by default; `contents: write` only in the `publish` job.
 
-## 2. Custo (antes de criar recursos — regra da skill)
+## 2. Cost (before creating resources — skill rule)
 
-- **CI removido (2026-12-28, decisão do usuário):** sem custo de Actions (nenhum workflow existe); gate = matriz local (máquina do desenvolvedor) + auditoria OSV manual (`scripts/osv-audit.py`). Registro histórico abaixo (pipeline que existiu até 2026-12-28):
-- **GitHub Free, repositório privado:** 2.000 min/mês de Actions + 500 MB de artefatos (github.com/pricing). Jobs 1–3, 5–7 ≈ 3–6 min cada com cache; job 4 ≈ 10–15 min.
-- Se o repo tornar-se **público**, minutos e armazenamento ficam ilimitados (runners Linux maiores disponíveis).
-- Nenhuma infraestrutura externa criada nesta etapa (sem servidor, sem CDN pago). Catálogo remoto (F-05) = decisão §6.
+- **CI removed (2026-12-28, user decision):** no Actions cost (no workflow exists); gate = local matrix (developer machine) + manual OSV audit (`scripts/osv-audit.py`). Historical record below (pipeline that existed until 2026-12-28):
+- **GitHub Free, private repository:** 2,000 Actions min/month + 500 MB artifacts (github.com/pricing). Jobs 1–3, 5–7 ≈ 3–6 min each with cache; job 4 ≈ 10–15 min.
+- If the repo becomes **public**, minutes and storage are unlimited (larger Linux runners available).
+- No external infrastructure created in this stage (no server, no paid CDN). Remote catalog (F-05) = decision §6.
 
-## 3. Como publicar
+## 3. How to publish
 
-1. **Assinatura de release (F-04):** a chave **nunca** entra no repositório. Com o CI removido (2026-12-28), a assinatura usa **gradle properties locais** (`app/build.gradle.kts`: `AIF_KEYSTORE` = caminho do keystore, `AIF_KEYSTORE_PASSWORD`, `AIF_KEY_ALIAS`, `AIF_KEY_PASSWORD`), passadas via `gradle.properties` local (gitignored) ou `-P` na linha de comando. Sem as properties, `bundleRelease` sai **não assinado** — aceitável para APK de sideload debug, **não** para Play.
-   - Gerar a chave localmente (fora do repo): `keytool -genkeypair -v -keystore release.jks -alias art-in-frame -keyalg RSA -keysize 2048 -validity 10000`. **Nunca commitar `release.jks`** (verificado na Etapa 7: varredura de histórico = 0 arquivos de chave).
-2. **Tag e Release (manual após a remoção do CI, 2026-12-28):** rodar a matriz local (§1) + `python scripts/osv-audit.py` (auditoria de dependências — substitui o job OSV do CI removido; ver `docs/07-seguranca.md` §9.3) → `git tag v0.x.y && git push origin v0.x.y` → criar o GitHub Release manualmente (`gh release create v0.x.y <apk> <aab>` ou UI do GitHub) com `app-debug.apk` + `app-release.aab`.
-3. **Rollback:** `gh release delete v0.x.y --cleanup-tag` + apagar a tag (`git push origin :refs/tags/v0.x.y`); para código: `git revert` + nova tag. Artefato: rebuild a partir da tag anterior (matriz local + `bundleRelease`) ou re-upload do artefato anterior, se disponível localmente (sem retenção de artefatos de CI após 2026-12-28).
-4. **Teste de restauração:** clonar o repo limpo (`git clone`), rodar `./gradlew testDebugUnitTest bundleRelease` e comparar o SHA-256 do AAB com o registrado nas **notas de release** (manuais — não há mais log de pipeline). **Pendente:** primeiro Release real (ação de produção — exige confirmação do usuário, §6).
+1. **Release signing (F-04):** the key **never** enters the repository. With CI removed (2026-12-28), signing uses **local gradle properties** (`app/build.gradle.kts`: `AIF_KEYSTORE` = keystore path, `AIF_KEYSTORE_PASSWORD`, `AIF_KEY_ALIAS`, `AIF_KEY_PASSWORD`), passed via local `gradle.properties` (gitignored) or `-P` on the command line. Without the properties, `bundleRelease` comes out **unsigned** — acceptable for a debug sideload APK, **not** for Play.
+   - Generate the key locally (outside the repo): `keytool -genkeypair -v -keystore release.jks -alias art-in-frame -keyalg RSA -keysize 2048 -validity 10000`. **Never commit `release.jks`** (verified in Stage 7: history scan = 0 key files).
+2. **Tag and Release (manual after CI removal, 2026-12-28):** run the local matrix (§1) + `python scripts/osv-audit.py` (dependency audit — replaces the OSV job of the removed CI; see `docs/07-seguranca.md` §9.3) → `git tag v0.x.y && git push origin v0.x.y` → create the GitHub Release manually (`gh release create v0.x.y <apk> <aab>` or GitHub UI) with `app-debug.apk` + `app-release.aab`.
+3. **Rollback:** `gh release delete v0.x.y --cleanup-tag` + delete the tag (`git push origin :refs/tags/v0.x.y`); for code: `git revert` + new tag. Artifact: rebuild from the previous tag (local matrix + `bundleRelease`) or re-upload the previous artifact, if available locally (no CI artifact retention after 2026-12-28).
+4. **Restoration test:** clone the clean repo (`git clone`), run `./gradlew testDebugUnitTest bundleRelease` and compare the AAB SHA-256 with the one recorded in the **release notes** (manual — there is no pipeline log anymore). **Pending:** first real Release (production action — requires user confirmation, §6).
 
 ## 4. Backup
 
-- **Código/histórico:** o próprio GitHub (repo remoto) é o backup; tag anotada `v0.1.0` já publicada (aponta para a raiz `d8e1102`, válida após a reescrita do histórico para inglês em 2026-12-28 — o remoto é a fonte da verdade).
-- **Artefatos:** assets do GitHub Release (permanentes — upload manual; sem retenção de artefatos de CI após a remoção do pipeline em 2026-12-28).
-- **Segredos:** somente fora do repo (keystore de release local, gitignored); nada no repo (verificado na Etapa 7: varredura de histórico reescrito = 0).
+- **Code/history:** GitHub itself (remote repo) is the backup; annotated tag `v0.1.0` already published (points to the root `d8e1102`, valid after the history rewrite to English on 2026-12-28 — the remote is the source of truth).
+- **Artifacts:** GitHub Release assets (permanent — manual upload; no CI artifact retention after the pipeline removal on 2026-12-28).
+- **Secrets:** only outside the repo (local release keystore, gitignored); nothing in the repo (verified in Stage 7: rewritten history scan = 0).
 
-## 5. Monitoramento e alertas
+## 5. Monitoring and alerts
 
-- **Sem telemetria no app** (RNF-07 zero dados pessoais — decisão de produto): não há health check de servidor nem crash reporting embutido.
-- Monitoramento ativo = **GitHub** (Releases/tags do repo + notificações); sem CI/CD após 2026-12-28 (não há workflows cujas falhas alertar).
-- HTTPS/abuse: quando o catálogo remoto (F-05) existir, hospedar em CDN com HTTPS por padrão (GitHub Pages/raw já são HTTPS); sem WAF necessário (arquivo estático público, sem mutação).
+- **No telemetry in the app** (RNF-07 zero personal data — product decision): no server health check nor embedded crash reporting.
+- Active monitoring = **GitHub** (repo Releases/tags + notifications); no CI/CD after 2026-12-28 (no workflows whose failures could alert).
+- HTTPS/abuse: when the remote catalog (F-05) exists, host it on a CDN with HTTPS by default (GitHub Pages/raw are already HTTPS); no WAF needed (public static file, no mutation).
 
-## 6. Decisões do usuário (2026-12-26, junto com a aprovação da Etapa 8)
+## 6. User decisions (2026-12-26, together with the Stage 8 approval)
 
-> **Atualização 2026-12-28:** as decisões abaixo seguem válidas, exceto a parte de CI — o pipeline foi **removido e a esteira de CI/CD declarada NÃO aplicável** ao projeto; o repositório tornará-se **público** (portfólio pessoal — decisão do usuário).
+> **Update 2026-12-28:** the decisions below remain valid, except the CI part — the pipeline was **removed and the CI/CD track declared NOT applicable** to the project; the repository will become **public** (personal portfolio — user decision).
 
-1. **Canal de distribuição: GitHub Releases** (sideload APK — padrão open source, gratuito; publicação manual §3 após a remoção do CI). Play (AAB + conta dev + faixas de teste) e F-Droid ficam como opções futuras.
-2. **Repo: será tornado público** (decisão do usuário 2026-12-28 — portfólio pessoal). Renome (repo/pacote) é decisão futura do usuário.
-3. **Chave de release: manter não assinado por ora.** Procedimento para ativar quando fizer sentido: §3.1 (gerar `release.jks` fora do repo + gradle properties locais).
-4. **Catálogo remoto (F-05): bloqueado pelo repo privado** — release asset e `raw.githubusercontent` exigem autenticação que o app não tem; GitHub Pages exige repo público. Adiado até o repo tornar-se público (ou o usuário fornecer host). Endurecimento do lado app já preparado na Etapa 7 (whitelist `res:`/`https://`).
-5. **Verificação em dispositivo físico** (RNF-01 re-medição, trigger de dream pelo sistema, D-pad avançado): roteiro §7, execução no aparelho do usuário.
-6. **Rollback real: primeiro Release** (ação de produção com confirmação separada — aprovado pelo usuário adiar o teste para esse momento).
+1. **Distribution channel: GitHub Releases** (sideload APK — open-source standard, free; manual publication §3 after the CI removal). Play (AAB + dev account + testing tracks) and F-Droid stay as future options.
+2. **Repo: will be made public** (user decision 2026-12-28 — personal portfolio). Rename (repo/package) is a future user decision.
+3. **Release key: keep unsigned for now.** Procedure to activate when it makes sense: §3.1 (generate `release.jks` outside the repo + local gradle properties).
+4. **Remote catalog (F-05): blocked by the private repo** — release asset and `raw.githubusercontent` require authentication the app doesn't have; GitHub Pages requires a public repo. Deferred until the repo becomes public (or the user provides a host). App-side hardening already prepared in Stage 7 (`res:`/`https://` whitelist).
+5. **Verification on physical device** (RNF-01 re-measurement, system dream trigger, advanced D-pad): runbook §7, execution on the user's device.
+6. **Real rollback: first Release** (production action with separate confirmation — user approved deferring the test to that moment).
 
-## 7. Roteiro de verificação em dispositivo físico (usuário)
+## 7. Physical-device verification runbook (user)
 
 ```bash
-adb connect <IP-da-TV>:5555            # ou USB
+adb connect <TV-IP>:5555                # or USB
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-# 1. Launcher: app aparece na home da TV (LEANBACK_LAUNCHER) e abre em paisagem.
-# 2. Dream: Configurações do sistema > Tela de proteção > "Art in Frame"; aguardar 1 ciclo.
-# 3. D-pad: navegação home → hub → submenus → Voltar com o controle remoto físico.
-# 4. RNF-01: cronometrar abertura da 1ª obra (rede) e troca seguinte (cache); meta da matriz.
-# 5. RF-13/RF-04: legenda e scrim visíveis a 3 m; pixel-shift após 30 min; dim após 60 min.
+# 1. Launcher: app appears on the TV home (LEANBACK_LAUNCHER) and opens in landscape.
+# 2. Dream: System settings > Screen saver > "Art in Frame"; wait for one cycle.
+# 3. D-pad: home → hub → submenus → Back navigation with the physical remote.
+# 4. RNF-01: time the opening of the 1st artwork (network) and the next switch (cache); matrix target.
+# 5. RF-13/RF-04: caption and scrim visible at 3 m; pixel-shift after 30 min; dim after 60 min.
 ```
 
-## 8. Primeira execução real do pipeline (2026-12-26)
+## 8. First real pipeline execution (2026-12-26)
 
-Run **52040509815** (commit `b0c8a21`, push em `main`), saída real:
+Run **52040509815** (commit `b0c8a21`, push to `main`), real output:
 
-| Job | Resultado | Duração |
+| Job | Result | Duration |
 |---|---|---|
 | `ktlint` | ✓ | 37 s |
-| `unit` | ✓ (44 testes) | 56 s |
-| `coverage` | ✓ gate LINE ≥ 70% | 47 s |
+| `unit` | ✓ (44 tests) | 56 s |
+| `coverage` | ✓ LINE gate ≥ 70% | 47 s |
 | `android-lint` | ✓ | 45 s |
 | `dependency-audit` | ✓ OSV 0 vulns | 10 s |
-| `build` | ✓ APK + AAB **não assinado** (`::notice::` esperado sem segredos) | 5 m 43 s |
-| `connected` | — pulado em push (por design: tag/dispatch/semanal) | — |
-| `publish` | — pulado em push (só tag `v*`) | — |
+| `build` | ✓ APK + AAB **unsigned** (`::notice::` expected without secrets) | 5 m 43 s |
+| `connected` | — skipped on push (by design: tag/dispatch/weekly) | — |
+| `publish` | — skipped on push (tag `v*` only) | — |
 
-Iterações registradas (falhas reais corrigidas no pipeline):
-- Run 51899406415: `ktlintCheck` exit 126 — `gradlew` sem bit de execução no git → corrigido em `429122f` (`git update-index --chmod=+x gradlew`).
-- Run 52039800852: gate de cobertura `FileNotFoundError` — o XML do JaCoCo sai como `jacocoTestReport.xml` (nome da task), não `report.xml` → corrigido em `b0c8a21` (gate aceita os dois nomes).
+Recorded iterations (real failures fixed in the pipeline):
+- Run 51899406415: `ktlintCheck` exit 126 — `gradlew` without the execution bit in git → fixed in `429122f` (`git update-index --chmod=+x gradlew`).
+- Run 52039800852: coverage gate `FileNotFoundError` — the JaCoCo XML comes out as `jacocoTestReport.xml` (task name), not `report.xml` → fixed in `b0c8a21` (gate accepts both names).
 
-## 9. Critério de saída da etapa
+## 9. Stage exit criteria
 
-- Deploy repetível a partir do repositório: ✔ pipeline **verde em execução real** (§8: run 52040509815 — ktlint, unit, coverage, lint, OSV, build) + comandos da matriz verdes localmente.
-- Rollback testado: **procedimento documentado (§3.3–3.4); teste real pendente do primeiro Release** (ação de produção — aguarda confirmação do usuário; sem Release criado nesta etapa).
-- Monitoramento ativo: ✔ pipeline + notificações GitHub; sem telemetria no app por decisão RNF-07.
-- `docs/08-deploy.md` publicado: ✔.
+- Repeatable deploy from the repository: ✔ pipeline **green in a real execution** (§8: run 52040509815 — ktlint, unit, coverage, lint, OSV, build) + matrix commands green locally.
+- Rollback tested: **procedure documented (§3.3–3.4); real test pending the first Release** (production action — awaits user confirmation; no Release created in this stage).
+- Active monitoring: ✔ pipeline + GitHub notifications; no telemetry in the app by RNF-07 decision.
+- `docs/08-deploy.md` published: ✔.

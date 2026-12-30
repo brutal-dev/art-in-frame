@@ -1,8 +1,8 @@
-# ADR-0004 — Cache de imagens: Coil 3 com DiskCache LRU (vs OkHttp + cache próprio)
+# ADR-0004 — Image cache: Coil 3 with LRU DiskCache (vs OkHttp + custom cache)
 
-**Data:** 2026-12-22 · **Status:** Aceito (Etapa 3, aguardando aprovação do usuário)
-**Contexto:** RNF-09 exige cache em disco persistente de 150–500 MB com evicção LRU e zero I/O na thread principal; RF-10 exige camadas de fallback offline; RNF-02 exige downsample no decode.
-**Decisão:** **Coil 3** (`coil-compose`): `AsyncImage` com downsample automático ao tamanho de exibição (teto RF-09), `ImageLoader.Builder` com `DiskCache.Builder.maxSizeBytes` configurável (150–500 MB) e política LRU nativa; rede via módulo OkHttp do Coil em coroutines.
-**Justificativa:** elimina camada própria de rede/cache (simplicidade); downsample e LRU já resolvem RNF-02/RNF-09; `cacheKey` por `id` da obra dá camada de fallback determinística (RF-10).
-**Alternativa rejeitada:** OkHttp + cache LRU manual + Glide — mais código, mais superfície de bug em thread/evicção, sem ganho.
-**Consequências:** limite de disco configurável via `SettingsRepository`; testes de evicção com fixture grande em `src/test/resources`; versão do Coil fixada no lockfile na Etapa 4.
+**Date:** 2026-12-22 · **Status:** Accepted (Stage 3, pending user approval)
+**Context:** RNF-09 requires a persistent 150–500 MB disk cache with LRU eviction and zero I/O on the main thread; RF-10 requires offline fallback layers; RNF-02 requires downsample at decode.
+**Decision:** **Coil 3** (`coil-compose`): `AsyncImage` with automatic downsample to display size (RF-09 cap), `ImageLoader.Builder` with configurable `DiskCache.Builder.maxSizeBytes` (150–500 MB) and native LRU policy; networking via Coil's OkHttp module on coroutines.
+**Rationale:** eliminates a custom network/cache layer (simplicity); downsample and LRU already solve RNF-02/RNF-09; `cacheKey` per artwork `id` gives a deterministic fallback layer (RF-10).
+**Rejected alternative:** OkHttp + manual LRU cache + Glide — more code, more bug surface in threading/eviction, no gain.
+**Consequences:** disk limit configurable via `SettingsRepository`; eviction tests with a large fixture in `src/test/resources`; Coil version pinned in the lockfile in Stage 4.

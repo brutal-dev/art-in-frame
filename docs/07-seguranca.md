@@ -1,34 +1,34 @@
-# Etapa 7 — Segurança
+# Stage 7 — Security
 
-**Data:** 2026-12-26 · **Skill:** `sdlc-seguranca` · **Entradas:** `docs/03-arquitetura.md` §7 (STRIDE), `docs/01-requisitos.md` (RNF-06/RNF-07), **OWASP Top 10:2025** (top10.owasp.org, conferido em 2026-12-26), ASVS como checklist de revisão.
+**Date:** 2026-12-26 · **Skill:** `sdlc-seguranca` · **Inputs:** `docs/03-arquitetura.md` §7 (STRIDE), `docs/01-requisitos.md` (RNF-06/RNF-07), **OWASP Top 10:2025** (top10.owasp.org, checked on 2026-12-26), ASVS as review checklist.
 
-**Natureza do app:** cliente Android puro (TV screensaver) — **sem servidor, sem API HTTP, sem contas, sem banco**. Itens de servidor (CORS, rate limiting, cabeçalhos HTTP, sessão/autenticação) são **N/A** e justificados em §4. Testes de entrada maliciosa executados **somente no ambiente próprio** (repositório + emulador `tvtest`), conforme regra da skill.
+**App nature:** pure Android client (TV screensaver) — **no server, no HTTP API, no accounts, no database**. Server items (CORS, rate limiting, HTTP headers, session/authentication) are **N/A** and justified in §4. Malicious-input tests were executed **only in the owned environment** (repository + `tvtest` emulator), per the skill rule.
 
 ---
 
-## 1. Escopo e método
+## 1. Scope and method
 
-1. Verificação de cada mitigação da modelagem STRIDE (`docs/03-arquitetura.md` §7) — §3.
-2. Revisão do código contra OWASP Top 10:2025 com ASVS como checklist — §4.
-3. Dependências vulneráveis (RNF-07) + segredos no código e no histórico — §2.
-4. Teste de entradas maliciosas no ambiente autorizado (próprio) — §6.
-5. Registro de achados com severidade, evidência, correção e reteste — §5.
+1. Verification of each STRIDE modeling mitigation (`docs/03-arquitetura.md` §7) — §3.
+2. Code review against OWASP Top 10:2025 with ASVS as checklist — §4.
+3. Vulnerable dependencies (RNF-07) + secrets in code and history — §2.
+4. Malicious-input testing in the authorized (owned) environment — §6.
+5. Findings record with severity, evidence, fix and re-test — §5.
 
-## 2. Evidências coletadas (comandos e saída real, 2026-12-26)
+## 2. Collected evidence (commands and real output, 2026-12-26)
 
-| Verificação | Comando / fonte | Resultado |
+| Verification | Command / source | Result |
 |---|---|---|
-| Vulnerabilidades de dependências | `POST https://api.osv.dev/v1/query` (ecossistemas `Android` e `Maven`) para as **12 dependências diretas** de `app/build.gradle.kts` | **0 vulnerabilidades** em todas (tabela §2.1) |
-| Dependabot alerts (GitHub) | `gh api repos/brutal-dev/art-in-frame/dependabot/alerts?state=open` | **HTTP 403 — "Dependabot alerts are disabled for this repository"** → alerta desabilitado no repo; OSV usado como alternativa (§5 F-03) |
-| OWASP dependency-check | Decisão do usuário 2026-12-26 (adiado para esta etapa). Docs oficiais (github.com/dependency-check/DependencyCheck): desde **9.0.0 (jan/2024)** usa a **NVD API**; chave de API **"Highly Recommended"**; sem chave, rate limit ≈ 1 requisição/8 s → sync inicial inviável | **Não executado sem chave NVD** (§5 F-03); alternativa OSV + recomendações |
-| Segredos no histórico | `git grep -I -n -E "(AKIA[0-9A-Z]{16}\|ghp_[A-Za-z0-9]{36}\|github_pat_[A-Za-z0-9_]{20}\|sk-[A-Za-z0-9]{20}\|BEGIN (RSA\|EC\|OPENSSH )?PRIVATE KEY)" $(git rev-list --all)` | **0 ocorrências** em todas as revisões |
-| Arquivos de chave no tree | `git ls-files \| grep -E "\.(jks\|keystore\|pem\|p12\|pfx\|key)$"` | **0 arquivos** |
-| Logs no app | `grep -E "Log\.\|println\|print\(\|Timber\|android\.util\.Log" app/src/main` | **0 ocorrências** (RNF-07: nada vaza; A09 N/A) |
-| Permissões e exports | `app/src/main/AndroidManifest.xml` | Apenas **`INTERNET`** (RNF-06); exports mínimos (§3) |
+| Dependency vulnerabilities | `POST https://api.osv.dev/v1/query` (`Android` and `Maven` ecosystems) for the **12 direct dependencies** of `app/build.gradle.kts` | **0 vulnerabilities** in all (table §2.1) |
+| Dependabot alerts (GitHub) | `gh api repos/brutal-dev/art-in-frame/dependabot/alerts?state=open` | **HTTP 403 — "Dependabot alerts are disabled for this repository"** → alert disabled on the repo; OSV used as alternative (§5 F-03) |
+| OWASP dependency-check | User decision 2026-12-26 (deferred to this stage). Official docs (github.com/dependency-check/DependencyCheck): since **9.0.0 (jan/2024)** it uses the **NVD API**; API key **"Highly Recommended"**; without a key, rate limit ≈ 1 request/8 s → initial sync unviable | **Not executed without NVD key** (§5 F-03); OSV alternative + recommendations |
+| Secrets in history | `git grep -I -n -E "(AKIA[0-9A-Z]{16}\|ghp_[A-Za-z0-9]{36}\|github_pat_[A-Za-z0-9_]{20}\|sk-[A-Za-z0-9]{20}\|BEGIN (RSA\|EC\|OPENSSH )?PRIVATE KEY)" $(git rev-list --all)` | **0 occurrences** in all revisions |
+| Key files in tree | `git ls-files \| grep -E "\.(jks\|keystore\|pem\|p12\|pfx\|key)$"` | **0 files** |
+| Logs in app | `grep -E "Log\.\|println\|print\(\|Timber\|android\.util\.Log" app/src/main` | **0 occurrences** (RNF-07: nothing leaks; A09 N/A) |
+| Permissions and exports | `app/src/main/AndroidManifest.xml` | Only **`INTERNET`** (RNF-06); minimal exports (§3) |
 
-### 2.1 OSV — dependências diretas (todas com 0 vulns)
+### 2.1 OSV — direct dependencies (all with 0 vulns)
 
-| Dependência | Versão | OSV (Android/Maven) |
+| Dependency | Version | OSV (Android/Maven) |
 |---|---|---|
 | androidx.core:core-ktx | 1.13.1 | 0 / 0 |
 | androidx.activity:activity-compose | 1.9.2 | 0 / 0 |
@@ -43,104 +43,104 @@
 | org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.11.0 | 0 / 0 |
 | androidx.datastore:datastore-preferences | 1.3.0 | 0 / 0 |
 
-## 3. Verificação STRIDE (`docs/03-arquitetura.md` §7)
+## 3. STRIDE verification (`docs/03-arquitetura.md` §7)
 
-| Ameaça | Mitigação planejada | Verificação em código (evidência) |
+| Threat | Planned mitigation | Verification in code (evidence) |
 |---|---|---|
-| **S**poofing (CDN ↔ app) | HTTPS somente; validação de schema; fallback embutido | **Validado + reforçado (F-02):** `CatalogModels.toDomainOrNull` agora restringe referências de imagem a `res:` ou `https://` (rejeita `file://`, `content://`, `http://`); `CatalogRepository.parseCatalog` valida schemaVersion e exclui obras inválidas individualmente (RN-02/RN-04); fallback RF-10/RN-07 testado (`CatalogRepositoryTest`). Fetch remoto do CDN = Etapa 8 (esquema já endurecido). |
-| **T**ampering (APK; cache) | Assinatura de release no CI; schema + limite de decode; LRU | **Parcial:** assinatura de release = Etapa 8 (F-04, keystore debug até lá); decode limitado por `ImageRequest.size` (RF-09, F6) e cache LRU com teto (`ImageLoaderFactory` 300 MB default); cache grava **somente bytes de imagem pública**. |
-| **R**epudiation | Sem telemetria/servidor | **Validado:** 0 logs no código (§2); nenhuma dependência de analytics/telemetria em `build.gradle.kts`. |
-| **I**nformation disclosure | Segredos só no gerenciador do CI; cache só bytes públicos; permissão mínima | **Validado:** varredura de segredos no histórico e no tree = 0 (§2); cache em `cacheDir` só com bytes de imagem; manifest com apenas `INTERNET`. |
-| **D**enial of service | 3 camadas de fallback (RF-10/RNF-03) | **Validado:** `CatalogRepository.resolve` (Remote → Embedded → Unavailable) coberto por teste unitário; falha de parse nunca derruba o app (A10). |
-| **E**levation of privilege | Sandbox; sem root; `INTERNET` + dream/launcher | **Validado:** manifest exporta apenas `ArtDreamService` (protegido por permissão de sistema `BIND_DREAM_SERVICE`) e `MainActivity` (launcher obrigatório); sem content provider; `allowBackup=false`. |
+| **S**poofing (CDN ↔ app) | HTTPS only; schema validation; embedded fallback | **Validated + hardened (F-02):** `CatalogModels.toDomainOrNull` now restricts image references to `res:` or `https://` (rejects `file://`, `content://`, `http://`); `CatalogRepository.parseCatalog` validates schemaVersion and excludes invalid artworks individually (RN-02/RN-04); RF-10/RN-07 fallback tested (`CatalogRepositoryTest`). Remote CDN fetch = Stage 8 (scheme already hardened). |
+| **T**ampering (APK; cache) | Release signing in CI; schema + decode limit; LRU | **Partial:** release signing = Stage 8 (F-04, debug keystore until then); decode limited by `ImageRequest.size` (RF-09, F6) and LRU cache with ceiling (`ImageLoaderFactory` 300 MB default); cache stores **only public image bytes**. |
+| **R**epudiation | No telemetry/server | **Validated:** 0 logs in code (§2); no analytics/telemetry dependency in `build.gradle.kts`. |
+| **I**nformation disclosure | Secrets only in the CI manager; cache only public bytes; minimal permission | **Validated:** secrets scan in history and tree = 0 (§2); cache in `cacheDir` with image bytes only; manifest with `INTERNET` only. |
+| **D**enial of service | 3 fallback layers (RF-10/RNF-03) | **Validated:** `CatalogRepository.resolve` (Remote → Embedded → Unavailable) covered by unit test; parse failure never crashes the app (A10). |
+| **E**levation of privilege | Sandbox; no root; `INTERNET` + dream/launcher | **Validated:** manifest exports only `ArtDreamService` (protected by system permission `BIND_DREAM_SERVICE`) and `MainActivity` (mandatory launcher); no content provider; `allowBackup=false`. |
 
-## 4. OWASP Top 10:2025 — revisão com ASVS como checklist
+## 4. OWASP Top 10:2025 — review with ASVS as checklist
 
-| # | Risco | Status | Evidência / justificativa |
+| # | Risk | Status | Evidence / justification |
 |---|---|---|---|
-| A01 | Broken Access Control | **OK** | Exports mínimos (§3); sem provider/intent com dados sensíveis; dados do app isolados no sandbox (sem permissão de storage). |
-| A02 | Security Misconfiguration | **Corrigido (F-01)** | `allowBackup=false`; **`usesCleartextTraffic="false"` adicionado** (API 24–27 permitia cleartext por padrão; 28+ já bloqueia no targetSdk 36). Sem `networkSecurityConfig` desnecessário. |
-| A03 | Software Supply Chain Failures | **Limitação aceita (F-03)** | Versões pinadas exatas em `build.gradle.kts`; OSV 0 vulns; `NOTICE.md` para assets. Lacunas: Dependabot desabilitado no repo; dependency-check sem chave NVD inviável agora → Etapa 8 (CI + Dependabot/chave). |
-| A04 | Cryptographic Failures | **N/A OK** | App não guarda segredos nem dados sensíveis; cache = bytes públicos; DataStore guarda apenas preferências de UI (RNF-09). Nenhuma criptografia própria necessária. |
-| A05 | Injection | **Corrigido (F-02) + limitado** | Sem SQL/WebView/eval de código; parse JSON tipado + validação de domínio; **whitelist de esquema de imagem** (`res:`/`https://`) com teste regressivo. Limite de tamanho de resposta do fetch remoto = Etapa 8 (F-05). |
-| A06 | Insecure Design | **OK** | Modelo STRIDE (§3); fallbacks em camadas; **zero dados pessoais** por design (RNF-07/LGPD). |
-| A07 | Authentication Failures | **N/A** | Sem contas, sem servidor, sem sessão. |
-| A08 | Software or Data Integrity Failures | **Parcial (F-04)** | Gate de schemaVersion + validação por obra no parse; **assinatura de release pendente (Etapa 8)** — keystore debug até lá. |
-| A09 | Security Logging and Alerting Failures | **N/A OK** | Nenhum log (nada vaza); cliente offline sem servidor para alertar. |
-| A10 | Mishandling of Exceptional Conditions | **OK** | Falha de parse/catálogo → cadeia de fallback, nunca tela de erro (testado: malformado/futuro/null); falha de carregamento de imagem não interrompe o slideshow (RF-09 "sem erro visível"). |
+| A01 | Broken Access Control | **OK** | Minimal exports (§3); no provider/intent with sensitive data; app data isolated in the sandbox (no storage permission). |
+| A02 | Security Misconfiguration | **Fixed (F-01)** | `allowBackup=false`; **`usesCleartextTraffic="false"` added** (API 24–27 allowed cleartext by default; 28+ already blocks at targetSdk 36). No unnecessary `networkSecurityConfig`. |
+| A03 | Software Supply Chain Failures | **Accepted limitation (F-03)** | Exact versions pinned in `build.gradle.kts`; OSV 0 vulns; `NOTICE.md` for assets. Gaps: Dependabot disabled on the repo; dependency-check without NVD key unviable now → Stage 8 (CI + Dependabot/key). |
+| A04 | Cryptographic Failures | **N/A OK** | App stores no secrets nor sensitive data; cache = public bytes; DataStore stores only UI preferences (RNF-09). No custom cryptography needed. |
+| A05 | Injection | **Fixed (F-02) + limited** | No SQL/WebView/code eval; typed JSON parse + domain validation; **image scheme whitelist** (`res:`/`https://`) with regression test. Remote fetch response size limit = Stage 8 (F-05). |
+| A06 | Insecure Design | **OK** | STRIDE model (§3); layered fallbacks; **zero personal data** by design (RNF-07/LGPD). |
+| A07 | Authentication Failures | **N/A** | No accounts, no server, no session. |
+| A08 | Software or Data Integrity Failures | **Partial (F-04)** | schemaVersion gate + per-artwork validation at parse; **release signing pending (Stage 8)** — debug keystore until then. |
+| A09 | Security Logging and Alerting Failures | **N/A OK** | No logs (nothing leaks); offline client with no server to alert. |
+| A10 | Mishandling of Exceptional Conditions | **OK** | Parse/catalog failure → fallback chain, never an error screen (tested: malformed/future/null); image load failure does not interrupt the slideshow (RF-09 "no visible error"). |
 
-## 5. Achados, correções e reteste
+## 5. Findings, fixes and re-test
 
-| ID | Severidade | Achado | Correção | Reteste |
+| ID | Severity | Finding | Fix | Re-test |
 |---|---|---|---|---|
-| **F-01** | Baixa | Cleartext HTTP permitido por padrão em API 24–27 (minSdk 24); alvo futuro could downgrade para HTTP | `android:usesCleartextTraffic="false"` no manifest | Build + 44 unitários + connected verdes (§6) |
-| **F-02** | Baixa | Esquema de URL de imagem irrestrito no parse: catálogo remoto malicioso/comprometido poderia apontar o Coil para `file://`, `content://` ou `http://` | Whitelist `res:`/`https://` em `ArtworkDto.toDomainOrNull`; obra com esquema inseguro é excluída | Novo teste `catalogo_rejeita_obras_com_esquema_de_imagem_nao_seguro` (file/content/http rejeitados; https aceito) — 44/44 verdes |
-| **F-03** | Info (limitação) | OWASP dependency-check inviável sem chave NVD (sync inicial com rate limit ~8 s/requisição); Dependabot desabilitado no repo | Alternativa executada: OSV (0 vulns, §2.1). Recomendações: **habilitar Dependabot alerts** (usuário, aba Security) ou **chave NVD no CI (Etapa 8)** | — (aceitação do risco pendente do usuário) |
-| **F-04** | Info (limitação) | Release assinado com keystore **debug** até a Etapa 8 (STRIDE T) | Etapa 8: chave de release nos segredos do CI + assinatura do AAB | — (Etapa 8) |
-| **F-05** | Info (limitação) | Fetch remoto do catálogo (CDN) ainda não existe (`resolve(null, embedded)`); ao habilitar na Etapa 8: exigir HTTPS na URL do catálogo + limite de tamanho de resposta | Endurecimento do lado imagem já antecipado (F-02) | — (Etapa 8) |
-| **F-06** | Info (correção de fixture) | Fixture `catalog-embedded.json` usava `asset://`, esquema que o app **nunca resolveu** (dados mortos); catálogo embutido real usa `res:` | Fixture alinhada ao catálogo real (`res:starter_temeraire`) | `resolve_prefere_remoto_e_cai_para_embutido` verde |
+| **F-01** | Low | Cleartext HTTP allowed by default on API 24–27 (minSdk 24); future target could downgrade to HTTP | `android:usesCleartextTraffic="false"` in the manifest | Build + 44 unit tests + connected green (§6) |
+| **F-02** | Low | Unrestricted image URL scheme at parse: a malicious/compromised remote catalog could point Coil to `file://`, `content://` or `http://` | Whitelist `res:`/`https://` in `ArtworkDto.toDomainOrNull`; artwork with an unsafe scheme is excluded | New test `catalogo_rejeita_obras_com_esquema_de_imagem_nao_seguro` (file/content/http rejected; https accepted) — 44/44 green |
+| **F-03** | Info (limitation) | OWASP dependency-check unviable without NVD key (initial sync with rate limit ~8 s/request); Dependabot disabled on the repo | Alternative executed: OSV (0 vulns, §2.1). Recommendations: **enable Dependabot alerts** (user, Security tab) or **NVD key in CI (Stage 8)** | — (risk acceptance pending user) |
+| **F-04** | Info (limitation) | Release signed with **debug** keystore until Stage 8 (STRIDE T) | Stage 8: release key in CI secrets + AAB signing | — (Stage 8) |
+| **F-05** | Info (limitation) | Remote catalog fetch (CDN) does not exist yet (`resolve(null, embedded)`); when enabling in Stage 8: require HTTPS on the catalog URL + response size limit | Image-side hardening already anticipated (F-02) | — (Stage 8) |
+| **F-06** | Info (fixture fix) | Fixture `catalog-embedded.json` used `asset://`, a scheme the app **never resolved** (dead data); the real embedded catalog uses `res:` | Fixture aligned with the real catalog (`res:starter_temeraire`) | `resolve_prefere_remoto_e_cai_para_embutido` green |
 
-**Reteste consolidado (pós-correções, 2026-12-26):** `testDebugUnitTest` **44 testes, 0 falhas** (43 anteriores + 1 novo); `connectedDebugAndroidTest` verde em `tvtest(AVD) - 11`; `lintDebug` **0 erros / 14 avisos** (mesma baseline da Etapa 6, nenhum do código do app); APK debug reinstalado no emulador após connected.
+**Consolidated re-test (post-fixes, 2026-12-26):** `testDebugUnitTest` **44 tests, 0 failures** (43 previous + 1 new); `connectedDebugAndroidTest` green on `tvtest(AVD) - 11`; `lintDebug` **0 errors / 14 warnings** (same Stage 6 baseline, none from app code); debug APK reinstalled on the emulator after connected.
 
-## 6. Teste de entradas maliciosas (ambiente autorizado = próprio)
+## 6. Malicious-input testing (authorized environment = own)
 
-- **Esquemas de imagem maliciosos** (`file://`, `content://`, `http://`): rejeitados no parse — teste unitário regressivo (§5 F-02).
-- **JSON malformado / schemaVersion futuro / nulo:** fallback em camadas sem erro visível — testes existentes (`json_malformado_e_fatal_para_fallback`, `schema_version_futuro_e_fatal_para_fallback`, `resolve_prefere_remoto_e_cai_para_embutido`).
-- **Obra inválida individual** (proporção, período, licença fora de PD/CC0): excluída sem derrubar o catálogo — `parse_valido_mantem_obras_validas_e_exclui_invalidas`.
-- **Acesso a recursos de outro usuário:** sem provider/permissão de storage; cache isolado em `cacheDir`; `allowBackup=false` — verificado por manifest (§3).
-- Não executado: ataques a terceiros, DoS, fuzzing remoto (fetch CDN = Etapa 8).
+- **Malicious image schemes** (`file://`, `content://`, `http://`): rejected at parse — regression unit test (§5 F-02).
+- **Malformed JSON / future schemaVersion / null:** layered fallback without visible error — existing tests (`json_malformado_e_fatal_para_fallback`, `schema_version_futuro_e_fatal_para_fallback`, `resolve_prefere_remoto_e_cai_para_embutido`).
+- **Individually invalid artwork** (aspect ratio, period, license outside PD/CC0): excluded without taking down the catalog — `parse_valido_mantem_obras_validas_e_exclui_invalidas`.
+- **Access to another user's resources:** no provider/storage permission; cache isolated in `cacheDir`; `allowBackup=false` — verified via manifest (§3).
+- Not executed: attacks on third parties, DoS, remote fuzzing (CDN fetch = Stage 8).
 
-## 7. Riscos restantes (aceitação do usuário pendente)
+## 7. Remaining risks (user acceptance pending)
 
-1. **F-03** — sem SCA baseado em NVD rodando localmente (Dependabot desabilitado; dependency-check sem chave NVD). Mitigação parcial: OSV limpo hoje + recomendações para Etapa 8.
-2. **F-04** — assinatura de release debug até a Etapa 8.
-3. **F-05** — fetch remoto do catálogo pendente (Etapa 8), com endurecimento já preparado.
-4. Verificações em **dispositivo físico** (RNF-01, dream do sistema, D-pad avançado) = Etapa 8, como na Etapa 6.
+1. **F-03** — no NVD-based SCA running locally (Dependabot disabled; dependency-check without NVD key). Partial mitigation: OSV clean today + recommendations for Stage 8.
+2. **F-04** — debug release signing until Stage 8.
+3. **F-05** — remote catalog fetch pending (Stage 8), with hardening already prepared.
+4. Verifications on **physical device** (RNF-01, system dream, advanced D-pad) = Stage 8, as in Stage 6.
 
-## 8. Nota obrigatória
+## 8. Mandatory note
 
-> Esta revisão foi conduzida por IA com checklists (OWASP Top 10:2025, ASVS, STRIDE) e evidências reprodutíveis. **Não substitui um pentest profissional** antes da publicação pública do repositório/apk.
+> This review was conducted by AI with checklists (OWASP Top 10:2025, ASVS, STRIDE) and reproducible evidence. **It does not replace a professional pentest** before public publication of the repository/apk.
 
-## Critério de saída
+## Exit criteria
 
-- Nenhuma falha **alta ou crítica** aberta: ✔ (F-01/F-02 corrigidas e retestadas; demais achados = limitações/risks registrados).
-- Riscos restantes aceitos pelo usuário: **pendente de aprovação nesta sessão** (§7).
+- No open **high or critical** failure: ✔ (F-01/F-02 fixed and re-tested; other findings = recorded limitations/risks).
+- Remaining risks accepted by the user: **pending approval in this session** (§7).
 
 ---
 
-## 9. Re-revisão — 2026-12-28 (deltas: R57–87, remoção do CI, reescrita do histórico, repo público)
+## 9. Re-review — 2026-12-28 (deltas: R57–87, CI removal, history rewrite, public repo)
 
-**Escopo:** mudanças desde a revisão de 2026-12-26 — rodadas R57–87 (foco D-pad, `AifDialog`, molduras HD, stack da home, opções de material), acervo 18 obras (R62), assets HD (R59/R65–81), **remoção do CI** (decisão do usuário: "Deixe o CI fora desse projeto, não é necessário"), **reescrita do histórico de commits para inglês** + force-push, repositório se tornando **público** (portfólio pessoal).
+**Scope:** changes since the 2026-12-26 review — rounds R57–87 (D-pad focus, `AifDialog`, HD frames, home stack, material options), 18-artwork catalog (R62), HD assets (R59/R65–81), **CI removal** (user decision: "leave CI out of this project, it's not needed"), **commit history rewrite to English** + force-push, repository becoming **public** (personal portfolio).
 
-### 9.1 Evidências (comandos e saída real, 2026-12-28)
+### 9.1 Evidence (commands and real output, 2026-12-28)
 
-| Verificação | Comando / fonte | Resultado |
+| Verification | Command / source | Result |
 |---|---|---|
-| Segredos estritos no histórico **reescrito** (43 commits) | `git grep -I -n -E "(AKIA…\|ghp_…\|github_pat_…\|sk-…\|xox…\|BEGIN … PRIVATE KEY\|AIza…\|ya29.)"` em cada rev de `git rev-list main` | **0 ocorrências** |
-| Referências a **nomes** de segredos (não são segredos) | `AIF_KEYSTORE` (checagem de gradle property em `build.gradle.kts`) e `secrets.AIF_KEYSTORE_BASE64` (`ci.yml` já removido, presente no histórico) | **Inocuo** — só nomes; valores nunca commitados (prática padrão) |
-| Arquivos de chave no tree | `git ls-files \| grep -E "\.(jks\|keystore\|pem\|p12\|pfx\|key)$"` | **0 arquivos** |
-| Logs no app (case-sensitive) | `Select-String -CaseSensitive "Log\.[dviwe]\(\|println\(\|Timber\|android\.util\.Log"` em `app/src/main` | **0 ocorrências** (RNF-07/A09 válidos) |
-| Manifest | sem mudança desde a revisão | apenas `INTERNET`; `allowBackup=false`; `usesCleartextTraffic=false`; dream = `BIND_DREAM_SERVICE`; `MainActivity` = launcher |
-| Acervo R62 (18 obras) | parse de `assets/starter-pack/catalog.json` | esquemas **100% `res:`**; licenças **100% PD**; whitelist F-02 intacta (`isSafeImageRef` — `CatalogModels.kt:77`) |
-| Dependências | `git log -- app/build.gradle.kts` | **inalteradas** desde a revisão (tabela §2.1 segue válida) |
-| OSV **manual** (substitui o job do CI removido) | `python scripts/osv-audit.py` | **0 vulnerabilidades** nas 13 dependências diretas |
-| IP LAN em arquivos commitados | `git grep -E "10\.0\.0\.[0-9]+\|192\.168\.[0-9]+\|172\.(16-31)\.[0-9]+"` | **1 ocorrência** → corrigida (**F-07**) |
+| Strict secrets scan on the **rewritten** history (43 commits) | `git grep -I -n -E "(AKIA…\|ghp_…\|github_pat_…\|sk-…\|xox…\|BEGIN … PRIVATE KEY\|AIza…\|ya29.)"` on each rev of `git rev-list main` | **0 occurrences** |
+| References to secret **names** (not secrets) | `AIF_KEYSTORE` (gradle property check in `build.gradle.kts`) and `secrets.AIF_KEYSTORE_BASE64` (`ci.yml` already removed, present in history) | **Harmless** — names only; values never committed (standard practice) |
+| Key files in tree | `git ls-files \| grep -E "\.(jks\|keystore\|pem\|p12\|pfx\|key)$"` | **0 files** |
+| Logs in app (case-sensitive) | `Select-String -CaseSensitive "Log\.[dviwe]\(\|println\(\|Timber\|android\.util\.Log"` in `app/src/main` | **0 occurrences** (RNF-07/A09 valid) |
+| Manifest | no change since the review | only `INTERNET`; `allowBackup=false`; `usesCleartextTraffic=false`; dream = `BIND_DREAM_SERVICE`; `MainActivity` = launcher |
+| R62 catalog (18 artworks) | parse of `assets/starter-pack/catalog.json` | schemes **100% `res:`**; licenses **100% PD**; F-02 whitelist intact (`isSafeImageRef` — `CatalogModels.kt:77`) |
+| Dependencies | `git log -- app/build.gradle.kts` | **unchanged** since the review (§2.1 table still valid) |
+| OSV **manual** (replaces the removed CI job) | `python scripts/osv-audit.py` | **0 vulnerabilities** in the 13 direct dependencies |
+| LAN IP in committed files | `git grep -E "10\.0\.0\.[0-9]+\|192\.168\.[0-9]+\|172\.(16-31)\.[0-9]+"` | **1 occurrence** → fixed (**F-07**) |
 
-### 9.2 Achado da re-revisão
+### 9.2 Re-review finding
 
-| ID | Severidade | Achado | Correção | Reteste |
+| ID | Severity | Finding | Fix | Re-test |
 |---|---|---|---|---|
-| **F-07** | Baixa → **corrigida** | IP LAN da tvbox (mascarado aqui: `10.0.0.x:5555`) commitado em `docs/09-audit-tvbox.md` — o repositório se tornará público (portfólio) | Substituído por descrição genérica ("conectada por adb na LAN do usuário — IP não registrado no repo"); o IP também foi mascarado nesta tabela | Varredura de faixas IP no working tree = **0** (após mascarar esta tabela) |
+| **F-07** | Low → **fixed** | LAN IP of the tvbox (masked here: `10.0.0.x:5555`) committed in `docs/09-audit-tvbox.md` — the repository will become public (portfolio) | Replaced by a generic description ("connected via adb on the user's LAN — IP not recorded in the repo"); the IP was also masked in this table | IP-range scan in the working tree = **0** (after masking this table) |
 
-### 9.3 Impacto da remoção do CI nos achados
+### 9.3 Impact of the CI removal on the findings
 
-- **F-03:** recomendação "chave NVD no CI" fica sem objeto; `scripts/osv-audit.py` permanece para execução **manual** (re-executado em 2026-12-28 = 0 vulns). Aceitação do risco inalterada.
-- **F-04:** assinatura de release via secrets do CI → procedimento **manual** (`docs/08-deploy.md` §3); keystore continua fora do repo; keystore debug até assinar.
-- **A03 (cadeia de suprimentos):** gate OSV automático no CI não existe mais → auditoria manual entra no **checklist de Release** (`docs/08-deploy.md` §3 passo 2).
-- **A08 (integridade):** inalterado (parcial, F-04).
+- **F-03:** the "NVD key in CI" recommendation lost its object; `scripts/osv-audit.py` remains for **manual** execution (re-run on 2026-12-28 = 0 vulns). Risk acceptance unchanged.
+- **F-04:** release signing via CI secrets → **manual** procedure (`docs/08-deploy.md` §3); keystore stays outside the repo; debug keystore until signing.
+- **A03 (supply chain):** the automatic OSV gate in CI no longer exists → manual audit enters the **Release checklist** (`docs/08-deploy.md` §3 step 2).
+- **A08 (integrity):** unchanged (partial, F-04).
 
-### 9.4 Critério de saída da re-revisão
+### 9.4 Re-review exit criteria
 
-- Nenhuma falha **alta ou crítica** aberta: ✔ (F-07 corrigida e retestada; deltas R57–87 são UI/render — sem nova superfície de rede/permissão; manifest, whitelist e parse inalterados).
-- Riscos restantes: F-03/F-04/F-05 (aceitação inalterada) + F-07 (corrigida). **Pendente de aprovação do usuário.**
-- Nota §8 vigente: revisão por IA **não substitui pentest profissional** — mais relevante agora que o repo se torna público.
+- No open **high or critical** failure: ✔ (F-07 fixed and re-tested; R57–87 deltas are UI/render — no new network/permission surface; manifest, whitelist and parse unchanged).
+- Remaining risks: F-03/F-04/F-05 (acceptance unchanged) + F-07 (fixed). **Pending user approval.**
+- §8 note in force: AI review **does not replace a professional pentest** — more relevant now that the repo becomes public.
