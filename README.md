@@ -8,14 +8,14 @@ Open-source **Android TV screensaver** that turns your TV into a digital art
 gallery: public-domain paintings rendered inside realistic digital frames,
 with museum-style captions, smooth crossfades and D-pad navigation.
 
-[![Release](https://img.shields.io/github/v/release/brutal-dev/art-in-frame?label=release&color=D4AF37)](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/github/v/release/brutal-dev/art-in-frame?label=release&color=D4AF37)](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 [![Min API](https://img.shields.io/badge/minAPI-24%2B-brightgreen)](https://developer.android.com/about/dashboards)
 [![Platform](https://img.shields.io/badge/platform-Android%20TV-3DDC84)](https://developer.android.com/tv)
 [![Language](https://img.shields.io/badge/language-Kotlin-blue)](https://kotlinlang.org)
 [![Privacy](https://img.shields.io/badge/privacy-zero%20personal%20data-brightgreen)](#what-the-app-offers)
 
-[Português (BR)](README.pt-BR.md) · [Release 1.0.0](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0) · [Credits](NOTICE.md) · [Contributing](CONTRIBUTING.md)
+[Português (BR)](README.pt-BR.md) · [Release 1.0.1](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.1) · [Credits](NOTICE.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -58,7 +58,7 @@ The app is not on the Play Store — sideload it. The easiest cable-free path is
    [localsend.org](https://localsend.org); if the TV has no file picker yet,
    bootstrap it once via the USB path below).
 2. On the PC/phone that downloaded `app-release.apk` from
-   [Release v1.0.0](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0),
+   [Release v1.0.1](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.1),
    open LocalSend and send the file to the TV.
 3. On the TV, open the received `app-release.apk` (file manager or the
    download notification) and allow "install unknown apps" for it.

@@ -8,14 +8,14 @@
 galeria de arte digital: obras de domínio público emolduradas digitalmente
 com realismo, legendas estilo museu, crossfades suaves e navegação por D-pad.
 
-[![Release](https://img.shields.io/github/v/release/brutal-dev/art-in-frame?label=release&color=D4AF37)](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/github/v/release/brutal-dev/art-in-frame?label=release&color=D4AF37)](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 [![Min API](https://img.shields.io/badge/minAPI-24%2B-brightgreen)](https://developer.android.com/about/dashboards)
 [![Platform](https://img.shields.io/badge/platform-Android%20TV-3DDC84)](https://developer.android.com/tv)
 [![Language](https://img.shields.io/badge/language-Kotlin-blue)](https://kotlinlang.org)
 [![Privacy](https://img.shields.io/badge/privacidade-zero%20dados%20pessoais-brightgreen)](#o-que-o-app-oferece)
 
-[English](README.md) · [Release 1.0.0](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0) · [Créditos](NOTICE.md) · [Contribuindo](CONTRIBUTING.md)
+[English](README.md) · [Release 1.0.1](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.1) · [Créditos](NOTICE.md) · [Contribuindo](CONTRIBUTING.md)
 
 </div>
 
@@ -59,7 +59,7 @@ rede Wi-Fi/LAN, sem internet):
    [localsend.org](https://localsend.org); se a TV ainda não tiver seletor de
    arquivos, faça o bootstrap uma vez pelo caminho USB abaixo).
 2. No PC/phone que baixou o `app-release.apk` do
-   [Release v1.0.0](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.0),
+   [Release v1.0.1](https://github.com/brutal-dev/art-in-frame/releases/tag/v1.0.1),
    abra o LocalSend e envie o arquivo para a TV.
 3. Na TV, abra o `app-release.apk` recebido (gerenciador de arquivos ou
    notificação de download) e permita "instalar apps desconhecidos" para ele.
