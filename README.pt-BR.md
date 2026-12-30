@@ -71,6 +71,15 @@ Caminhos alternativos: **pendrive USB** (copie o APK e abra com o gerenciador
 de arquivos da TV) ou **adb na rede local** (`adb connect <ip-da-tv>:5555` e
 depois `adb install -r app-release.apk`).
 
+## Solução de problemas
+
+- **O screensaver não inicia após inatividade:** antes de suspeitar do app,
+  verifique dois estados do dispositivo — (1) `settings get global stay_on_while_plugged_in`
+  deve ser `0` (com `1` a tela nunca dorme e o dream nunca é convocado);
+  (2) nenhum wakelock de tela brilhante está segurando (`dumpsys power`): o
+  `UndimDetectorWakeLock` do sistema pode vazar após um dream interrompido e
+  bloquear triggers posteriores — reinicie a box para limpá-lo.
+
 ## Build e execução
 
 ```bash

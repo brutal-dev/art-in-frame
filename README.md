@@ -69,6 +69,15 @@ Alternative paths: **USB pendrive** (copy the APK, open with the TV's file
 manager) or **adb over the local network** (`adb connect <tv-ip>:5555`, then
 `adb install -r app-release.apk`).
 
+## Troubleshooting
+
+- **The screensaver does not start after idle:** before suspecting the app, check
+  two device states — (1) `settings get global stay_on_while_plugged_in` must be
+  `0` (with `1` the screen never sleeps and the dream is never summoned);
+  (2) no screen-bright wakelock is held (`dumpsys power`): the system's
+  `UndimDetectorWakeLock` can leak after an interrupted dream and block later
+  triggers — reboot the box to clear it.
+
 ## Requirements
 
 - JDK 17+
